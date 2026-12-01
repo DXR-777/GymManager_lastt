@@ -12,4 +12,15 @@
     <string name="rev_range_picker_title">اختر تاريخ البداية والنهاية</string>
     <string name="rev_range_apply">عرض الإيراد</string>
     <string name="rev_range_cancel">إلغاء</string>
+    <string name="rev_range_from">من</string>
+    <string name="rev_range_to">إلى</string>
+    <string name="rev_range_date_hint">اختر التاريخ</string>
+    <string name="rev_range_cta_pick_start">اختر تاريخ البداية</string>
+    <string name="rev_range_cta_pick_end">اختر تاريخ النهاية</string>
+    <string name="rev_range_prev_month">الشهر السابق</string>
+    <string name="rev_range_next_month">الشهر التالي</string>
+    <string name="rev_range_a11y_start">بداية الفترة</string>
+    <string name="rev_range_a11y_end">نهاية الفترة</string>
+    <string name="rev_range_a11y_in">ضمن الفترة</string>
+    <string name="rev_range_a11y_off">غير متاح</string>
 </resources>

@@ -6,4 +6,7 @@
     <!-- منتقي التواريخ: سطح الورقة الداكنة + تعبئة النطاق المختار (قرمزي شفاف) -->
     <color name="rev_picker_surface">#FF15163A</color>
     <color name="rev_range_fill">#40D63A56</color>
+    <!-- ورقة اختيار الفترة (تصميم ب): الشريحة/الحقل النشط بوردي شفاف -->
+    <color name="rev_chip_on_fill">#2EFF5C8A</color>
+    <color name="rev_chip_on_stroke">#99FF78A0</color>
 </resources>

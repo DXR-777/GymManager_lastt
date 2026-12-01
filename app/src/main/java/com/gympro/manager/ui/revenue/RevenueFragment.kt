@@ -20,9 +20,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.datepicker.CalendarConstraints
-import com.google.android.material.datepicker.DateValidatorPointBackward
-import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.GymApplication
 import com.gympro.manager.R
@@ -30,6 +27,7 @@ import com.gympro.manager.databinding.FragmentRevenueBinding
 import com.gympro.manager.model.MemberFilter
 import com.gympro.manager.model.SubscriptionType
 import com.gympro.manager.ui.main.MainActivity
+import com.gympro.manager.ui.widgets.RevenueRangeCalendarView
 import com.gympro.manager.utils.BackupManager
 import com.gympro.manager.utils.CurrencyFormatter
 import com.gympro.manager.utils.DateUtils
@@ -44,7 +42,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
-import java.util.TimeZone
 import kotlin.math.roundToInt
 import com.gympro.manager.utils.SnackType
 import com.gympro.manager.utils.showSnack
@@ -665,8 +662,9 @@ class RevenueFragment : Fragment() {
     }
 
     /**
-     * ورقة اختيار الفترة: اختصارات جاهزة بتواريخها الظاهرة (فيفهم المستخدم ما سيُعرض قبل الضغط)،
-     * وخيار أخير يفتح التقويم الحرّ. النتيجة تظهر في نفس بطاقة نطاق التاريخ (loadCustomRange).
+     * ورقة اختيار الفترة (تصميم ب): شرائح اختصار + تقويم نطاق مخصّص + حقلا «من/إلى» + زر عرض،
+     * كلها في ورقة واحدة. الاختصار يملأ التقويم (ولا يُطبَّق مباشرة)، والزر يُظهر عدد الأيام قبل التأكيد.
+     * النتيجة تظهر في نفس بطاقة نطاق التاريخ (loadCustomRange).
      */
     private var rangeSheet: BottomSheetDialog? = null
 
@@ -676,39 +674,102 @@ class RevenueFragment : Fragment() {
         val today = DateUtils.startOfDay(now)
         val thisMonthStart = DateUtils.startOfMonth(now)
         val thisYearStart = DateUtils.startOfYear(now)
-        // (معرّف الصف، معرّف سطر التواريخ، البداية، النهاية)
-        data class Preset(val rowId: Int, val subId: Int, val start: Long, val end: Long)
+        data class Preset(val chipId: Int, val start: Long, val end: Long)
         val presets = listOf(
-            Preset(R.id.rev_sheet_row_last_month, R.id.rev_sheet_sub_last_month,
+            Preset(R.id.rev_rs_chip_last_month,
                 DateUtils.startOfMonth(DateUtils.addMonths(thisMonthStart, -1)),
-                DateUtils.endOfDay(DateUtils.addDays(thisMonthStart, -1))),
-            Preset(R.id.rev_sheet_row_30d, R.id.rev_sheet_sub_30d, DateUtils.addDays(today, -29), DateUtils.endOfDay(now)),
-            Preset(R.id.rev_sheet_row_90d, R.id.rev_sheet_sub_90d, DateUtils.addDays(today, -89), DateUtils.endOfDay(now)),
-            Preset(R.id.rev_sheet_row_last_year, R.id.rev_sheet_sub_last_year,
+                DateUtils.startOfDay(DateUtils.addDays(thisMonthStart, -1))),
+            Preset(R.id.rev_rs_chip_30d, DateUtils.addDays(today, -29), today),
+            Preset(R.id.rev_rs_chip_90d, DateUtils.addDays(today, -89), today),
+            Preset(R.id.rev_rs_chip_last_year,
                 DateUtils.startOfYear(DateUtils.addMonths(thisYearStart, -12)),
-                DateUtils.endOfDay(DateUtils.addDays(thisYearStart, -1)))
+                DateUtils.startOfDay(DateUtils.addDays(thisYearStart, -1)))
         )
 
         val dialog = BottomSheetDialog(requireContext())
         val view = layoutInflater.inflate(R.layout.bottom_sheet_revenue_range, null)
-        presets.forEach { preset ->
-            view.findViewById<android.widget.TextView>(preset.subId).text =
-                DateUtils.formatDateRangeShort(preset.start, preset.end)
-            view.findViewById<View>(preset.rowId).apply {
-                attachPressScale()
-                setOnSingleClickListener {
-                    dialog.dismiss()
-                    loadCustomRange(preset.start, preset.end)
+        val calendar = view.findViewById<RevenueRangeCalendarView>(R.id.rev_rs_calendar)
+        val monthTitle = view.findViewById<android.widget.TextView>(R.id.rev_rs_month_title)
+        val prev = view.findViewById<View>(R.id.rev_rs_prev)
+        val next = view.findViewById<View>(R.id.rev_rs_next)
+        val fromCard = view.findViewById<View>(R.id.rev_rs_from_card)
+        val toCard = view.findViewById<View>(R.id.rev_rs_to_card)
+        val fromValue = view.findViewById<android.widget.TextView>(R.id.rev_rs_from_value)
+        val toValue = view.findViewById<android.widget.TextView>(R.id.rev_rs_to_value)
+        val apply = view.findViewById<android.widget.TextView>(R.id.rev_rs_apply)
+        val ctx = requireContext()
+        val ink = ContextCompat.getColor(ctx, R.color.home_ink)
+        val mute = ContextCompat.getColor(ctx, R.color.home_mute)
+
+        fun dayCountLabel(n: Int): String = when {
+            n == 1 -> "يوم واحد"
+            n == 2 -> "يومان"
+            n in 3..10 -> "$n أيام"
+            else -> "$n يوماً"
+        }
+
+        fun sameDay(a: Long, b: Long) = DateUtils.daysBetween(a, b) == 0
+
+        fun refresh() {
+            val s = calendar.rangeStartMillis
+            val e = calendar.rangeEndMillis
+            monthTitle.text = DateUtils.formatDate(calendar.monthStartMillis).substringAfter(' ')
+            next.alpha = if (calendar.canGoNext) 1f else 0.3f
+            next.isEnabled = calendar.canGoNext
+
+            fromValue.text = s?.let { DateUtils.formatDate(it) } ?: getString(R.string.rev_range_date_hint)
+            fromValue.setTextColor(if (s != null) ink else mute)
+            toValue.text = e?.let { DateUtils.formatDate(it) } ?: getString(R.string.rev_range_date_hint)
+            toValue.setTextColor(if (e != null) ink else mute)
+            // الحقل الذي ينتظر الاختيار هو المُبرَز
+            toCard.isSelected = s != null && e == null
+            fromCard.isSelected = s == null
+
+            presets.forEach { p ->
+                view.findViewById<View>(p.chipId).isSelected =
+                    s != null && e != null && sameDay(s, p.start) && sameDay(e, p.end)
+            }
+
+            when {
+                s == null -> {
+                    apply.text = getString(R.string.rev_range_cta_pick_start)
+                    apply.isEnabled = false
+                }
+                e == null -> {
+                    apply.text = getString(R.string.rev_range_cta_pick_end)
+                    apply.isEnabled = false
+                }
+                else -> {
+                    val days = DateUtils.daysBetween(s, e) + 1
+                    apply.text = getString(R.string.rev_range_apply) + " · " + dayCountLabel(days)
+                    apply.isEnabled = true
                 }
             }
+            apply.alpha = if (apply.isEnabled) 1f else 0.5f
         }
-        view.findViewById<View>(R.id.rev_sheet_row_pick).apply {
-            attachPressScale()
-            setOnSingleClickListener {
-                dialog.dismiss()
-                showCustomRangePicker()
+
+        calendar.listener = object : RevenueRangeCalendarView.Listener {
+            override fun onRangeChanged(startMillis: Long?, endMillis: Long?) = refresh()
+            override fun onMonthChanged(monthStartMillis: Long) = refresh()
+        }
+        presets.forEach { p ->
+            view.findViewById<View>(p.chipId).apply {
+                attachPressScale()
+                setOnSingleClickListener { calendar.setRange(p.start, p.end, showMonthOf = p.end) }
             }
         }
+        prev.setOnSingleClickListener { calendar.showPreviousMonth() }
+        next.setOnSingleClickListener { calendar.showNextMonth() }
+        apply.attachPressScale()
+        apply.setOnSingleClickListener {
+            val s = calendar.rangeStartMillis
+            val e = calendar.rangeEndMillis
+            if (s != null && e != null) {
+                dialog.dismiss()
+                loadCustomRange(DateUtils.startOfDay(s), DateUtils.endOfDay(e))
+            }
+        }
+        refresh()
 
         dialog.setContentView(view)
         // نفس معالجة بقية الأوراق: حاوية Material شفافة، والزجاج مرسوم من خلفية الجذر (bg_home_sheet).
@@ -719,51 +780,6 @@ class RevenueFragment : Fragment() {
         dialog.setOnDismissListener { if (rangeSheet === dialog) rangeSheet = null }
         rangeSheet = dialog
         dialog.show()
-    }
-
-    /**
-     * منتقي نطاق تاريخ حرّ — راجع البند 23. يُقيَّد بـ"اليوم أو قبله" (لا معنى لإيراد
-     * مستقبلي)، ولا حدّ أدنى: صاحب النادي قد يريد إيراد شهر بعيد أو نطاق قصير داخل
-     * الشهر الحالي على حدّ سواء.
-     */
-    private fun showCustomRangePicker() {
-        val constraints = CalendarConstraints.Builder()
-            .setValidator(DateValidatorPointBackward.now())
-            .build()
-        val picker = MaterialDatePicker.Builder.dateRangePicker()
-            .setTitleText(R.string.rev_range_picker_title)
-            .setTheme(R.style.ThemeOverlay_GymManager_DatePicker)
-            .setPositiveButtonText(R.string.rev_range_apply)
-            .setNegativeButtonText(R.string.rev_range_cancel)
-            .setCalendarConstraints(constraints)
-            .build()
-        picker.addOnPositiveButtonClickListener { selection ->
-            val start = localStartOfPickedUtcDay(selection.first)
-            val end = DateUtils.endOfDay(localStartOfPickedUtcDay(selection.second))
-            loadCustomRange(start, end)
-        }
-        picker.show(childFragmentManager, "revenue_custom_range_picker")
-    }
-
-    /**
-     * MaterialDatePicker يُعيد الاختيار كملي ثانية UTC عند منتصف ليل ذلك التاريخ
-     * بتقويم UTC (توثيق المكتبة نفسها)، وليس بالتوقيت المحلي للجهاز. تمريرها مباشرة
-     * إلى DateUtils.startOfDay/endOfDay (اللتين تستخدمان التقويم المحلي) قد يزيح
-     * التاريخ يوماً كاملاً بحسب فارق التوقيت المحلي عن UTC (فلسطين/إسرائيل +2 أو +3).
-     * لذا نستخرج السنة/الشهر/اليوم من تقويم UTC أولاً، ثم نبني بها منتصف ليل محلي
-     * صحيحاً — لا نستخدم قيمة الملي ثانية الأصلية كما هي إطلاقاً.
-     */
-    private fun localStartOfPickedUtcDay(utcMillis: Long): Long {
-        val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-        utcCal.timeInMillis = utcMillis
-        val localCal = Calendar.getInstance()
-        localCal.clear()
-        localCal.set(
-            utcCal.get(Calendar.YEAR),
-            utcCal.get(Calendar.MONTH),
-            utcCal.get(Calendar.DAY_OF_MONTH)
-        )
-        return localCal.timeInMillis
     }
 
     private fun loadCustomRange(start: Long, end: Long) {
