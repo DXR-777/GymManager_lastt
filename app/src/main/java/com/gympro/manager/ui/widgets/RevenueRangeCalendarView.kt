@@ -44,8 +44,8 @@ class RevenueRangeCalendarView @JvmOverloads constructor(
 
     var listener: Listener? = null
 
-    private var year: Int
-    private var month: Int // 0-11
+    private var year: Int = Calendar.getInstance().get(Calendar.YEAR)
+    private var month: Int = Calendar.getInstance().get(Calendar.MONTH) // 0-11
     private var startKey: Int? = null
     private var endKey: Int? = null
     private var firstOffset = 0
@@ -108,9 +108,6 @@ class RevenueRangeCalendarView @JvmOverloads constructor(
     }
 
     init {
-        val cal = Calendar.getInstance()
-        year = cal.get(Calendar.YEAR)
-        month = cal.get(Calendar.MONTH)
         recomputeMonth()
         isClickable = true
         androidx.core.view.ViewCompat.setAccessibilityDelegate(this, helper)
