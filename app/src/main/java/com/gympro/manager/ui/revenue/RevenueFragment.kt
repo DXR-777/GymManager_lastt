@@ -31,6 +31,7 @@ import com.gympro.manager.ui.widgets.RevenueRangeCalendarView
 import com.gympro.manager.utils.BackupManager
 import com.gympro.manager.utils.CurrencyFormatter
 import com.gympro.manager.utils.DateUtils
+import com.gympro.manager.utils.RangeDiagnostics
 import com.gympro.manager.utils.XlsxWriter
 import com.gympro.manager.utils.areAnimationsEnabled
 import com.gympro.manager.utils.attachPressScale
@@ -668,7 +669,41 @@ class RevenueFragment : Fragment() {
      */
     private var rangeSheet: BottomSheetDialog? = null
 
+    /**
+     * غلاف تشخيصي: أي خطأ أثناء بناء الورقة يُعرض داخل التطبيق (المرحلة + أصل الخطأ + الأثر) بدل إغلاق
+     * التطبيق. قبل عرض الورقة نجري «تجربة جافة» (قياس ورسم وتجربة اختيار نطاق) لنكشف أخطاء القياس والرسم.
+     */
     private fun showRangeSheet() {
+        var stage = "بدء فتح الورقة"
+        try {
+            showRangeSheetUnsafe { stage = it }
+        } catch (t: Throwable) {
+            rangeSheet?.dismiss()
+            rangeSheet = null
+            RangeDiagnostics.report(requireActivity(), stage, t)
+        }
+    }
+
+    private fun dryRunLayout(view: View) {
+        val w = resources.displayMetrics.widthPixels
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        val bmp = android.graphics.Bitmap.createBitmap(
+            view.measuredWidth.coerceAtLeast(1),
+            view.measuredHeight.coerceIn(1, 4000),
+            android.graphics.Bitmap.Config.ARGB_8888
+        )
+        try {
+            view.draw(android.graphics.Canvas(bmp))
+        } finally {
+            bmp.recycle()
+        }
+    }
+
+    private fun showRangeSheetUnsafe(onStage: (String) -> Unit) {
         rangeSheet?.dismiss()
         val now = DateUtils.now()
         val today = DateUtils.startOfDay(now)
@@ -686,6 +721,7 @@ class RevenueFragment : Fragment() {
                 DateUtils.startOfDay(DateUtils.addDays(thisYearStart, -1)))
         )
 
+        onStage("تضخيم ورقة الاختيار (bottom_sheet_revenue_range)")
         val dialog = BottomSheetDialog(requireContext())
         val view = layoutInflater.inflate(R.layout.bottom_sheet_revenue_range, null)
         val calendar = view.findViewById<RevenueRangeCalendarView>(R.id.rev_rs_calendar)
@@ -748,6 +784,7 @@ class RevenueFragment : Fragment() {
             apply.alpha = if (apply.isEnabled) 1f else 0.5f
         }
 
+        onStage("ربط التقويم والأزرار")
         calendar.listener = object : RevenueRangeCalendarView.Listener {
             override fun onRangeChanged(startMillis: Long?, endMillis: Long?) = refresh()
             override fun onMonthChanged(monthStartMillis: Long) = refresh()
@@ -769,8 +806,18 @@ class RevenueFragment : Fragment() {
                 loadCustomRange(DateUtils.startOfDay(s), DateUtils.endOfDay(e))
             }
         }
+        onStage("تحديث الحالة الأولية")
         refresh()
 
+        onStage("قياس ورسم الورقة (تجربة قبل العرض)")
+        dryRunLayout(view)
+        onStage("تجربة اختيار نطاق في التقويم")
+        calendar.setRange(presets[1].start, presets[1].end, showMonthOf = presets[1].end)
+        dryRunLayout(view)
+        calendar.setRange(null, null, showMonthOf = now)
+        dryRunLayout(view)
+
+        onStage("إعداد نافذة الورقة")
         dialog.setContentView(view)
         // نفس معالجة بقية الأوراق: حاوية Material شفافة، والزجاج مرسوم من خلفية الجذر (bg_home_sheet).
         dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
@@ -779,6 +826,7 @@ class RevenueFragment : Fragment() {
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.setOnDismissListener { if (rangeSheet === dialog) rangeSheet = null }
         rangeSheet = dialog
+        onStage("عرض الورقة (dialog.show)")
         dialog.show()
     }
 
