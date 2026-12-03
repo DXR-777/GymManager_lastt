@@ -381,6 +381,9 @@ class RevenueFragment : Fragment() {
 
     // ------------------------------------------------------------------ الجزء 1: Hero + المؤشرات
 
+    /** أنيميشن انزلاق مؤشر الفترة الجاري (يُلغى عند تدمير الواجهة). */
+    private var segAnimator: android.animation.AnimatorSet? = null
+
     private fun setupPeriodSwitch() {
         val items = listOf(
             binding.revSegDay to RevPeriod.DAY,
@@ -388,17 +391,88 @@ class RevenueFragment : Fragment() {
             binding.revSegMonth to RevPeriod.MONTH,
             binding.revSegYear to RevPeriod.YEAR
         )
-        fun markSelected() = items.forEach { (view, p) -> view.isSelected = p == period }
-        markSelected()
+        val ctx = requireContext()
+        val selColor = ContextCompat.getColor(ctx, R.color.white)
+        val idleColor = ContextCompat.getColor(ctx, R.color.home_seg_text)
+        val indicator = binding.revSegIndicator
+        val row = binding.revSegRow
+
+        fun viewOf(p: RevPeriod) = items.first { it.second == p }.first
+        fun targetX(v: View) = (row.left + v.left - indicator.left).toFloat()
+
+        // وضع فوري بلا حركة (أول ظهور، تغيّر القياس، أو الرسوم المعطّلة)
+        fun placeNow() {
+            val target = viewOf(period)
+            if (target.width == 0) return
+            if (indicator.layoutParams.width != target.width) {
+                indicator.layoutParams = indicator.layoutParams.apply { width = target.width }
+            }
+            indicator.translationX = targetX(target)
+            items.forEach { (v, p) ->
+                v.isSelected = p == period
+                v.setTextColor(if (p == period) selColor else idleColor)
+                v.scaleX = if (p == period) 1.04f else 1f
+                v.scaleY = v.scaleX
+            }
+        }
+
+        binding.revSegContainer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (segAnimator?.isRunning != true) placeNow()
+        }
+        placeNow()
+
         items.forEach { (view, p) ->
             view.setOnClickListener {
                 if (period == p) return@setOnClickListener
+                val old = viewOf(period)
                 period = p
-                markSelected()
+                segAnimator?.cancel()
+                items.forEach { (v, q) -> v.isSelected = q == p }
+                if (!areAnimationsEnabled() || view.width == 0) {
+                    placeNow()
+                } else {
+                    // المؤشر ينزلق بارتداد خفيف ويتمدد قليلاً أثناء الحركة، والنصان يتبدّل لونهما بنعومة.
+                    val move = android.animation.ObjectAnimator.ofFloat(indicator, View.TRANSLATION_X, indicator.translationX, targetX(view)).apply {
+                        duration = SEG_MOVE_MS
+                        interpolator = android.view.animation.OvershootInterpolator(1.15f)
+                    }
+                    val stretch = android.animation.ObjectAnimator.ofFloat(indicator, View.SCALE_X, 1f, 1.18f, 1f).apply {
+                        duration = SEG_MOVE_MS
+                    }
+                    fun fade(tv: android.widget.TextView, from: Int, to: Int) = android.animation.ValueAnimator.ofObject(android.animation.ArgbEvaluator(), from, to).apply {
+                        duration = 240L
+                        addUpdateListener { tv.setTextColor(it.animatedValue as Int) }
+                    }
+                    items.forEach { (v, q) ->
+                        if (v !== old && v !== view) v.setTextColor(idleColor)
+                    }
+                    old.animate().scaleX(1f).scaleY(1f).setDuration(240L).start()
+                    view.animate().scaleX(1.04f).scaleY(1.04f).setDuration(240L).start()
+                    segAnimator = android.animation.AnimatorSet().apply {
+                        playTogether(move, stretch, fade(old, selColor, idleColor), fade(view, idleColor, selColor))
+                        start()
+                    }
+                }
                 lastState?.let { renderHero(it) }
+                animateHeroSwap()
                 refreshSplit()
             }
         }
+    }
+
+    /** عند تبديل الفترة: التسمية والنطاق وشارة المقارنة تدخل بتلاشٍ وصعود خفيف متتالٍ (الرقم يعدّ بنفسه). */
+    private fun animateHeroSwap() {
+        if (!areAnimationsEnabled()) return
+        val dy = 8f * resources.displayMetrics.density
+        listOf(binding.revTvHeroLabel, binding.revTvHeroRange, binding.revTvDelta, binding.revTvPrev)
+            .forEachIndexed { i, v ->
+                v.animate().cancel()
+                v.alpha = 0f
+                v.translationY = dy
+                v.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(i * 35L).setDuration(300L)
+                    .setInterpolator(DecelerateInterpolator()).start()
+            }
     }
 
     private fun heroAmount(state: RevenueUiState): Double = when (period) {
@@ -1068,6 +1142,8 @@ class RevenueFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        segAnimator?.cancel()
+        segAnimator = null
         // المعاينة قد تحمل onConfirmed يستخدم viewLifecycleOwner: نغلقها قبل تدمير الـ View.
         previewDialog?.dismiss()
         previewDialog = null
@@ -1088,6 +1164,7 @@ class RevenueFragment : Fragment() {
         /** عدّ البطل عند أول ظهور / عند تبديل الفترة. */
         const val HERO_COUNT_MS = 650L
         const val PERIOD_COUNT_MS = 450L
+        const val SEG_MOVE_MS = 420L
         /** يبدأ العدّ والنمو بعد بدء تلاشي قسمهما بقليل ليُرى من أوله. */
         const val CHART_LEAD_MS = 140L
     }

@@ -7,6 +7,9 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Shader
+import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -59,8 +62,10 @@ class RevenueRangeCalendarView @JvmOverloads constructor(
     private val crim = ContextCompat.getColor(context, R.color.home_crim)
     private val vio = ContextCompat.getColor(context, R.color.home_vio)
     private val bandColor = ContextCompat.getColor(context, R.color.rev_range_fill)
-    private val fontMedium = ResourcesCompat.getFont(context, R.font.cairo_medium)
-    private val fontBold = ResourcesCompat.getFont(context, R.font.cairo_bold)
+    // الخطوط قابلة للتنزيل (Google Fonts): getFont المتزامن يرمي NotFoundException إن لم تكن محمّلة،
+    // فنطلبها بـ callback ونبقى على الخط الافتراضي حتى تصل (نفس نمط RevenueBarsView).
+    private var fontMedium: Typeface? = null
+    private var fontBold: Typeface? = null
 
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val bandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bandColor }
@@ -107,7 +112,24 @@ class RevenueRangeCalendarView @JvmOverloads constructor(
         }
     }
 
+    private fun loadFont(res: Int, onReady: (Typeface) -> Unit) {
+        try {
+            ResourcesCompat.getFont(context, res, object : ResourcesCompat.FontCallback() {
+                override fun onFontRetrieved(typeface: Typeface) {
+                    onReady(typeface)
+                    invalidate()
+                }
+
+                override fun onFontRetrievalFailed(reason: Int) {}
+            }, Handler(Looper.getMainLooper()))
+        } catch (_: Exception) {
+            // نبقى على الخط الافتراضي
+        }
+    }
+
     init {
+        loadFont(R.font.cairo_medium) { fontMedium = it }
+        loadFont(R.font.cairo_bold) { fontBold = it }
         recomputeMonth()
         isClickable = true
         androidx.core.view.ViewCompat.setAccessibilityDelegate(this, helper)

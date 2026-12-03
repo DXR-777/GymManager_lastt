@@ -99,48 +99,74 @@
                     </FrameLayout>
                 </LinearLayout>
 
-                <!-- ============ مفتاح الفترة ============ -->
-                <LinearLayout
+                <!-- ============ مفتاح الفترة (كبسولة زجاجية متدرّجة تنزلق بين التبويبات) ============ -->
+                <FrameLayout
+                    android:id="@+id/rev_seg_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_home_seg"
                     android:contentDescription="@string/rev_period_desc"
-                    android:orientation="horizontal"
                     android:padding="3dp">
 
-                    <TextView
-                        android:id="@+id/rev_seg_day"
-                        style="@style/HomeSegItem"
-                        android:minHeight="48dp"
-                        android:paddingVertical="8dp"
-                        android:text="@string/rev_period_day"
-                        android:textSize="12sp" />
+                    <!-- المؤشر: عرضه يُضبط وقت التشغيل ليساوي تبويباً واحداً، ويتحرك بـ translationX -->
+                    <View
+                        android:id="@+id/rev_seg_indicator"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="left|top"
+                        android:background="@drawable/rev_bg_seg_indicator"
+                        android:importantForAccessibility="no"
+                        tools:ignore="RtlHardcoded" />
 
-                    <TextView
-                        android:id="@+id/rev_seg_week"
-                        style="@style/HomeSegItem"
-                        android:minHeight="48dp"
-                        android:paddingVertical="8dp"
-                        android:text="@string/rev_period_week"
-                        android:textSize="12sp" />
+                    <LinearLayout
+                        android:id="@+id/rev_seg_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/rev_seg_month"
-                        style="@style/HomeSegItem"
-                        android:minHeight="48dp"
-                        android:paddingVertical="8dp"
-                        android:text="@string/rev_period_month"
-                        android:textSize="12sp" />
+                        <TextView
+                            android:id="@+id/rev_seg_day"
+                            style="@style/HomeSegItem"
+                            android:background="@null"
+                            android:minHeight="48dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/rev_period_day"
+                            android:textColor="@color/home_seg_text"
+                            android:textSize="13sp" />
 
-                    <TextView
-                        android:id="@+id/rev_seg_year"
-                        style="@style/HomeSegItem"
-                        android:minHeight="48dp"
-                        android:paddingVertical="8dp"
-                        android:text="@string/rev_period_year"
-                        android:textSize="12sp" />
-                </LinearLayout>
+                        <TextView
+                            android:id="@+id/rev_seg_week"
+                            style="@style/HomeSegItem"
+                            android:background="@null"
+                            android:minHeight="48dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/rev_period_week"
+                            android:textColor="@color/home_seg_text"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/rev_seg_month"
+                            style="@style/HomeSegItem"
+                            android:background="@null"
+                            android:minHeight="48dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/rev_period_month"
+                            android:textColor="@color/home_seg_text"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/rev_seg_year"
+                            style="@style/HomeSegItem"
+                            android:background="@null"
+                            android:minHeight="48dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/rev_period_year"
+                            android:textColor="@color/home_seg_text"
+                            android:textSize="13sp" />
+
+                    </LinearLayout>
+                </FrameLayout>
 
                 <!-- ============ بطاقة Hero ============ -->
                 <LinearLayout
