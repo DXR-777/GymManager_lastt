@@ -404,8 +404,11 @@ class RevenueFragment : Fragment() {
         fun placeNow() {
             val target = viewOf(period)
             if (target.width == 0) return
-            if (indicator.layoutParams.width != target.width) {
-                indicator.layoutParams = indicator.layoutParams.apply { width = target.width }
+            if (indicator.layoutParams.width != target.width || indicator.layoutParams.height != target.height) {
+                indicator.layoutParams = indicator.layoutParams.apply {
+                    width = target.width
+                    height = target.height
+                }
             }
             indicator.translationX = targetX(target)
             items.forEach { (v, p) ->

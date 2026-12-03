@@ -109,11 +109,12 @@
                     android:contentDescription="@string/rev_period_desc"
                     android:padding="3dp">
 
-                    <!-- المؤشر: عرضه يُضبط وقت التشغيل ليساوي تبويباً واحداً، ويتحرك بـ translationX -->
+                    <!-- المؤشر: عرضه وارتفاعه يُضبطان وقت التشغيل ليساويا تبويباً واحداً، ويتحرك بـ translationX.
+                         لا نستخدم match_parent للارتفاع: داخل FrameLayout بارتفاع wrap_content يتمدد إلى كل المساحة المتاحة. -->
                     <View
                         android:id="@+id/rev_seg_indicator"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="48dp"
                         android:layout_gravity="left|top"
                         android:background="@drawable/rev_bg_seg_indicator"
                         android:importantForAccessibility="no"
