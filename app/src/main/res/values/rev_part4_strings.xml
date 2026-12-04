@@ -23,4 +23,7 @@
     <string name="rev_range_a11y_end">نهاية الفترة</string>
     <string name="rev_range_a11y_in">ضمن الفترة</string>
     <string name="rev_range_a11y_off">غير متاح</string>
+    <string name="rev_trend_total_label">إجمالي آخر 7 أيام</string>
+    <string name="rev_trend_avg_per_day">المتوسط %1$s / يوم</string>
+    <string name="rev_vs_prev7">عن الأسبوع السابق</string>
 </resources>

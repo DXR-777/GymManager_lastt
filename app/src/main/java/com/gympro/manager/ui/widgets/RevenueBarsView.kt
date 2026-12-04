@@ -60,9 +60,13 @@ class RevenueBarsView @JvmOverloads constructor(
     private var toFrac = FloatArray(0)
     private var cx = FloatArray(0)
     private var tipW = FloatArray(0)
+
+    /** true = قيمة فوق كل عمود (تصميم ج)؛ false = الفقاعة وخط المتوسط القديمان. */
+    var showValueLabels = true
     private var axisLabels: Array<String> = emptyArray()
     private var tipTitles: Array<String> = emptyArray()
     private var tipAmounts: Array<String> = emptyArray()
+    private var valueLabelArr: Array<String> = emptyArray()
     private var fromAvg = 0f
     private var toAvg = 0f
     private var avgText = ""
@@ -143,6 +147,7 @@ class RevenueBarsView @JvmOverloads constructor(
     }
 
     private val labelPaint = textPaint(11f, R.color.home_mute)
+    private val valuePaint = textPaint(10.5f, R.color.home_mute)
     private val avgTextPaint = textPaint(10.5f, R.color.home_mint)
     private val tipTitlePaint = textPaint(10.5f, R.color.home_mute)
     private val tipAmountPaint = textPaint(14f, R.color.home_ink)
@@ -215,6 +220,7 @@ class RevenueBarsView @JvmOverloads constructor(
         axisLabels: List<String>,
         tooltipTitles: List<String>,
         tooltipAmounts: List<String>,
+        valueLabels: List<String> = emptyList(),
         averageText: String,
         emptyMessage: String,
         animate: Boolean = true
@@ -229,6 +235,7 @@ class RevenueBarsView @JvmOverloads constructor(
         val newLabels = Array(size) { axisLabels.getOrElse(it) { "" } }
         val newTitles = Array(size) { tooltipTitles.getOrElse(it) { "" } }
         val newAmounts = Array(size) { tooltipAmounts.getOrElse(it) { "" } }
+        val newValueLabels = Array(size) { valueLabels.getOrElse(it) { "" } }
 
         // النقطة الحالية المعروضة تصبح نقطة بداية الحركة الجديدة (انتقال سلس بين بيانين).
         val newFrom = FloatArray(size) { i ->
@@ -241,6 +248,7 @@ class RevenueBarsView @JvmOverloads constructor(
         this.axisLabels = newLabels
         tipTitles = newTitles
         tipAmounts = newAmounts
+        valueLabelArr = newValueLabels
         avgText = averageText
         emptyText = emptyMessage
         toFrac = newTo
@@ -343,7 +351,7 @@ class RevenueBarsView @JvmOverloads constructor(
         if (width == 0 || height == 0 || n == 0) return
         plotLeft = dp(6f)
         plotRight = width - dp(6f)
-        plotTop = dp(46f)
+        plotTop = dp(26f) // مساحة لقيمة العمود الأعلى فوقه (لا فقاعة تحتاج مساحة علوية)
         plotBottom = height - dp(30f)
         plotH = max(plotBottom - plotTop, 1f)
         slotW = (plotRight - plotLeft) / n
@@ -383,8 +391,12 @@ class RevenueBarsView @JvmOverloads constructor(
             drawGhost(canvas)
         } else {
             drawBars(canvas)
-            drawAverage(canvas)
-            drawTooltip(canvas)
+            if (showValueLabels) {
+                drawValueLabels(canvas)
+            } else {
+                drawAverage(canvas)
+                drawTooltip(canvas)
+            }
         }
         drawLabels(canvas)
     }
@@ -455,6 +467,25 @@ class RevenueBarsView @JvmOverloads constructor(
             barPaint.alpha = (255 * dim).toInt()
             rect.set(l, top, l + barW, plotBottom)
             c.drawRoundRect(rect, r, rr, barPaint)
+        }
+    }
+
+    /** تصميم ج: قيمة كل عمود مكتوبة فوقه (مضغوطة)، بدل الفقاعة وخط المتوسط (المتوسط في ملخص البطاقة). */
+    private fun drawValueLabels(c: Canvas) {
+        val today = n - 1
+        val minH = dp(5f)
+        for (i in 0 until n) {
+            val text = valueLabelArr.getOrNull(i).orEmpty()
+            if (text.isEmpty()) continue
+            val frac = fracAt(i)
+            if (toFrac[i] <= 0f && frac <= 0.001f) continue
+            val top = plotBottom - max(frac * plotH, minH)
+            val dim = if (selected >= 0 && i != selected) 1f - 0.58f * selT else 1f
+            val emphasized = i == today || i == selected
+            valuePaint.typeface = if (emphasized) (boldFace ?: valuePaint.typeface) else (mediumFace ?: valuePaint.typeface)
+            valuePaint.color = if (emphasized) color(R.color.home_ink) else color(R.color.home_mute)
+            valuePaint.alpha = (255 * dim * barProgress(i)).toInt().coerceIn(0, 255)
+            c.drawText(text, cx[i], top - dp(6f), valuePaint)
         }
     }
 

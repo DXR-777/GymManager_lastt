@@ -133,6 +133,57 @@ class RevenueFragment : Fragment() {
 
     // ------------------------------------------------------------------ الجزء 2: مخطط 7 أيام + حلقة التوزيع
 
+    /** ملخص بطاقة الاتجاه: إجمالي آخر 7 أيام + شارة المقارنة بالسبعة السابقة + المتوسط اليومي. */
+    private fun updateTrendSummary(state: RevenueUiState, values: List<Double>, avg: Double) {
+        val ctx = requireContext()
+        val total = values.sum()
+        val prev = state.prevLast7Days
+        binding.revTvTrendTotal.text = CurrencyFormatter.formatGrouped(total, state.currency)
+        binding.revTvTrendAvg.text = getString(R.string.rev_trend_avg_per_day, CurrencyFormatter.formatGrouped(avg, state.currency))
+        val delta = binding.revTvTrendDelta
+        if (prev <= 0.0) {
+            // لا بيانات سابقة: نخفي الشارة بدل نسبة مضلِّلة
+            delta.visibility = View.GONE
+        } else {
+            delta.visibility = View.VISIBLE
+            val vs = getString(R.string.rev_vs_prev7)
+            val pct = (((total - prev) / prev) * 100).roundToInt()
+            when {
+                pct > 0 -> {
+                    delta.text = getString(R.string.rev_delta_up, pct, vs)
+                    delta.setTextColor(ContextCompat.getColor(ctx, R.color.home_mint))
+                }
+                pct < 0 -> {
+                    delta.text = getString(R.string.rev_delta_down, -pct, vs)
+                    delta.setTextColor(ContextCompat.getColor(ctx, R.color.home_coral))
+                }
+                else -> {
+                    delta.text = getString(R.string.rev_delta_flat, vs)
+                    delta.setTextColor(ContextCompat.getColor(ctx, R.color.home_hero_title))
+                }
+            }
+        }
+        binding.revTrendSummary.contentDescription = listOfNotNull(
+            getString(R.string.rev_trend_total_label) + " " + binding.revTvTrendTotal.text,
+            delta.text.takeIf { delta.visibility == View.VISIBLE },
+            binding.revTvTrendAvg.text
+        ).joinToString("، ")
+    }
+
+    /** مبلغ مضغوط يتّسع فوق عمود ضيق: 85 · 1.2k · 14k · 2.3M (بدون رمز العملة؛ الإجمالي أعلاه يحمله). */
+    private fun compactAmount(v: Double): String = when {
+        v <= 0.0 -> ""
+        v < 1000.0 -> v.roundToInt().toString()
+        v < 1_000_000.0 -> {
+            val k = v / 1000.0
+            if (k < 10.0) java.lang.String.format(java.util.Locale.US, "%.1fk", k).replace(".0k", "k") else "${k.roundToInt()}k"
+        }
+        else -> {
+            val m = v / 1_000_000.0
+            if (m < 10.0) java.lang.String.format(java.util.Locale.US, "%.1fM", m).replace(".0M", "M") else "${m.roundToInt()}M"
+        }
+    }
+
     /** مخطط الأعمدة (Canvas): تسميات الأيام والفقاعة والمتوسط تُرسم داخل الـ View نفسه. */
     private fun updateBars(state: RevenueUiState, animate: Boolean = true) {
         val values = state.last7Days
@@ -142,11 +193,13 @@ class RevenueFragment : Fragment() {
         val titles = days.mapIndexed { i, d -> if (i == last) getString(R.string.rev_today_named, d) else d }
         val amounts = values.map { CurrencyFormatter.formatGrouped(it, state.currency) }
         val avg = if (values.isEmpty()) 0.0 else values.sum() / values.size
+        updateTrendSummary(state, values, avg)
         binding.revBars.setData(
             values = values,
             axisLabels = axis,
             tooltipTitles = titles,
             tooltipAmounts = amounts,
+            valueLabels = values.map { compactAmount(it) },
             averageText = getString(R.string.rev_avg_chip, CurrencyFormatter.formatGrouped(avg, state.currency)),
             emptyMessage = getString(R.string.rev_chart_empty),
             animate = animate
@@ -747,13 +800,82 @@ class RevenueFragment : Fragment() {
     private var rangeSheet: BottomSheetDialog? = null
 
     /**
+     * ورقة اختيار الفترة (تصميم أ): قائمة اختصارات بتواريخها الظاهرة تُطبَّق بضغطة واحدة،
+     * وآخرها «تحديد تواريخ بنفسي» الذي يفتح ورقة التقويم (showCalendarSheet).
+     */
+    private fun showRangeSheet() {
+        var stage = "بدء فتح ورقة الاختصارات"
+        try {
+            showPresetsSheetUnsafe { stage = it }
+        } catch (t: Throwable) {
+            rangeSheet?.dismiss()
+            rangeSheet = null
+            RangeDiagnostics.report(requireActivity(), stage, t)
+        }
+    }
+
+    private fun showPresetsSheetUnsafe(onStage: (String) -> Unit) {
+        rangeSheet?.dismiss()
+        val now = DateUtils.now()
+        val today = DateUtils.startOfDay(now)
+        val thisMonthStart = DateUtils.startOfMonth(now)
+        val thisYearStart = DateUtils.startOfYear(now)
+        // (معرّف الصف، معرّف سطر التواريخ، البداية، النهاية)
+        data class Preset(val rowId: Int, val subId: Int, val start: Long, val end: Long)
+        val presets = listOf(
+            Preset(R.id.rev_sheet_row_last_month, R.id.rev_sheet_sub_last_month,
+                DateUtils.startOfMonth(DateUtils.addMonths(thisMonthStart, -1)),
+                DateUtils.endOfDay(DateUtils.addDays(thisMonthStart, -1))),
+            Preset(R.id.rev_sheet_row_30d, R.id.rev_sheet_sub_30d, DateUtils.addDays(today, -29), DateUtils.endOfDay(now)),
+            Preset(R.id.rev_sheet_row_90d, R.id.rev_sheet_sub_90d, DateUtils.addDays(today, -89), DateUtils.endOfDay(now)),
+            Preset(R.id.rev_sheet_row_last_year, R.id.rev_sheet_sub_last_year,
+                DateUtils.startOfYear(DateUtils.addMonths(thisYearStart, -12)),
+                DateUtils.endOfDay(DateUtils.addDays(thisYearStart, -1)))
+        )
+
+        onStage("تضخيم ورقة الاختصارات (bottom_sheet_revenue_presets)")
+        val dialog = BottomSheetDialog(requireContext())
+        val view = layoutInflater.inflate(R.layout.bottom_sheet_revenue_presets, null)
+        onStage("ربط الاختصارات")
+        presets.forEach { preset ->
+            view.findViewById<android.widget.TextView>(preset.subId).text =
+                DateUtils.formatDateRangeShort(preset.start, preset.end)
+            view.findViewById<View>(preset.rowId).apply {
+                attachPressScale()
+                setOnSingleClickListener {
+                    dialog.dismiss()
+                    loadCustomRange(preset.start, preset.end)
+                }
+            }
+        }
+        view.findViewById<View>(R.id.rev_sheet_row_pick).apply {
+            attachPressScale()
+            setOnSingleClickListener {
+                dialog.dismiss()
+                showCalendarSheet()
+            }
+        }
+
+        onStage("إعداد نافذة الاختصارات")
+        dialog.setContentView(view)
+        dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.setOnDismissListener { if (rangeSheet === dialog) rangeSheet = null }
+        rangeSheet = dialog
+        onStage("عرض ورقة الاختصارات (dialog.show)")
+        dialog.show()
+    }
+
+    /**
      * غلاف تشخيصي: أي خطأ أثناء بناء الورقة يُعرض داخل التطبيق (المرحلة + أصل الخطأ + الأثر) بدل إغلاق
      * التطبيق. قبل عرض الورقة نجري «تجربة جافة» (قياس ورسم وتجربة اختيار نطاق) لنكشف أخطاء القياس والرسم.
      */
-    private fun showRangeSheet() {
-        var stage = "بدء فتح الورقة"
+    private fun showCalendarSheet() {
+        var stage = "بدء فتح ورقة التقويم"
         try {
-            showRangeSheetUnsafe { stage = it }
+            showCalendarSheetUnsafe { stage = it }
         } catch (t: Throwable) {
             rangeSheet?.dismiss()
             rangeSheet = null
@@ -780,7 +902,7 @@ class RevenueFragment : Fragment() {
         }
     }
 
-    private fun showRangeSheetUnsafe(onStage: (String) -> Unit) {
+    private fun showCalendarSheetUnsafe(onStage: (String) -> Unit) {
         rangeSheet?.dismiss()
         val now = DateUtils.now()
         val today = DateUtils.startOfDay(now)
@@ -801,6 +923,9 @@ class RevenueFragment : Fragment() {
         onStage("تضخيم ورقة الاختيار (bottom_sheet_revenue_range)")
         val dialog = BottomSheetDialog(requireContext())
         val view = layoutInflater.inflate(R.layout.bottom_sheet_revenue_range, null)
+        // الاختصارات في الورقة الأولى (تصميم أ)؛ هذه الورقة للتواريخ الحرّة فقط.
+        view.findViewById<View>(R.id.rev_rs_chips_row1).visibility = View.GONE
+        view.findViewById<View>(R.id.rev_rs_chips_row2).visibility = View.GONE
         val calendar = view.findViewById<RevenueRangeCalendarView>(R.id.rev_rs_calendar)
         val monthTitle = view.findViewById<android.widget.TextView>(R.id.rev_rs_month_title)
         val prev = view.findViewById<View>(R.id.rev_rs_prev)

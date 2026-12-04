@@ -35,6 +35,8 @@ data class RevenueUiState(
     val prevWeek: Double = 0.0,
     val prevMonth: Double = 0.0,
     val prevYear: Double = 0.0,
+    /** إجمالي الأيام السبعة التي قبل «آخر 7 أيام» مباشرة (من -13 إلى -7)، لشارة المقارنة في بطاقة الاتجاه. */
+    val prevLast7Days: Double = 0.0,
     /** (الجزء 2 — إضافة فقط) false حتى وصول أول حساب حقيقي، فلا تُرسم الرسوم بقيم صفرية مؤقتة. */
     val loaded: Boolean = false,
     /** عدد الأعضاء الذين عليهم دَين وإجماليه (نفس شرط WHERE في الاستعلامين، فلا يتعارض العدد مع المبلغ). */
@@ -94,6 +96,7 @@ class RevenueViewModel(private val repository: GymRepository) : ViewModel() {
                         prevWeek = prevWeekRevenue(),
                         prevMonth = prevMonthRevenue(),
                         prevYear = prevYearRevenue(),
+                        prevLast7Days = prevLast7DaysRevenue(),
                         loaded = true,
                         unpaidCount = unpaidCount,
                         unpaidTotal = unpaidTotal
@@ -105,6 +108,14 @@ class RevenueViewModel(private val repository: GymRepository) : ViewModel() {
     private suspend fun prevDayRevenue(): Double {
         val y = DateUtils.addDays(DateUtils.now(), -1)
         return repository.revenueForRange(DateUtils.startOfDay(y), DateUtils.endOfDay(y))
+    }
+
+    /** الأيام السبعة السابقة لنافذة «آخر 7 أيام» (-13 … -7): مقارنة متساوية الطول مع مخطط الاتجاه. */
+    private suspend fun prevLast7DaysRevenue(): Double {
+        val now = DateUtils.now()
+        val start = DateUtils.startOfDay(DateUtils.addDays(now, -13))
+        val end = DateUtils.endOfDay(DateUtils.addDays(now, -7))
+        return repository.revenueForRange(start, end)
     }
 
     /** الأسبوع الحالي حتى اليوم مقابل نفس الأيام من الأسبوع الماضي. */
