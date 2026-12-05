@@ -31,7 +31,6 @@ import com.gympro.manager.ui.widgets.RevenueRangeCalendarView
 import com.gympro.manager.utils.BackupManager
 import com.gympro.manager.utils.CurrencyFormatter
 import com.gympro.manager.utils.DateUtils
-import com.gympro.manager.utils.RangeDiagnostics
 import com.gympro.manager.utils.XlsxWriter
 import com.gympro.manager.utils.areAnimationsEnabled
 import com.gympro.manager.utils.attachPressScale
@@ -804,17 +803,6 @@ class RevenueFragment : Fragment() {
      * وآخرها «تحديد تواريخ بنفسي» الذي يفتح ورقة التقويم (showCalendarSheet).
      */
     private fun showRangeSheet() {
-        var stage = "بدء فتح ورقة الاختصارات"
-        try {
-            showPresetsSheetUnsafe { stage = it }
-        } catch (t: Throwable) {
-            rangeSheet?.dismiss()
-            rangeSheet = null
-            RangeDiagnostics.report(requireActivity(), stage, t)
-        }
-    }
-
-    private fun showPresetsSheetUnsafe(onStage: (String) -> Unit) {
         rangeSheet?.dismiss()
         val now = DateUtils.now()
         val today = DateUtils.startOfDay(now)
@@ -833,10 +821,8 @@ class RevenueFragment : Fragment() {
                 DateUtils.endOfDay(DateUtils.addDays(thisYearStart, -1)))
         )
 
-        onStage("تضخيم ورقة الاختصارات (bottom_sheet_revenue_presets)")
         val dialog = BottomSheetDialog(requireContext())
         val view = layoutInflater.inflate(R.layout.bottom_sheet_revenue_presets, null)
-        onStage("ربط الاختصارات")
         presets.forEach { preset ->
             view.findViewById<android.widget.TextView>(preset.subId).text =
                 DateUtils.formatDateRangeShort(preset.start, preset.end)
@@ -856,7 +842,6 @@ class RevenueFragment : Fragment() {
             }
         }
 
-        onStage("إعداد نافذة الاختصارات")
         dialog.setContentView(view)
         dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -864,45 +849,14 @@ class RevenueFragment : Fragment() {
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.setOnDismissListener { if (rangeSheet === dialog) rangeSheet = null }
         rangeSheet = dialog
-        onStage("عرض ورقة الاختصارات (dialog.show)")
         dialog.show()
     }
 
     /**
-     * غلاف تشخيصي: أي خطأ أثناء بناء الورقة يُعرض داخل التطبيق (المرحلة + أصل الخطأ + الأثر) بدل إغلاق
-     * التطبيق. قبل عرض الورقة نجري «تجربة جافة» (قياس ورسم وتجربة اختيار نطاق) لنكشف أخطاء القياس والرسم.
+     * خطوة «تحديد تواريخ بنفسي» (تصميم ب): تقويم نطاق مخصّص + حقلا «من/إلى» + زر عرض.
+     * النتيجة تظهر في بطاقة نطاق التاريخ (loadCustomRange).
      */
     private fun showCalendarSheet() {
-        var stage = "بدء فتح ورقة التقويم"
-        try {
-            showCalendarSheetUnsafe { stage = it }
-        } catch (t: Throwable) {
-            rangeSheet?.dismiss()
-            rangeSheet = null
-            RangeDiagnostics.report(requireActivity(), stage, t)
-        }
-    }
-
-    private fun dryRunLayout(view: View) {
-        val w = resources.displayMetrics.widthPixels
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
-        val bmp = android.graphics.Bitmap.createBitmap(
-            view.measuredWidth.coerceAtLeast(1),
-            view.measuredHeight.coerceIn(1, 4000),
-            android.graphics.Bitmap.Config.ARGB_8888
-        )
-        try {
-            view.draw(android.graphics.Canvas(bmp))
-        } finally {
-            bmp.recycle()
-        }
-    }
-
-    private fun showCalendarSheetUnsafe(onStage: (String) -> Unit) {
         rangeSheet?.dismiss()
         val now = DateUtils.now()
         val today = DateUtils.startOfDay(now)
@@ -920,7 +874,6 @@ class RevenueFragment : Fragment() {
                 DateUtils.startOfDay(DateUtils.addDays(thisYearStart, -1)))
         )
 
-        onStage("تضخيم ورقة الاختيار (bottom_sheet_revenue_range)")
         val dialog = BottomSheetDialog(requireContext())
         val view = layoutInflater.inflate(R.layout.bottom_sheet_revenue_range, null)
         // الاختصارات في الورقة الأولى (تصميم أ)؛ هذه الورقة للتواريخ الحرّة فقط.
@@ -986,7 +939,6 @@ class RevenueFragment : Fragment() {
             apply.alpha = if (apply.isEnabled) 1f else 0.5f
         }
 
-        onStage("ربط التقويم والأزرار")
         calendar.listener = object : RevenueRangeCalendarView.Listener {
             override fun onRangeChanged(startMillis: Long?, endMillis: Long?) = refresh()
             override fun onMonthChanged(monthStartMillis: Long) = refresh()
@@ -1008,18 +960,8 @@ class RevenueFragment : Fragment() {
                 loadCustomRange(DateUtils.startOfDay(s), DateUtils.endOfDay(e))
             }
         }
-        onStage("تحديث الحالة الأولية")
         refresh()
 
-        onStage("قياس ورسم الورقة (تجربة قبل العرض)")
-        dryRunLayout(view)
-        onStage("تجربة اختيار نطاق في التقويم")
-        calendar.setRange(presets[1].start, presets[1].end, showMonthOf = presets[1].end)
-        dryRunLayout(view)
-        calendar.setRange(null, null, showMonthOf = now)
-        dryRunLayout(view)
-
-        onStage("إعداد نافذة الورقة")
         dialog.setContentView(view)
         // نفس معالجة بقية الأوراق: حاوية Material شفافة، والزجاج مرسوم من خلفية الجذر (bg_home_sheet).
         dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
@@ -1028,7 +970,6 @@ class RevenueFragment : Fragment() {
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.setOnDismissListener { if (rangeSheet === dialog) rangeSheet = null }
         rangeSheet = dialog
-        onStage("عرض الورقة (dialog.show)")
         dialog.show()
     }
 
@@ -1057,6 +998,57 @@ class RevenueFragment : Fragment() {
         }
         card.animate().alpha(1f).translationY(0f).setDuration(320)
             .setInterpolator(DecelerateInterpolator()).start()
+        // المستخدم اختار الفترة للتو: نُظهر له النتيجة بدل أن ينزل بنفسه (تصميم 2).
+        card.doOnLayout { if (_binding != null) revealRangeResult() }
+    }
+
+    /**
+     * تمرير ناعم (450ms) حتى تظهر بطاقة النتيجة كاملة فوق شريط التنقل مع هامش، ثم نبضتا توهّج حولها.
+     * إن كانت ظاهرة أصلاً لا نمرّر. تُحترم إعدادات الرسوم المتحركة (تمرير فوري وبلا توهّج إن عُطّلت).
+     */
+    private fun revealRangeResult() {
+        val scroll = binding.revScroll
+        val card = binding.containerCustomRangeResult
+        val density = resources.displayMetrics.density
+        val rect = android.graphics.Rect(0, 0, card.width, card.height)
+        scroll.offsetDescendantRectToMyCoords(card, rect)
+        val visibleH = scroll.height - scroll.paddingTop - scroll.paddingBottom
+        val margin = (24 * density).toInt()
+        val maxScroll = (scroll.getChildAt(0).height - scroll.height + scroll.paddingTop + scroll.paddingBottom).coerceAtLeast(0)
+        // أسفل البطاقة عند أسفل المساحة المرئية (فوق الشريط)، دون أن يخرج أعلاها من الشاشة.
+        var target = rect.bottom + margin - visibleH
+        if (rect.top - target < margin) target = rect.top - margin
+        target = target.coerceIn(0, maxScroll)
+
+        val animate = areAnimationsEnabled()
+        if (target > scroll.scrollY) {
+            if (animate) {
+                android.animation.ObjectAnimator.ofInt(scroll, "scrollY", scroll.scrollY, target).apply {
+                    duration = 450L
+                    interpolator = DecelerateInterpolator(1.6f)
+                    start()
+                }
+            } else {
+                scroll.scrollTo(0, target)
+            }
+        }
+        if (animate) pulseResultCard(card)
+    }
+
+    private fun pulseResultCard(card: View) {
+        val glow = ContextCompat.getDrawable(requireContext(), R.drawable.rev_fg_result_glow)?.mutate() ?: return
+        card.foreground = glow
+        android.animation.ValueAnimator.ofInt(0, 255, 0, 255, 0).apply {
+            duration = 1500L
+            startDelay = 250L
+            addUpdateListener { glow.alpha = it.animatedValue as Int }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    if (_binding != null) card.foreground = null
+                }
+            })
+            start()
+        }
     }
 
     private fun hideCustomRangeResult() {

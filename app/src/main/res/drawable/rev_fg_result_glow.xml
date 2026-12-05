@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- توهّج لحظي حول بطاقة نتيجة الفترة بعد اختيارها (يُستخدم كـ foreground ويُزال بعد النبضتين) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#1FFF5C8A" />
+    <stroke android:width="2dp" android:color="#CCFF78A0" />
+    <corners android:radius="24dp" />
+</shape>
