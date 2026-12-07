@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- مسار مفاتيح الإعدادات: وردي موحّد عند التفعيل بدل الأخضر/الأحمر المتفاوت -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/home_crim" android:state_checked="true" />
+    <item android:color="#33FFFFFF" />
+</selector>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- خيار رمز الدولة: قطعة زجاجية، ووردية عند التحديد -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/rev_chip_on_fill" />
+            <stroke android:width="1dp" android:color="@color/rev_chip_on_stroke" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/rev_tile_fill" />
+            <stroke android:width="1dp" android:color="@color/rev_tile_stroke" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</selector>

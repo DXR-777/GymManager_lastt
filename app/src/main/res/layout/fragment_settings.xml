@@ -43,24 +43,13 @@
                 android:layout_marginEnd="@dimen/spacing_sm"
                 android:indeterminateTint="@color/brand_accent_text"
                 android:visibility="gone" />
-
-            <ImageView
-                android:layout_width="@dimen/icon_badge_size"
-                android:layout_height="@dimen/icon_badge_size"
-                android:background="@drawable/bg_icon_badge"
-                android:backgroundTint="@color/brand_accent"
-                android:importantForAccessibility="no"
-                android:padding="7dp"
-                android:src="@drawable/ic_settings"
-                app:tint="@android:color/white" />
         </LinearLayout>
 
         <!-- معلومات النادي -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
+            android:background="@drawable/bg_home_glass_card"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -70,26 +59,26 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    style="@style/Text.SectionTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/settings_gym_info" />
-
                 <ImageView
-                    android:importantForAccessibility="no"
-                    android:layout_width="@dimen/icon_badge_size"
-                    android:layout_height="@dimen/icon_badge_size"
-                    android:background="@drawable/bg_icon_badge"
-                    android:backgroundTint="@color/brand_accent"
-                    android:padding="7dp"
-                    android:src="@drawable/ic_home"
-                    app:tint="@android:color/white" />
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/st_bg_icon_tonal"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_home"
+                app:tint="#FF6B97" />
+
+                <TextView
+                style="@style/Text.St.SectionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/settings_gym_info" />
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilGymName" style="@style/Widget.GymManager.TextInputLayout.Glass"
+                android:id="@+id/tilGymName" style="@style/Widget.GymManager.TextInputLayout.Form"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_header_gap"
                 android:hint="@string/setup_gym_name_label">
@@ -103,7 +92,7 @@
                  بدل السماح بطباعة حرّة داخل هذا الحقل نفسه قد تكسر تنسيق الأسعار لاحقاً.
                  راجع showCurrencyPicker() و showCustomCurrencyDialog(). -->
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilCurrency" style="@style/Widget.GymManager.TextInputLayout.Glass"
+                android:id="@+id/tilCurrency" style="@style/Widget.GymManager.TextInputLayout.Form"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_md"
                 android:hint="@string/setup_currency_label"
                 app:endIconMode="custom"
@@ -121,8 +110,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_section"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
+            android:background="@drawable/bg_home_glass_card"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -132,26 +120,26 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    style="@style/Text.SectionTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/settings_pricing" />
-
                 <ImageView
-                    android:importantForAccessibility="no"
-                    android:layout_width="@dimen/icon_badge_size"
-                    android:layout_height="@dimen/icon_badge_size"
-                    android:background="@drawable/bg_icon_badge"
-                    android:backgroundTint="@color/brand_accent"
-                    android:padding="7dp"
-                    android:src="@drawable/ic_money"
-                    app:tint="@android:color/white" />
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/st_bg_icon_tonal"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_money"
+                app:tint="#FFB86B" />
+
+                <TextView
+                style="@style/Text.St.SectionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/settings_pricing" />
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilDailyPrice" style="@style/Widget.GymManager.TextInputLayout.Glass"
+                android:id="@+id/tilDailyPrice" style="@style/Widget.GymManager.TextInputLayout.Form"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_header_gap"
                 android:hint="@string/setup_price_daily">
@@ -161,7 +149,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilWeeklyPrice" style="@style/Widget.GymManager.TextInputLayout.Glass"
+                android:id="@+id/tilWeeklyPrice" style="@style/Widget.GymManager.TextInputLayout.Form"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_md"
                 android:hint="@string/setup_price_weekly">
                 <com.google.android.material.textfield.TextInputEditText
@@ -170,7 +158,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilMonthlyPrice" style="@style/Widget.GymManager.TextInputLayout.Glass"
+                android:id="@+id/tilMonthlyPrice" style="@style/Widget.GymManager.TextInputLayout.Form"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_md"
                 android:hint="@string/setup_price_monthly">
                 <com.google.android.material.textfield.TextInputEditText
@@ -197,39 +185,38 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/st_bg_icon_tonal"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_phone"
+                app:tint="#5EE0C8" />
+
             <TextView
-                style="@style/Text.SectionTitle"
+                style="@style/Text.St.SectionTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:text="@string/settings_whatsapp" />
-
-            <ImageView
-                android:layout_width="@dimen/icon_badge_size"
-                android:layout_height="@dimen/icon_badge_size"
-                android:background="@drawable/bg_icon_badge"
-                android:backgroundTint="@color/brand_accent"
-                android:importantForAccessibility="no"
-                android:padding="7dp"
-                android:src="@drawable/ic_phone"
-                app:tint="@android:color/white" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
+            android:background="@drawable/bg_home_glass_card"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
             <RadioGroup android:id="@+id/rgWhatsappPrefix" android:layout_width="match_parent" android:layout_height="wrap_content">
-                <RadioButton android:id="@+id/rbPrefixAuto" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="44dp" android:paddingStart="@dimen/spacing_sm" android:textColor="@color/text_primary" android:buttonTint="@color/brand_accent_text" android:text="@string/whatsapp_prefix_auto" />
+                <RadioButton android:id="@+id/rbPrefixAuto" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:background="@drawable/st_bg_radio_row" android:paddingHorizontal="14dp" android:textColor="@color/text_primary" android:buttonTint="@color/brand_accent_text" android:text="@string/whatsapp_prefix_auto" />
                 <!-- البند 4: النص يُضبَط برمجياً (SettingsFragment.applyWhatsappPrefixLabels)
                      من نفس مورد onboarding_prefix_*_label/_code المستخدم في شاشة الإعداد
                      الأولي، بدل تكرار "فلسطين +970"/"إسرائيل +972" حرفياً هنا كنص XML ثابت. -->
-                <RadioButton android:id="@+id/rbPrefix970" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_xs" android:minHeight="44dp" android:paddingStart="@dimen/spacing_sm" android:textColor="@color/text_primary" android:buttonTint="@color/brand_accent_text" />
-                <RadioButton android:id="@+id/rbPrefix972" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_xs" android:minHeight="44dp" android:paddingStart="@dimen/spacing_sm" android:textColor="@color/text_primary" android:buttonTint="@color/brand_accent_text" />
+                <RadioButton android:id="@+id/rbPrefix970" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:minHeight="52dp" android:background="@drawable/st_bg_radio_row" android:paddingHorizontal="14dp" android:textColor="@color/text_primary" android:buttonTint="@color/brand_accent_text" />
+                <RadioButton android:id="@+id/rbPrefix972" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:minHeight="52dp" android:background="@drawable/st_bg_radio_row" android:paddingHorizontal="14dp" android:textColor="@color/text_primary" android:buttonTint="@color/brand_accent_text" />
             </RadioGroup>
         </LinearLayout>
 
@@ -242,22 +229,22 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/st_bg_icon_tonal"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_notification"
+                app:tint="#9B6BFF" />
+
             <TextView
-                style="@style/Text.SectionTitle"
+                style="@style/Text.St.SectionTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:text="@string/settings_notifications" />
-
-            <ImageView
-                android:layout_width="@dimen/icon_badge_size"
-                android:layout_height="@dimen/icon_badge_size"
-                android:background="@drawable/bg_icon_badge"
-                android:backgroundTint="@color/brand_accent"
-                android:importantForAccessibility="no"
-                android:padding="7dp"
-                android:src="@drawable/ic_notification"
-                app:tint="@android:color/white" />
         </LinearLayout>
 
         <!-- البند 20: لو رفض المستخدم إذن الإشعارات (أو عطّلها لاحقاً من إعدادات النظام)،
@@ -314,16 +301,14 @@
 
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card_glass"
-        android:elevation="@dimen/elevation_card_resting" android:gravity="center_vertical" android:orientation="horizontal" android:padding="@dimen/spacing_md">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/st_bg_seg_first" android:gravity="center_vertical" android:orientation="horizontal" android:padding="@dimen/spacing_md">
             <TextView style="@style/Text.Body" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/text_primary" android:text="@string/settings_notify_expiry" />
-            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchNotifyExpiry" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/switch_track_color" />
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchNotifyExpiry" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/st_switch_track" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_sm" android:background="@drawable/bg_card_glass"
-        android:elevation="@dimen/elevation_card_resting" android:gravity="center_vertical" android:orientation="horizontal" android:padding="@dimen/spacing_md">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:background="@drawable/st_bg_seg_last" android:gravity="center_vertical" android:orientation="horizontal" android:padding="@dimen/spacing_md">
             <TextView style="@style/Text.Body" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/text_primary" android:text="@string/settings_notify_unpaid" />
-            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchNotifyUnpaid" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/switch_track_color" />
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchNotifyUnpaid" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/st_switch_track" />
         </LinearLayout>
 
         <!-- زر الحفظ: من لون مصمت واحد (brand_accent) إلى نفس تدرّج bg_button_gradient
@@ -335,8 +320,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_section"
-            android:background="@drawable/bg_button_glow"
-            android:padding="8dp">
+            android:padding="0dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveSettings"
@@ -358,28 +342,28 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/st_bg_icon_tonal"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_lock"
+                app:tint="#6FD3FF" />
+
             <TextView
-                style="@style/Text.SectionTitle"
+                style="@style/Text.St.SectionTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:text="@string/settings_security" />
-
-            <ImageView
-                android:layout_width="@dimen/icon_badge_size"
-                android:layout_height="@dimen/icon_badge_size"
-                android:background="@drawable/bg_icon_badge"
-                android:backgroundTint="@color/brand_accent"
-                android:importantForAccessibility="no"
-                android:padding="7dp"
-                android:src="@drawable/ic_lock" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
+            android:background="@drawable/bg_home_glass_card"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -396,7 +380,7 @@
                     <TextView style="@style/Text.Body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:text="@string/settings_app_lock" />
                     <TextView style="@style/Text.Caption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_app_lock_desc" />
                 </LinearLayout>
-                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchAppLock" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/switch_track_color" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchAppLock" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/st_switch_track" />
             </LinearLayout>
 
             <LinearLayout
@@ -409,7 +393,7 @@
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/spacing_sm" android:background="@color/divider" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                     <TextView android:id="@+id/tvBiometricLabel" style="@style/Text.Body" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/text_primary" android:text="@string/settings_biometric" />
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchBiometric" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/switch_track_color" />
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchBiometric" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/st_switch_track" />
                 </LinearLayout>
 
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/spacing_sm" android:background="@color/divider" />
@@ -431,26 +415,24 @@
                         <TextView style="@style/Text.Body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:text="@string/settings_secure_screen" />
                         <TextView style="@style/Text.Caption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_secure_screen_desc" />
                     </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchSecureScreen" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/switch_track_color" />
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchSecureScreen" android:layout_width="wrap_content" android:layout_height="wrap_content" app:thumbTint="@color/white" app:trackTint="@color/st_switch_track" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnChangePin"
-                    style="@style/Widget.GymManager.Button.Outlined"
+                    style="@style/Widget.GymManager.Button.GlassRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_md"
-                    android:text="@string/settings_change_pin"
-                    app:strokeColor="@color/glass_border_strong" />
+                    android:text="@string/settings_change_pin" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNewRecovery"
-                    style="@style/Widget.GymManager.Button.Outlined"
+                    style="@style/Widget.GymManager.Button.GlassRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_sm"
-                    android:text="@string/settings_new_recovery"
-                    app:strokeColor="@color/glass_border_strong" />
+                    android:text="@string/settings_new_recovery" />
             </LinearLayout>
         </LinearLayout>
 
@@ -458,7 +440,7 @@
              Dark Glassmorphism 2026: الحاويتان تحوَّلتا من bg_card (سطح مصمت) إلى
              bg_card_glass (نفس الخلفية الزجاجية شبه الشفافة المستخدمة في بطاقتَي
              "معلومات النادي"/"الأسعار" وقسم واتساب/الإشعارات أعلاه)، لتتوحّد الهوية
-             البصرية عبر الشاشة كاملة. الأزرار الخمسة أبقت على Widget.GymManager.Button.Outlined
+             البصرية عبر الشاشة كاملة. الأزرار الخمسة أبقت على Widget.GymManager.Button.GlassRow
              نفسه (مشترك مع بطاقة تأكيد الحذف خارج نطاقي، فلم أعدّل الـ style العام)، مع
              تخصيص محلي على كل زر: app:strokeColor إلى glass_border_strong بدل divider
              المصمت كي يتماشى الحد مع سطح الزجاج الداكن. لا تغيير على المعرّفات أو
@@ -474,29 +456,28 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/st_bg_icon_tonal"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_backup"
+                app:tint="#B8A8FF" />
+
             <TextView
-                style="@style/Text.SectionTitle"
+                style="@style/Text.St.SectionTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:text="@string/cloud_section_title" />
-
-            <ImageView
-                android:layout_width="@dimen/icon_badge_size"
-                android:layout_height="@dimen/icon_badge_size"
-                android:background="@drawable/bg_icon_badge"
-                android:backgroundTint="@color/brand_accent"
-                android:importantForAccessibility="no"
-                android:padding="7dp"
-                android:src="@drawable/ic_backup"
-                app:tint="@android:color/white" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
+            android:background="@drawable/bg_home_glass_card"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -509,12 +490,11 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCloudSignIn"
-                style="@style/Widget.GymManager.Button.Outlined"
+                style="@style/Widget.GymManager.Button.GlassRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_sm"
-                android:text="@string/cloud_signin"
-                app:strokeColor="@color/glass_border_strong" />
+                android:text="@string/cloud_signin" />
 
             <LinearLayout
                 android:id="@+id/containerCloudPhotos"
@@ -544,7 +524,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         app:thumbTint="@color/white"
-                        app:trackTint="@color/switch_track_color" />
+                        app:trackTint="@color/st_switch_track" />
                 </LinearLayout>
 
                 <TextView
@@ -565,13 +545,12 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCloudSyncNow"
-                    style="@style/Widget.GymManager.Button.Outlined"
+                    style="@style/Widget.GymManager.Button.GlassRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_sm"
                     android:text="@string/cloud_sync_now"
-                    android:visibility="gone"
-                    app:strokeColor="@color/glass_border_strong" />
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
 
@@ -584,52 +563,49 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/st_bg_icon_tonal"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_backup"
+                app:tint="#B8A8FF" />
+
             <TextView
-                style="@style/Text.SectionTitle"
+                style="@style/Text.St.SectionTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:text="@string/settings_data" />
-
-            <ImageView
-                android:layout_width="@dimen/icon_badge_size"
-                android:layout_height="@dimen/icon_badge_size"
-                android:background="@drawable/bg_icon_badge"
-                android:backgroundTint="@color/brand_accent"
-                android:importantForAccessibility="no"
-                android:padding="7dp"
-                android:src="@drawable/ic_backup"
-                app:tint="@android:color/white" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_md">
+            android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBackupNow" style="@style/Widget.GymManager.Button.Outlined"
+                android:id="@+id/btnBackupNow" style="@style/Widget.GymManager.Button.GlassRow"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                app:icon="@drawable/ic_backup" app:iconGravity="textStart" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
-                app:strokeColor="@color/glass_border_strong"
-                android:text="@string/settings_backup_now" />
+                app:icon="@drawable/ic_backup" app:iconGravity="start" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
+                android:text="@string/settings_backup_now"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.St.First" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRestoreBackup" style="@style/Widget.GymManager.Button.Outlined"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_sm"
-                app:icon="@drawable/ic_restore" app:iconGravity="textStart" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
-                app:strokeColor="@color/glass_border_strong"
-                android:text="@string/settings_restore_backup" />
+                android:id="@+id/btnRestoreBackup" style="@style/Widget.GymManager.Button.GlassRow"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                app:icon="@drawable/ic_restore" app:iconGravity="start" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
+                android:text="@string/settings_restore_backup"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.St.Mid" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnExportCsv" style="@style/Widget.GymManager.Button.Outlined"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_sm"
-                app:icon="@drawable/ic_export" app:iconGravity="textStart" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
-                app:strokeColor="@color/glass_border_strong"
-                android:text="@string/settings_export_excel" />
+                android:id="@+id/btnExportCsv" style="@style/Widget.GymManager.Button.GlassRow"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                app:icon="@drawable/ic_export" app:iconGravity="start" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
+                android:text="@string/settings_export_excel"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.St.Last" />
 
             <!-- البند 26: لم يكن يوجد أي شريط تقدّم فعلي أثناء النسخ الاحتياطي/الاستعادة
                  لملفات كبيرة — فقط progressSettings عام (دوّار 22dp) بلا نسبة أو حجم،
@@ -643,7 +619,9 @@
                 android:id="@+id/containerBackupProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_home_glass_card"
+                android:padding="@dimen/spacing_md"
                 android:orientation="vertical"
                 android:visibility="gone">
 
@@ -672,8 +650,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
+            android:background="@drawable/bg_home_glass_card"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -694,7 +671,9 @@
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchAutoBackup"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/white"
+                    app:trackTint="@color/st_switch_track" />
             </LinearLayout>
 
             <TextView
@@ -707,47 +686,43 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAutoBackupFolder"
-                style="@style/Widget.GymManager.Button.Outlined"
+                style="@style/Widget.GymManager.Button.GlassRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_sm"
                 android:text="@string/auto_backup_choose_folder"
                 app:icon="@drawable/ic_backup"
-                app:iconGravity="textStart"
+                app:iconGravity="start"
                 app:iconPadding="@dimen/spacing_sm"
-                app:iconTint="@color/text_primary"
-                app:strokeColor="@color/glass_border_strong" />
+                app:iconTint="@color/text_primary" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
-            android:background="@drawable/bg_card_glass"
-            android:elevation="@dimen/elevation_card_resting"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_md">
+            android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnOpenArchive" style="@style/Widget.GymManager.Button.Outlined"
+                android:id="@+id/btnOpenArchive" style="@style/Widget.GymManager.Button.GlassRow"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                app:icon="@drawable/ic_archive" app:iconGravity="textStart" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
-                app:strokeColor="@color/glass_border_strong"
-                android:text="@string/settings_archive" />
+                app:icon="@drawable/ic_archive" app:iconGravity="start" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
+                android:text="@string/settings_archive"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.St.First" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTheme" style="@style/Widget.GymManager.Button.Outlined"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_sm"
-                app:icon="@drawable/ic_settings" app:iconGravity="textStart" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
-                app:strokeColor="@color/glass_border_strong"
-                android:text="@string/settings_theme" />
+                android:id="@+id/btnTheme" style="@style/Widget.GymManager.Button.GlassRow"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                app:icon="@drawable/ic_settings" app:iconGravity="start" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
+                android:text="@string/settings_theme"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.St.Mid" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAbout" style="@style/Widget.GymManager.Button.Outlined"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_sm"
-                app:icon="@drawable/ic_info" app:iconGravity="textStart" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
-                app:strokeColor="@color/glass_border_strong"
-                android:text="@string/settings_about" />
+                android:id="@+id/btnAbout" style="@style/Widget.GymManager.Button.GlassRow"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                app:icon="@drawable/ic_info" app:iconGravity="start" app:iconPadding="@dimen/spacing_sm" app:iconTint="@color/text_primary"
+                android:text="@string/settings_about"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.St.Last" />
         </LinearLayout>
 
         <!-- ===================== نطاق التعديل (Settings Part — البيانات والنسخ الاحتياطي): نهاية ===================== -->
