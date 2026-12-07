@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputFilter
+import android.text.InputType
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -177,6 +179,7 @@ class SettingsFragment : Fragment() {
         }
 
         applyWhatsappPrefixLabels()
+        setupSettingRows()
         setupSecuritySection()
     }
 
@@ -413,6 +416,143 @@ class SettingsFragment : Fragment() {
             .show()
     }
 
+    // ───────────── صفوف الإعدادات (قوائم مجمّعة): تعرض القيم وتفتح حوار تعديل ─────────────
+    // الحقول الأصلية (etGymName… rgWhatsappPrefix) باقية في الـ layout مخفيةً وهي مصدر القيم والتحقق؛
+    // الصفوف تقرأ منها وتكتب فيها فقط، فلا يتغيّر منطق الحفظ/التحميل.
+
+    private fun setupSettingRows() {
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) {
+                if (_binding != null) refreshRows()
+            }
+        }
+        listOf(binding.etGymName, binding.etCurrency, binding.etDailyPrice, binding.etWeeklyPrice, binding.etMonthlyPrice)
+            .forEach { it.addTextChangedListener(watcher) }
+        binding.rgWhatsappPrefix.setOnCheckedChangeListener { _, _ -> if (_binding != null) refreshRows() }
+
+        binding.rowGymName.setOnSingleClickListener { editField(R.string.setup_gym_name_label, binding.etGymName, binding.tilGymName, isPrice = false) }
+        binding.rowCurrency.setOnSingleClickListener { showCurrencyPicker() }
+        binding.rowDailyPrice.setOnSingleClickListener { editField(R.string.setup_price_daily, binding.etDailyPrice, binding.tilDailyPrice, isPrice = true) }
+        binding.rowWeeklyPrice.setOnSingleClickListener { editField(R.string.setup_price_weekly, binding.etWeeklyPrice, binding.tilWeeklyPrice, isPrice = true) }
+        binding.rowMonthlyPrice.setOnSingleClickListener { editField(R.string.setup_price_monthly, binding.etMonthlyPrice, binding.tilMonthlyPrice, isPrice = true) }
+        binding.rowWhatsappPrefix.setOnSingleClickListener { showPrefixPicker() }
+        refreshRows()
+    }
+
+    /** يحدّث قيم الصفوف من الحقول الأصلية، ويُظهر أخطاء التحقق (التي تُكتب على الحقول المخفية) تحت الصف المعني. */
+    private fun refreshRows() {
+        val b = binding
+        val currency = b.etCurrency.text?.toString()?.trim().takeIf { !it.isNullOrEmpty() } ?: "₪"
+        fun valueOf(et: EditText) = et.text?.toString()?.trim().orEmpty()
+        b.tvGymNameValue.text = valueOf(b.etGymName).ifEmpty { "—" }
+        b.tvCurrencyValue.text = currency
+        fun price(et: EditText) = valueOf(et).let { if (it.isEmpty()) "—" else "$currency $it" }
+        b.tvDailyPriceValue.text = price(b.etDailyPrice)
+        b.tvWeeklyPriceValue.text = price(b.etWeeklyPrice)
+        b.tvMonthlyPriceValue.text = price(b.etMonthlyPrice)
+        val prefixButton = when (b.rgWhatsappPrefix.checkedRadioButtonId) {
+            R.id.rbPrefix970 -> b.rbPrefix970
+            R.id.rbPrefix972 -> b.rbPrefix972
+            else -> b.rbPrefixAuto
+        }
+        b.tvWhatsappPrefixValue.text = prefixButton.text
+        showRowError(b.tvGymNameHint, b.tilGymName.error)
+        showRowError(b.tvDailyPriceHint, b.tilDailyPrice.error)
+        showRowError(b.tvWeeklyPriceHint, b.tilWeeklyPrice.error)
+        showRowError(b.tvMonthlyPriceHint, b.tilMonthlyPrice.error)
+    }
+
+    private fun showRowError(tv: android.widget.TextView, error: CharSequence?) {
+        tv.visibleIf(!error.isNullOrEmpty())
+        tv.text = error
+    }
+
+    /** حوار تعديل قيمة صف: يتحقق قبل القبول (بنفس قواعد saveSettings) ثم يكتب في الحقل الأصلي المخفي. */
+    private fun editField(
+        titleRes: Int,
+        target: EditText,
+        til: com.google.android.material.textfield.TextInputLayout,
+        isPrice: Boolean
+    ) {
+        val ctx = requireContext()
+        val input = EditText(ctx).apply {
+            setText(target.text)
+            if (isPrice) {
+                inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                limitDecimalPlaces(2)
+            } else {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                filters = arrayOf(InputFilter.LengthFilter(60))
+            }
+            setSelection(text.length)
+            setBackgroundResource(R.drawable.bg_input_glass)
+            setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.text_primary))
+            setHintTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.text_secondary))
+        }
+        val paddingH = resources.getDimensionPixelSize(R.dimen.spacing_lg)
+        val paddingV = resources.getDimensionPixelSize(R.dimen.spacing_sm)
+        input.setPadding(paddingH, paddingV, paddingH, paddingV)
+        val container = android.widget.FrameLayout(ctx).apply {
+            setPadding(paddingH, paddingV, paddingH, 0)
+            addView(
+                input,
+                android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle(titleRes)
+            .setView(container)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_confirm, null)
+            .create()
+        dialog.setOnShowListener {
+            input.requestFocus()
+            dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val text = input.text?.toString()?.trim().orEmpty()
+                val error = if (isPrice) {
+                    val v = text.toSafeMoneyOrNull()
+                    when {
+                        v == null -> getString(R.string.setup_error_price_field)
+                        v <= 0 -> getString(R.string.setup_error_price_must_be_positive)
+                        else -> null
+                    }
+                } else if (text.isEmpty()) {
+                    getString(R.string.setup_error_gym_name)
+                } else null
+                if (error != null) {
+                    input.error = error
+                } else {
+                    target.setText(text)
+                    til.error = null
+                    refreshRows()
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    /** اختيار رمز الدولة لواتساب: قائمة بثلاثة خيارات تكتب في RadioGroup الأصلي المخفي. */
+    private fun showPrefixPicker() {
+        val ids = listOf(R.id.rbPrefixAuto, R.id.rbPrefix970, R.id.rbPrefix972)
+        val labels = arrayOf<CharSequence>(binding.rbPrefixAuto.text, binding.rbPrefix970.text, binding.rbPrefix972.text)
+        val current = ids.indexOf(binding.rgWhatsappPrefix.checkedRadioButtonId).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_whatsapp)
+            .setSingleChoiceItems(labels, current) { d, which ->
+                binding.rgWhatsappPrefix.check(ids[which])
+                d.dismiss()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
     private fun updatePriceSuffixes() {
         val currency = binding.etCurrency.text?.toString()?.trim().takeIf { !it.isNullOrEmpty() } ?: "₪"
         binding.tilDailyPrice.suffixText = currency
@@ -462,6 +602,7 @@ class SettingsFragment : Fragment() {
         val gymName = binding.etGymName.text?.toString()?.trim().orEmpty()
         if (gymName.isEmpty()) {
             binding.tilGymName.error = getString(R.string.setup_error_gym_name)
+            refreshRows()
             return
         }
         binding.tilGymName.error = null
@@ -491,6 +632,7 @@ class SettingsFragment : Fragment() {
             monthly <= 0 -> getString(R.string.setup_error_price_must_be_positive)
             else -> null
         }
+        refreshRows()
         if (daily == null || weekly == null || monthly == null ||
             daily <= 0 || weekly <= 0 || monthly <= 0
         ) return

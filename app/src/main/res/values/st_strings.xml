@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="st_row_prefix">رمز الدولة</string>
+    <string name="st_section_general">عام</string>
+</resources>
