@@ -253,4 +253,10 @@
     <color name="detail_sheet_fill">#FF15163A</color>
     <color name="detail_on_coral">#2A0A12</color>
     <color name="detail_on_mint">#0A0B1E</color>
+
+    <!-- شاشة الإعدادات (إعادة تنفيذ): سطح مصمت بدل الزجاج، ولون أيقونات واحد -->
+    <color name="st_surface">#121329</color>
+    <color name="st_tile">#0C0D20</color>
+    <color name="st_stroke">#1FFFFFFF</color>
+    <color name="st_icon">#BFB1F5</color>
 </resources>

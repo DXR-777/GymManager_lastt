@@ -56,7 +56,7 @@
 <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:clipToOutline="true"
             android:orientation="vertical">
             <LinearLayout
@@ -79,7 +79,7 @@
                     android:importantForAccessibility="no"
                     android:padding="8dp"
                     android:src="@drawable/ic_home"
-                    app:tint="#FF6B97" />
+                    app:tint="@color/st_icon" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -155,7 +155,7 @@
                     android:importantForAccessibility="no"
                     android:padding="8dp"
                     android:src="@drawable/ic_money"
-                    app:tint="#FF6B97" />
+                    app:tint="@color/st_icon" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -203,233 +203,182 @@
             android:layout_marginTop="22dp"
             android:layout_marginBottom="8dp"
             android:text="@string/settings_pricing" />
-<LinearLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_glass_card"
-            android:clipToOutline="true"
-            android:orientation="vertical">
+            android:background="@drawable/bg_st_group"
+            android:orientation="vertical"
+            android:padding="12dp">
+
             <LinearLayout
-                android:id="@+id/rowDailyPrice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/rowDailyPrice"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="0dp"
+                android:background="@drawable/bg_st_tile"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="58dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="8dp">
+                android:minHeight="76dp"
+                android:orientation="vertical"
+                android:padding="12dp">
 
-                <ImageView
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:background="@drawable/st_bg_icon_sq"
-                    android:importantForAccessibility="no"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_money"
-                    app:tint="#FFB86B" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:text="@string/st_price_daily_short"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/cairo_medium"
-                        android:gravity="start"
-                        android:includeFontPadding="false"
-                        android:text="@string/setup_price_daily"
-                        android:textColor="@color/home_ink"
-                        android:textSize="14.5sp" />
-                    
-                    <TextView
-                        android:id="@+id/tvDailyPriceHint"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/cairo_regular"
-                        android:gravity="start"
-                        android:includeFontPadding="false"
-                        android:textColor="@color/home_coral"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-                </LinearLayout>
                 <TextView
                     android:id="@+id/tvDailyPriceValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/cairo_medium"
+                    android:layout_marginTop="6dp"
+                    android:autoSizeMaxTextSize="22sp"
+                    android:autoSizeMinTextSize="14sp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="@font/cairo_bold"
+                    android:gravity="start"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#C9CDEB"
-                    android:textSize="13.5sp" />
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_end"
-                    app:tint="@color/home_mute" />
-            </LinearLayout>
+                    android:textColor="@color/home_ink"
+                    android:textSize="22sp" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="60dp"
-                android:background="#14FFFFFF"
-                android:importantForAccessibility="no" />
+                <TextView
+                    android:id="@+id/tvDailyPriceHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/home_coral"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/rowWeeklyPrice"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_st_tile"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="58dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="8dp">
+                android:minHeight="76dp"
+                android:orientation="vertical"
+                android:padding="12dp">
 
-                <ImageView
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:background="@drawable/st_bg_icon_sq"
-                    android:importantForAccessibility="no"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_money"
-                    app:tint="#FFB86B" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:text="@string/st_price_weekly_short"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/cairo_medium"
-                        android:gravity="start"
-                        android:includeFontPadding="false"
-                        android:text="@string/setup_price_weekly"
-                        android:textColor="@color/home_ink"
-                        android:textSize="14.5sp" />
-                    
-                    <TextView
-                        android:id="@+id/tvWeeklyPriceHint"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/cairo_regular"
-                        android:gravity="start"
-                        android:includeFontPadding="false"
-                        android:textColor="@color/home_coral"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-                </LinearLayout>
                 <TextView
                     android:id="@+id/tvWeeklyPriceValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/cairo_medium"
+                    android:layout_marginTop="6dp"
+                    android:autoSizeMaxTextSize="22sp"
+                    android:autoSizeMinTextSize="14sp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="@font/cairo_bold"
+                    android:gravity="start"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#C9CDEB"
-                    android:textSize="13.5sp" />
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_end"
-                    app:tint="@color/home_mute" />
-            </LinearLayout>
+                    android:textColor="@color/home_ink"
+                    android:textSize="22sp" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="60dp"
-                android:background="#14FFFFFF"
-                android:importantForAccessibility="no" />
+                <TextView
+                    android:id="@+id/tvWeeklyPriceHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/home_coral"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/rowMonthlyPrice"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_st_tile"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="58dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="8dp">
+                android:minHeight="76dp"
+                android:orientation="vertical"
+                android:padding="12dp">
 
-                <ImageView
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:background="@drawable/st_bg_icon_sq"
-                    android:importantForAccessibility="no"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_money"
-                    app:tint="#FFB86B" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:text="@string/st_price_monthly_short"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/cairo_medium"
-                        android:gravity="start"
-                        android:includeFontPadding="false"
-                        android:text="@string/setup_price_monthly"
-                        android:textColor="@color/home_ink"
-                        android:textSize="14.5sp" />
-                    
-                    <TextView
-                        android:id="@+id/tvMonthlyPriceHint"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/cairo_regular"
-                        android:gravity="start"
-                        android:includeFontPadding="false"
-                        android:textColor="@color/home_coral"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-                </LinearLayout>
                 <TextView
                     android:id="@+id/tvMonthlyPriceValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/cairo_medium"
+                    android:layout_marginTop="6dp"
+                    android:autoSizeMaxTextSize="22sp"
+                    android:autoSizeMinTextSize="14sp"
+                    android:autoSizeTextType="uniform"
+                    android:fontFamily="@font/cairo_bold"
+                    android:gravity="start"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="#C9CDEB"
-                    android:textSize="13.5sp" />
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_end"
-                    app:tint="@color/home_mute" />
+                    android:textColor="@color/home_ink"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/tvMonthlyPriceHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/home_coral"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+            </LinearLayout>
             </LinearLayout>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/cairo_regular"
+                android:gravity="start"
+                android:includeFontPadding="false"
+                android:text="@string/st_price_tap_hint"
+                android:textColor="@color/home_mute"
+                android:textSize="11.5sp" />
         </LinearLayout>
 <TextView
             style="@style/Text.St.SectionLabel"
@@ -442,7 +391,7 @@
 <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:clipToOutline="true"
             android:orientation="vertical">
             <LinearLayout
@@ -465,7 +414,7 @@
                     android:importantForAccessibility="no"
                     android:padding="8dp"
                     android:src="@drawable/ic_phone"
-                    app:tint="#5EE0C8" />
+                    app:tint="@color/st_icon" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -634,7 +583,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:clipToOutline="true"
             android:orientation="vertical">
             <LinearLayout
@@ -653,7 +602,7 @@
                     android:importantForAccessibility="no"
                     android:padding="8dp"
                     android:src="@drawable/ic_notification"
-                    app:tint="#9B6BFF" />
+                    app:tint="@color/st_icon" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -693,7 +642,7 @@
                     android:importantForAccessibility="no"
                     android:padding="8dp"
                     android:src="@drawable/ic_notification"
-                    app:tint="#9B6BFF" />
+                    app:tint="@color/st_icon" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -750,7 +699,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -767,7 +716,7 @@
                     android:importantForAccessibility="no"
                     android:padding="8dp"
                     android:src="@drawable/ic_lock"
-                    app:tint="#6FD3FF" />
+                    app:tint="@color/st_icon" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -878,7 +827,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -966,7 +915,7 @@
             android:text="@string/settings_data" />
 
         <LinearLayout
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:clipToOutline="true"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1043,7 +992,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:orientation="vertical"
             android:padding="@dimen/spacing_md">
 
@@ -1099,7 +1048,7 @@
             android:layout_marginBottom="8dp"
             android:text="@string/st_section_general" />
         <LinearLayout
-            android:background="@drawable/bg_home_glass_card"
+            android:background="@drawable/bg_st_group"
             android:clipToOutline="true"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

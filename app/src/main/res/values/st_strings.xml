@@ -2,4 +2,8 @@
 <resources>
     <string name="st_row_prefix">رمز الدولة</string>
     <string name="st_section_general">عام</string>
+    <string name="st_price_daily_short">يومي</string>
+    <string name="st_price_weekly_short">أسبوعي</string>
+    <string name="st_price_monthly_short">شهري</string>
+    <string name="st_price_tap_hint">اضغط على أي سعر لتعديله</string>
 </resources>
