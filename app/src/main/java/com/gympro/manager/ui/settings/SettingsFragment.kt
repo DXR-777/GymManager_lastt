@@ -40,6 +40,10 @@ import com.gympro.manager.utils.toCleanString
 import com.gympro.manager.utils.toSafeMoneyOrNull
 import com.gympro.manager.utils.toast
 import com.gympro.manager.utils.visibleIf
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.gympro.manager.utils.SnackType
@@ -66,6 +70,13 @@ class SettingsFragment : Fragment() {
     private val binding get() = _binding!!
     // ---- حفظ صور الأعضاء في Google Drive (انظر CloudPhotosSettingsController) ----
     private var cloudPhotos: CloudPhotosSettingsController? = null
+
+    // الحفظ التلقائي: لا زر "حفظ"؛ أي تغيير صالح يُحفظ بعد تأخير قصير. settingsLoaded يمنع
+    // اعتبار تحميل القيم الأولي تعديلاً من المستخدم.
+    private var settingsLoaded = false
+    private var autoSaveDirty = false
+    private var autoSaveJob: Job? = null
+    private var statusResetJob: Job? = null
     private val cloudSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         cloudPhotos?.onSignInResult(result.data)
     }
@@ -163,7 +174,6 @@ class SettingsFragment : Fragment() {
         binding.etWeeklyPrice.limitDecimalPlaces(2)
         binding.etMonthlyPrice.limitDecimalPlaces(2)
 
-        binding.btnSaveSettings.setOnSingleClickListener { saveSettings() }
         binding.btnBackupNow.setOnSingleClickListener { backupNow() }
         binding.btnTheme.setOnSingleClickListener { showThemePicker() }
         binding.btnAutoBackupFolder.setOnSingleClickListener { folderLauncher.launch(BackupPrefs.treeUri(requireContext())) }
@@ -425,12 +435,20 @@ class SettingsFragment : Fragment() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: android.text.Editable?) {
-                if (_binding != null) refreshRows()
+                if (_binding != null) {
+                    refreshRows()
+                    scheduleAutoSave()
+                }
             }
         }
         listOf(binding.etGymName, binding.etCurrency, binding.etDailyPrice, binding.etWeeklyPrice, binding.etMonthlyPrice)
             .forEach { it.addTextChangedListener(watcher) }
-        binding.rgWhatsappPrefix.setOnCheckedChangeListener { _, _ -> if (_binding != null) refreshRows() }
+        binding.rgWhatsappPrefix.setOnCheckedChangeListener { _, _ ->
+            if (_binding != null) {
+                refreshRows()
+                scheduleAutoSave()
+            }
+        }
 
         binding.rowGymName.setOnSingleClickListener { editField(R.string.setup_gym_name_label, binding.etGymName, binding.tilGymName, isPrice = false) }
         binding.rowCurrency.setOnSingleClickListener { showCurrencyPicker() }
@@ -564,9 +582,6 @@ class SettingsFragment : Fragment() {
     private fun setBusy(isBusy: Boolean) {
         binding.progressSettings.visibleIf(isBusy)
         val enabled = !isBusy
-        // الوهج يتبع حالة التعطيل (نفس نمط frameSaveGlow في AddEditMemberActivity.setSaving()).
-        binding.frameSaveSettingsGlow.isEnabled = enabled
-        binding.btnSaveSettings.isEnabled = enabled
         binding.btnBackupNow.isEnabled = enabled
         binding.btnRestoreBackup.isEnabled = enabled
         binding.btnExportCsv.isEnabled = enabled
@@ -595,10 +610,46 @@ class SettingsFragment : Fragment() {
 
             binding.switchNotifyExpiry.isChecked = settings.notifyExpiry
             binding.switchNotifyUnpaid.isChecked = settings.notifyUnpaid
+            // تُربط المستمعات بعد ضبط القيم الأولية حتى لا يُحفظ التحميل نفسه كتعديل.
+            binding.switchNotifyExpiry.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
+            binding.switchNotifyUnpaid.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
+            settingsLoaded = true
         }
     }
 
-    private fun saveSettings() {
+    /** يؤجّل الحفظ 600ms ليُجمَّع أكثر من تغيير متتالٍ في حفظة واحدة. */
+    private fun scheduleAutoSave() {
+        if (!settingsLoaded || _binding == null) return
+        autoSaveDirty = true
+        autoSaveJob?.cancel()
+        autoSaveJob = viewLifecycleOwner.lifecycleScope.launch {
+            delay(600)
+            saveSettings(silent = true)
+        }
+    }
+
+    private fun showAutoSaveStatus(saving: Boolean) {
+        val b = _binding ?: return
+        statusResetJob?.cancel()
+        b.tvSettingsStatus.setText(if (saving) R.string.st_autosave_saving else R.string.st_autosave_saved)
+        if (!saving) {
+            statusResetJob = viewLifecycleOwner.lifecycleScope.launch {
+                delay(1800)
+                _binding?.tvSettingsStatus?.setText(R.string.st_autosave_idle)
+            }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // مغادرة الشاشة قبل انقضاء التأخير: احفظ فوراً كي لا يضيع آخر تعديل.
+        if (autoSaveDirty && settingsLoaded && _binding != null) {
+            autoSaveJob?.cancel()
+            saveSettings(silent = true)
+        }
+    }
+
+    private fun saveSettings(silent: Boolean = false) {
         val gymName = binding.etGymName.text?.toString()?.trim().orEmpty()
         if (gymName.isEmpty()) {
             binding.tilGymName.error = getString(R.string.setup_error_gym_name)
@@ -644,24 +695,32 @@ class SettingsFragment : Fragment() {
             else -> null
         }
 
-        setBusy(true)
+        autoSaveDirty = false
+        if (silent) showAutoSaveStatus(true) else setBusy(true)
         viewLifecycleOwner.lifecycleScope.launch {
-            repository.saveSettings(
-                GymSettingsEntity(
-                    id = 1,
-                    gymName = gymName,
-                    dailyPrice = daily,
-                    weeklyPrice = weekly,
-                    monthlyPrice = monthly,
-                    whatsappPrefix = prefix,
-                    currencySymbol = currency,
-                    notifyExpiry = binding.switchNotifyExpiry.isChecked,
-                    notifyUnpaid = binding.switchNotifyUnpaid.isChecked,
-                    isSetupComplete = true
+            // NonCancellable: لو غادر المستخدم الشاشة أثناء الحفظ يكتمل الكتابة في القاعدة.
+            withContext(NonCancellable) {
+                repository.saveSettings(
+                    GymSettingsEntity(
+                        id = 1,
+                        gymName = gymName,
+                        dailyPrice = daily,
+                        weeklyPrice = weekly,
+                        monthlyPrice = monthly,
+                        whatsappPrefix = prefix,
+                        currencySymbol = currency,
+                        notifyExpiry = binding.switchNotifyExpiry.isChecked,
+                        notifyUnpaid = binding.switchNotifyUnpaid.isChecked,
+                        isSetupComplete = true
+                    )
                 )
-            )
-            setBusy(false)
-            view?.showSnack(getString(R.string.settings_save_success), SnackType.SUCCESS)
+            }
+            if (silent) {
+                showAutoSaveStatus(false)
+            } else {
+                setBusy(false)
+                view?.showSnack(getString(R.string.settings_save_success), SnackType.SUCCESS)
+            }
         }
     }
 
@@ -913,6 +972,9 @@ class SettingsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        settingsLoaded = false
+        autoSaveJob?.cancel()
+        statusResetJob?.cancel()
         cloudPhotos = null
         super.onDestroyView()
         _binding = null

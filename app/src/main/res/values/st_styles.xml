@@ -10,8 +10,8 @@
     </style>
 
     <style name="ShapeAppearanceOverlay.St.First" parent="">
-        <item name="cornerSizeTopLeft">18dp</item>
-        <item name="cornerSizeTopRight">18dp</item>
+        <item name="cornerSizeTopLeft">22dp</item>
+        <item name="cornerSizeTopRight">22dp</item>
         <item name="cornerSizeBottomLeft">7dp</item>
         <item name="cornerSizeBottomRight">7dp</item>
     </style>
@@ -21,17 +21,17 @@
     <style name="ShapeAppearanceOverlay.St.Last" parent="">
         <item name="cornerSizeTopLeft">7dp</item>
         <item name="cornerSizeTopRight">7dp</item>
-        <item name="cornerSizeBottomLeft">18dp</item>
-        <item name="cornerSizeBottomRight">18dp</item>
+        <item name="cornerSizeBottomLeft">22dp</item>
+        <item name="cornerSizeBottomRight">22dp</item>
     </style>
     <style name="ShapeAppearanceOverlay.St.Only" parent="">
-        <item name="cornerSize">14dp</item>
+        <item name="cornerSize">22dp</item>
     </style>
 
     <!-- زر بهيئة صف زجاجي: أيقونة ونص من البداية بدل زر محدّد بإطار في الوسط -->
     <style name="Widget.GymManager.Button.GlassRow" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="backgroundTint">@color/st_tile</item>
-        <item name="strokeColor">@color/st_stroke</item>
+        <item name="backgroundTint">@color/home_glass_fill</item>
+        <item name="strokeColor">@color/home_glass_stroke</item>
         <item name="strokeWidth">1dp</item>
         <item name="rippleColor">@color/ripple_on_dark</item>
         <item name="iconTint">@color/home_ink</item>
