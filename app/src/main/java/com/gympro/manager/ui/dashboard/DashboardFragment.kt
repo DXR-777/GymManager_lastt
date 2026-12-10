@@ -103,6 +103,19 @@ class DashboardFragment : Fragment() {
      * لا ترتبط بوقت مساء أو صباح محدَّد، بدل قول "مساء الخير" لصاحب نادٍ يفتح التطبيق
      * الساعة 3 فجراً مثلاً.
      */
+    /** صورة النادي المختارة من الإعدادات؛ وإلا يبقى الحرف الأول من الاسم. */
+    private fun showGymPhoto() {
+        val file = java.io.File(requireContext().filesDir, "gym_photo.jpg")
+        val bitmap = if (file.exists()) android.graphics.BitmapFactory.decodeFile(file.path) else null
+        if (bitmap == null) return
+        val side = minOf(bitmap.width, bitmap.height)
+        val square = android.graphics.Bitmap.createBitmap(
+            bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side)
+        binding.tvAvatar.background = androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
+            .create(resources, square).apply { isCircular = true }
+        binding.tvAvatar.text = ""
+    }
+
     private fun setupGreeting() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         binding.tvGreeting.text = when (hour) {
@@ -477,6 +490,7 @@ class DashboardFragment : Fragment() {
                     }
                     binding.tvGymName.text = state.gymName
                     binding.tvAvatar.text = state.gymName.trim().firstOrNull()?.uppercase() ?: "؟"
+                    showGymPhoto()
                     binding.tvActiveMembersCount.text = state.activeCount.toString()
                     binding.tvUnpaidCount.text = state.unpaidCount.toString()
                     binding.tvExpiringSoonCount.text = state.expiringSoonCount.toString()
@@ -627,6 +641,7 @@ class DashboardFragment : Fragment() {
     }
 
     override fun onResume() {
+        if (view != null) showGymPhoto()
         super.onResume()
         // عودة من حوار الإذن أو إعدادات النظام: حدّث الجرس والبطاقة فوراً
         if (_binding != null && !isHidden) refreshNotificationNudges()
@@ -639,6 +654,7 @@ class DashboardFragment : Fragment() {
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
+        if (!hidden && view != null) showGymPhoto()
         super.onHiddenChanged(hidden)
         if (_binding != null) {
             if (hidden) hideBellTip() else refreshNotificationNudges()

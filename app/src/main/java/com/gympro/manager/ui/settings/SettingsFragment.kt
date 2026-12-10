@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
@@ -86,6 +87,11 @@ class SettingsFragment : Fragment() {
 
     private val repository by lazy { (requireActivity().application as GymApplication).repository }
 
+    private var pagesController: SettingsPagesController? = null
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) pagesController?.savePhoto(uri)
+    }
+
     private val restoreLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) confirmRestore(uri)
     }
@@ -153,6 +159,11 @@ class SettingsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        pagesController = SettingsPagesController(this, binding).also {
+            it.bind(savedInstanceState?.getInt("settings_page") ?: 0) {
+                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+        }
         cloudPhotos = CloudPhotosSettingsController(
             this, binding, repository,
             launchSignIn = { cloudSignInLauncher.launch(it) },
@@ -640,6 +651,11 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pagesController?.let { outState.putInt("settings_page", it.page) }
+    }
+
     override fun onPause() {
         super.onPause()
         // مغادرة الشاشة قبل انقضاء التأخير: احفظ فوراً كي لا يضيع آخر تعديل.
@@ -972,6 +988,7 @@ class SettingsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        pagesController = null
         settingsLoaded = false
         autoSaveJob?.cancel()
         statusResetJob?.cancel()

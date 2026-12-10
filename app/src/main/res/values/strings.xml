@@ -893,4 +893,11 @@
     <string name="rev_ind_cd">%1$s: %2$s، %3$s</string>
     <string name="rev_none_cd">لا بيانات</string>
     <string name="rev_period_desc">اختيار فترة الإيراد</string>
+    <string name="st_gym_photo">صورة النادي</string>
+    <string name="st_change_photo">تغيير الصورة</string>
+    <string name="st_change_name">تغيير اسم النادي</string>
+    <string name="st_edit_prices">تعديل الأسعار</string>
+    <string name="st_page_data">النسخ والبيانات</string>
+    <string name="st_back">رجوع للإعدادات</string>
+    <string name="st_photo_failed">تعذّر حفظ الصورة، جرّب صورة أخرى</string>
 </resources>

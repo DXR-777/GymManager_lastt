@@ -59,8 +59,8 @@
 
                         <TextView
                             android:id="@+id/tvAvatar"
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
                             android:background="@drawable/bg_home_avatar"
                             android:fontFamily="@font/cairo_bold"
                             android:gravity="center"
