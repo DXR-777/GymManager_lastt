@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="st2_edit">تعديل</string>
+    <string name="st2_currency">العملة</string>
+    <string name="st2_contact">الإشعارات والتواصل</string>
+    <string name="st2_protect">الحماية والبيانات</string>
+    <string name="st2_look">المظهر</string>
+    <string name="st2_account">الحساب</string>
+</resources>

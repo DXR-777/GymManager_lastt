@@ -31,7 +31,6 @@ import com.gympro.manager.ui.archive.ArchiveActivity
 import com.gympro.manager.utils.BackupManager
 import com.gympro.manager.utils.AutoBackupRunner
 import com.gympro.manager.utils.BackupPrefs
-import com.gympro.manager.utils.ThemePrefs
 import android.text.format.DateUtils as AndroidDateUtils
 import com.gympro.manager.utils.limitDecimalPlaces
 import com.gympro.manager.utils.setOnSingleClickListener
@@ -188,7 +187,6 @@ class SettingsFragment : Fragment() {
         binding.etMonthlyPrice.limitDecimalPlaces(2)
 
         binding.btnBackupNow.setOnSingleClickListener { backupNow() }
-        binding.btnTheme.setOnSingleClickListener { showThemePicker() }
         binding.btnAutoBackupFolder.setOnSingleClickListener { folderLauncher.launch(BackupPrefs.treeUri(requireContext())) }
         refreshAutoBackupUi()
         // "*/*": الملف المشفّر .gymbak نوعه octet-stream فلا يظهر في منتقي JSON فقط؛ المحتوى يُتحقق منه عند القراءة.
@@ -881,18 +879,6 @@ class SettingsFragment : Fragment() {
                 )
             )
         }
-    }
-
-    private fun showThemePicker() {
-        val labels = arrayOf(getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark))
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.settings_theme)
-            .setSingleChoiceItems(labels, ThemePrefs.get(requireContext())) { d, which ->
-                ThemePrefs.set(requireContext(), which)
-                d.dismiss()
-            }
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
     }
 
     private fun runBackup(password: CharArray?) {

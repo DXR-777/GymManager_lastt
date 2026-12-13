@@ -9,12 +9,12 @@ import android.os.Build
 import android.view.View
 import android.widget.ImageView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.R
 import com.gympro.manager.databinding.FragmentSettingsBinding
+import com.gympro.manager.utils.ThemePrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,36 +25,66 @@ class SettingsPagesController(
     private val fragment: Fragment,
     private val binding: FragmentSettingsBinding
 ) {
+    /** القسم المفتوح: 0 لا شيء، 1 الأمان، 2 النسخ والبيانات. */
     var page = 0
         private set
 
-    private val pages = listOf(binding.pageMain, binding.pageSecurity, binding.pageData,
-        binding.pageWhatsapp, binding.pageGeneral)
-
-    private val backCallback = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = show(0)
-    }
-
     fun bind(startPage: Int, pickPhoto: () -> Unit) {
-        fragment.requireActivity().onBackPressedDispatcher
-            .addCallback(fragment.viewLifecycleOwner, backCallback)
-        listOf(binding.menuSecurity, binding.menuData, binding.menuWhatsapp, binding.menuGeneral)
-            .forEachIndexed { i, row -> row.setOnClickListener { show(i + 1) } }
-        binding.btnPageBack.setOnClickListener { show(0) }
+        binding.menuSecurity.setOnClickListener { open(if (page == 1) 0 else 1) }
+        binding.menuData.setOnClickListener { open(if (page == 2) 0 else 2) }
+        binding.menuWhatsapp.setOnClickListener { binding.rowWhatsappPrefix.performClick() }
+        // سهم الرجوع: MainActivity يعيدنا إلى الرئيسية
+        binding.btnPageBack.setOnClickListener { fragment.requireActivity().onBackPressedDispatcher.onBackPressed() }
         binding.btnGymPhoto.setOnClickListener { pickPhoto() }
         binding.ivGymPhoto.setOnClickListener { pickPhoto() }
         binding.btnRename.setOnClickListener { binding.rowGymName.performClick() }
         binding.btnEditPrices.setOnClickListener { choosePrice() }
+        binding.btnEditClub.setOnClickListener { editClub(pickPhoto) }
+        bindTheme()
         showPhoto(photoFile(fragment.requireContext()))
-        show(startPage)
+        open(startPage)
     }
 
-    private fun show(index: Int) {
+    private fun open(index: Int) {
         page = index
-        pages.forEachIndexed { i, v -> v.visibility = if (i == index) View.VISIBLE else View.GONE }
-        binding.btnPageBack.visibility = if (index == 0) View.GONE else View.VISIBLE
-        backCallback.isEnabled = index != 0
-        binding.root.scrollTo(0, 0)
+        binding.pageSecurity.visibility = if (index == 1) View.VISIBLE else View.GONE
+        binding.pageData.visibility = if (index == 2) View.VISIBLE else View.GONE
+    }
+
+    private fun bindTheme() {
+        val context = fragment.requireContext()
+        binding.themeGroup.check(
+            when (ThemePrefs.get(context)) {
+                ThemePrefs.LIGHT -> R.id.themeLight
+                ThemePrefs.DARK -> R.id.themeDark
+                else -> R.id.themeSystem
+            }
+        )
+        binding.themeGroup.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            val mode = when (id) {
+                R.id.themeLight -> ThemePrefs.LIGHT
+                R.id.themeDark -> ThemePrefs.DARK
+                else -> ThemePrefs.SYSTEM
+            }
+            if (mode != ThemePrefs.get(context)) ThemePrefs.set(context, mode)
+        }
+    }
+
+    private fun editClub(pickPhoto: () -> Unit) {
+        val labels = arrayOf(R.string.st_change_photo, R.string.st_change_name,
+            R.string.st2_currency, R.string.st_edit_prices).map { fragment.getString(it) }.toTypedArray()
+        MaterialAlertDialogBuilder(fragment.requireContext())
+            .setTitle(R.string.st2_edit)
+            .setItems(labels) { _, which ->
+                when (which) {
+                    0 -> pickPhoto()
+                    1 -> binding.rowGymName.performClick()
+                    2 -> binding.rowCurrency.performClick()
+                    else -> choosePrice()
+                }
+            }
+            .show()
     }
 
     private fun choosePrice() {
