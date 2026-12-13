@@ -77,7 +77,7 @@ object AmountsGate {
     /** يطلب البصمة (إن كانت مفعّلة) وإلا الرمز، ثم يُظهر المبالغ مؤقتاً. */
     fun requestReveal(activity: FragmentActivity, onRevealed: (() -> Unit)? = null) {
         if (!_hidden.value) { onRevealed?.invoke(); return }
-        val done = { reveal(); onRevealed?.invoke() }
+        val done: () -> Unit = { reveal(); onRevealed?.invoke() }
         if (AppLockManager.isBiometricEnabled() && AppLockManager.biometricAvailable(activity)) {
             AppLockUi.authenticate(
                 activity = activity,
