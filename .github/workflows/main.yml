@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
 
     steps:
       - name: Checkout
@@ -24,12 +25,22 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.4'
+          # إضافة Android Gradle 8.7.x (المطلوبة لـ compileSdk/targetSdk 35) تشترط Gradle 8.9 فأعلى.
+          gradle-version: '8.9'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        # إعادة المحاولة حتى 3 مرات: مستودعات Maven ترفض أحياناً طلبات سيرفرات GitHub مؤقتاً
+        # (HTTP 429 Too Many Requests) فيفشل التحميل رغم سلامة الكود. المحاولة التالية تنجح عادةً،
+        # والاعتماديات التي نزلت تبقى في الكاش فلا تُعاد.
+        run: |
+          for attempt in 1 2 3; do
+            if gradle assembleDebug --no-daemon; then exit 0; fi
+            echo "::warning::فشلت المحاولة $attempt من 3، إعادة المحاولة بعد انتظار"
+            sleep $((attempt * 90))
+          done
+          exit 1
 
       # بديل actions/upload-artifact: تُرفَع نسخة الـ APK إلى GitHub Release بدل مساحة
       # تخزين Artifacts (500MB مجاناً، تمتلئ بسرعة مع بناءات debug المتكررة وتُعيد حساب
