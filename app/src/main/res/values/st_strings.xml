@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="st_row_prefix">رمز الدولة</string>
+    <string name="st_row_expiry_days">مدة التنبيه المسبق</string>
+    <string name="st_expiry_days_1">يوم واحد قبل الانتهاء</string>
+    <string name="st_expiry_days_3">3 أيام قبل الانتهاء</string>
+    <string name="st_expiry_days_7">7 أيام قبل الانتهاء</string>
+    <string name="settings_hide_amounts">إخفاء الإيرادات</string>
+    <string name="settings_hide_amounts_desc">تُغطّى الإيرادات في الرئيسية وشاشة الإيرادات إلى أن تُدخل رمزك</string>
+    <string name="amounts_masked">•••</string>
+    <string name="amounts_hint_tap">اضغط لإظهار المبلغ</string>
+    <string name="amounts_cover_title">الإيرادات مخفية</string>
+    <string name="amounts_cover_body">أدخل رمزك لإظهارها. تعود مخفية تلقائياً بعد دقيقة أو عند مغادرة التطبيق.</string>
+    <string name="amounts_cover_button">إظهار برمزي</string>
+    <string name="amounts_reveal_title">إظهار الإيرادات</string>
+    <string name="amounts_reveal_message">أدخل رمز القفل لإظهار الإيرادات لمدة دقيقة</string>
+    <string name="amounts_reveal_action">إظهار</string>
+    <string name="amounts_reveal_unavailable">تعذّر التحقق من الرمز على هذا الجهاز</string>
     <string name="st_section_general">عام</string>
     <string name="st_price_daily_short">يومي</string>
     <string name="st_price_weekly_short">أسبوعي</string>

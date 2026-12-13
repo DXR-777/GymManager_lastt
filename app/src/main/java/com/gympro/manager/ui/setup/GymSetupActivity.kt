@@ -17,11 +17,11 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.GymApplication
 import com.gympro.manager.R
-import com.gympro.manager.data.local.entities.GymSettingsEntity
 import com.gympro.manager.databinding.ActivityGymSetupBinding
 import com.gympro.manager.databinding.DialogCurrencyPickerBinding
 import com.gympro.manager.ui.main.MainActivity
 import com.gympro.manager.utils.applyHorizontalGradient
+import com.gympro.manager.utils.applySystemBarInsetsPadding
 import com.gympro.manager.utils.limitDecimalPlaces
 import com.gympro.manager.utils.setOnSingleClickListener
 import com.gympro.manager.utils.setupClearFocusOnOutsideTouch
@@ -98,6 +98,8 @@ class GymSetupActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityGymSetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // targetSdk 35: النظام يفرض عرض الحواف الكاملة؛ نضيف مسافات الأشرطة ولوحة المفاتيح يدوياً.
+        binding.root.applySystemBarInsetsPadding()
         capContentWidth(binding.root)
         setupClearFocusOnOutsideTouch(binding.root)
 
@@ -509,21 +511,24 @@ class GymSetupActivity : AppCompatActivity() {
 
         val prefix = selectedPrefix
 
-        val settings = GymSettingsEntity(
-            id = 1,
-            gymName = gymName,
-            dailyPrice = daily,
-            weeklyPrice = weekly,
-            monthlyPrice = monthly,
-            whatsappPrefix = prefix,
-            currencySymbol = selectedCurrency.symbol,
-            isSetupComplete = true
-        )
-
         setSaving(true)
         lifecycleScope.launch {
             try {
-                repository.saveSettings(settings)
+                // copy من الصف الحالي (لا كيان جديد): save() يستبدل الصف كاملاً، فبناء كيان جديد
+                // كان يصفّر حساب Google المربوط في الشاشة السابقة (OnboardingCloudActivity) وأي
+                // حقل آخر لا تعرضه هذه الشاشة.
+                repository.updateSettings { current ->
+                    current.copy(
+                        id = 1,
+                        gymName = gymName,
+                        dailyPrice = daily,
+                        weeklyPrice = weekly,
+                        monthlyPrice = monthly,
+                        whatsappPrefix = prefix,
+                        currencySymbol = selectedCurrency.symbol,
+                        isSetupComplete = true
+                    )
+                }
                 // مسح كامل الـ Back Stack هنا فقط (نهاية المسار الفعلية، وبعد
                 // نجاح الحفظ فعلياً لا قبله): بعد اكتمال الإعداد لا نريد أن يعيد
                 // زر الرجوع من الشاشة الرئيسية المستخدم إلى شاشات الإعداد

@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import com.gympro.manager.data.local.entities.GymSettingsEntity
 import com.gympro.manager.data.local.entities.MemberEntity
+import com.gympro.manager.data.local.entities.PaymentEntity
 import com.gympro.manager.data.local.entities.SubscriptionEntity
 import com.gympro.manager.data.repository.GymRepository
 import com.gympro.manager.model.PaymentMethod
@@ -30,6 +31,42 @@ object BackupManager {
 
     private const val BACKUP_FOLDER = "GymManagerBackup"
 
+    /** ملف صورة النادي المحفوظة من الإعدادات (نفسه الذي تقرؤه SettingsPagesController وDashboardFragment). */
+    private const val GYM_PHOTO_FILE = "gym_photo.jpg"
+
+    /** صورة النادي مصغّرة أصلاً (≤512px) فحجمها صغير؛ تُضمَّن في النسخة كي لا تضيع مع الاستعادة. */
+    private fun gymPhotoToBase64(context: Context): String? {
+        val file = File(context.filesDir, GYM_PHOTO_FILE)
+        if (!file.exists()) return null
+        return runCatching {
+            android.util.Base64.encodeToString(file.readBytes(), android.util.Base64.NO_WRAP)
+        }.getOrNull()
+    }
+
+    /**
+     * يكتب صورة النادي المستعادة عبر ملف مؤقت ثم إعادة تسمية (فلا يبقى ملف نصف مكتوب).
+     * فشلها لا يُفشل الاستعادة كلها: الصورة تفصيل ثانوي والبيانات أهم. نسخة بلا صورة تُبقي الحالية كما هي.
+     */
+    private fun restoreGymPhoto(context: Context, base64: String?) {
+        if (base64.isNullOrEmpty()) return
+        runCatching {
+            val bytes = android.util.Base64.decode(base64, android.util.Base64.NO_WRAP)
+            val temp = File(context.filesDir, "gym_photo.restore.tmp")
+            temp.writeBytes(bytes)
+            check(temp.renameTo(File(context.filesDir, GYM_PHOTO_FILE))) { "تعذّر استبدال صورة النادي" }
+        }
+    }
+
+    internal class ParsedBackup(
+        val createdAt: Long?,
+        val members: List<MemberEntity>,
+        val subscriptions: List<SubscriptionEntity>,
+        val settings: GymSettingsEntity,
+        val gymPhoto: String?,
+        /** null = نسخة قديمة بلا دفتر دفعات (يُبنى عند الاستعادة من حالة الاشتراكات). */
+        val payments: List<PaymentEntity>?
+    )
+
     private fun backupDir(context: Context): File {
         val dir = File(context.getExternalFilesDir(null), BACKUP_FOLDER)
         if (!dir.exists()) dir.mkdirs()
@@ -51,28 +88,7 @@ object BackupManager {
         onProgress: (suspend (processed: Int, total: Int) -> Unit)? = null
     ): File =
         withContext(Dispatchers.IO) {
-            val members = repository.getAllMembersRaw()
-            val subscriptions = repository.getAllSubscriptionsRaw()
-            val settings = repository.getSettingsOnce()
-            val total = (members.size + subscriptions.size).coerceAtLeast(1)
-            var processed = 0
-            // يُبلَّغ كل 20 عنصراً أو عند آخر عنصر فقط (لا عند كل عنصر) — تحديث الواجهة
-            // مئات المرات في الثانية لمليون عنصر مبالغة تُبطئ العملية نفسها بلا فائدة
-            // مرئية؛ 20 عنصراً كافية لإحساس سلس بالتقدّم حتى مع آلاف الأعضاء.
-            suspend fun tick() {
-                processed++
-                if (onProgress != null && (processed % 20 == 0 || processed == total)) {
-                    withContext(Dispatchers.Main) { onProgress(processed, total) }
-                }
-            }
-
-            val json = JSONObject().apply {
-                put("backupVersion", 1)
-                put("createdAt", System.currentTimeMillis())
-                put("settings", settingsToJson(settings))
-                put("members", JSONArray().apply { members.forEach { put(memberToJson(it)); tick() } })
-                put("subscriptions", JSONArray().apply { subscriptions.forEach { put(subscriptionToJson(it)); tick() } })
-            }
+            val json = buildBackupJson(context, repository, onProgress)
 
             val timestamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(System.currentTimeMillis())
             // بكلمة مرور → ملف مشفّر .gymbak (AES-256-GCM)؛ بدونها → JSON نصي صريح كما قبل.
@@ -90,6 +106,44 @@ object BackupManager {
             if (password != null) purgePlainBackups(context)
             file
         }
+
+    /**
+     * يبني نسخة كاملة من البيانات الحالية كـ JSON — مصدر واحد تستخدمه النسخة الاحتياطية العادية
+     * ونسخة الأمان قبل الاستعادة، فلا يختلف محتوى إحداهما عن الأخرى مستقبلاً.
+     */
+    private suspend fun buildBackupJson(
+        context: Context,
+        repository: GymRepository,
+        onProgress: (suspend (processed: Int, total: Int) -> Unit)? = null
+    ): JSONObject {
+        val members = repository.getAllMembersRaw()
+        val subscriptions = repository.getAllSubscriptionsRaw()
+        val settings = repository.getSettingsOnce()
+        val payments = repository.getAllPaymentsRaw()
+        val total = (members.size + subscriptions.size).coerceAtLeast(1)
+        var processed = 0
+        // يُبلَّغ كل 20 عنصراً أو عند آخر عنصر فقط (لا عند كل عنصر) — تحديث الواجهة
+        // مئات المرات في الثانية لمليون عنصر مبالغة تُبطئ العملية نفسها بلا فائدة
+        // مرئية؛ 20 عنصراً كافية لإحساس سلس بالتقدّم حتى مع آلاف الأعضاء.
+        suspend fun tick() {
+            processed++
+            if (onProgress != null && (processed % 20 == 0 || processed == total)) {
+                withContext(Dispatchers.Main) { onProgress(processed, total) }
+            }
+        }
+
+        val json = JSONObject().apply {
+            put("backupVersion", 1)
+            put("createdAt", System.currentTimeMillis())
+            put("settings", settingsToJson(settings))
+            gymPhotoToBase64(context)?.let { put("gymPhoto", it) }
+            put("members", JSONArray().apply { members.forEach { put(memberToJson(it)); tick() } })
+            put("subscriptions", JSONArray().apply { subscriptions.forEach { put(subscriptionToJson(it)); tick() } })
+            // دفتر الدفعات: لازم كي لا تتبدّل تواريخ تحصيل الدفعات الجزئية (فتتشوّه تقارير الأشهر) عند الاستعادة.
+            put("payments", JSONArray().apply { payments.forEach { put(paymentToJson(it)) } })
+        }
+        return json
+    }
 
     fun purgePlainBackups(context: Context, olderThanMs: Long = 0L) {
         val cutoff = System.currentTimeMillis() - olderThanMs
@@ -125,55 +179,141 @@ object BackupManager {
         context.startActivity(Intent.createChooser(intent, null))
     }
 
+    /** ملخّص نسخة احتياطية قبل تطبيقها — يُعرض للمستخدم ليتأكد أنها النسخة المقصودة. لا يمسّ أي بيانات. */
+    class BackupPreview internal constructor(
+        /** وقت إنشاء النسخة، أو null لنسخة قديمة بلا هذا الحقل. */
+        val createdAt: Long?,
+        val memberCount: Int,
+        val subscriptionCount: Int,
+        internal val parsed: ParsedBackup
+    )
+
     /**
+     * يقرأ النسخة ويتحقق منها (فك التشفير + التحليل الكامل) دون تطبيقها. أي ملف تالف أو كلمة مرور
+     * خاطئة تفشل هنا، قبل أن يُمسّ شيء من البيانات الحالية.
      * @throws BackupPasswordRequiredException الملف مشفّر ولم تُمرَّر [password]
      * @throws BackupWrongPasswordException كلمة المرور خاطئة أو الملف تالف
-     * النسخ القديمة (JSON نصي) تُستعاد كما كانت دون كلمة مرور.
+     * النسخ القديمة (JSON نصي) تُقرأ كما كانت دون كلمة مرور.
      */
+    suspend fun previewBackup(
+        context: Context,
+        uri: Uri,
+        password: CharArray? = null,
+        onProgress: (suspend (processed: Int, total: Int) -> Unit)? = null
+    ): BackupPreview = withContext(Dispatchers.IO) {
+        val raw = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("لا يمكن قراءة الملف")
+        val text = if (BackupCrypto.isEncrypted(raw)) {
+            if (password == null) throw BackupPasswordRequiredException()
+            try {
+                String(BackupCrypto.decrypt(raw, password), Charsets.UTF_8)
+            } finally {
+                password.fill('\u0000')
+            }
+        } else {
+            String(raw, Charsets.UTF_8)
+        }
+        previewOf(parseBackupText(text, onProgress))
+    }
+
+    private fun previewOf(parsed: ParsedBackup) = BackupPreview(
+        createdAt = parsed.createdAt,
+        memberCount = parsed.members.size,
+        subscriptionCount = parsed.subscriptions.size,
+        parsed = parsed
+    )
+
+    /** يستبدل بيانات التطبيق بمحتوى [preview] (معاملة واحدة). استدعِ [saveSafetyCopy] قبلها دائماً. */
+    suspend fun applyBackup(context: Context, repository: GymRepository, preview: BackupPreview) {
+        val parsed = preview.parsed
+        repository.restoreAll(parsed.members, parsed.subscriptions, parsed.settings, parsed.payments)
+        withContext(Dispatchers.IO) { restoreGymPhoto(context, parsed.gymPhoto) }
+    }
+
+    /** مسار موحّد قديم: معاينة ثم تطبيق مباشرة (بلا تأكيد). الواجهة تستعمل previewBackup/applyBackup. */
     suspend fun restoreFromUri(
         context: Context,
         uri: Uri,
         repository: GymRepository,
         password: CharArray? = null,
         onProgress: (suspend (processed: Int, total: Int) -> Unit)? = null
-    ) {
-        val (members, subscriptions, settings) = withContext(Dispatchers.IO) {
-            val raw = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: throw IllegalStateException("لا يمكن قراءة الملف")
-            val text = if (BackupCrypto.isEncrypted(raw)) {
-                if (password == null) throw BackupPasswordRequiredException()
-                try {
-                    String(BackupCrypto.decrypt(raw, password), Charsets.UTF_8)
-                } finally {
-                    password.fill('\u0000')
-                }
-            } else {
-                String(raw, Charsets.UTF_8)
+    ) = applyBackup(context, repository, previewBackup(context, uri, password, onProgress))
+
+    private suspend fun parseBackupText(
+        text: String,
+        onProgress: (suspend (processed: Int, total: Int) -> Unit)?
+    ): ParsedBackup {
+        val json = JSONObject(text)
+
+        val settings = jsonToSettings(json.getJSONObject("settings"))
+        val membersArray = json.getJSONArray("members")
+        val subsArray = json.getJSONArray("subscriptions")
+        val total = (membersArray.length() + subsArray.length()).coerceAtLeast(1)
+        var processed = 0
+        suspend fun tick() {
+            processed++
+            if (onProgress != null && (processed % 20 == 0 || processed == total)) {
+                withContext(Dispatchers.Main) { onProgress(processed, total) }
             }
-            val json = JSONObject(text)
-
-            val settings = jsonToSettings(json.getJSONObject("settings"))
-            val membersArray = json.getJSONArray("members")
-            val subsArray = json.getJSONArray("subscriptions")
-            val total = (membersArray.length() + subsArray.length()).coerceAtLeast(1)
-            var processed = 0
-            suspend fun tick() {
-                processed++
-                if (onProgress != null && (processed % 20 == 0 || processed == total)) {
-                    withContext(Dispatchers.Main) { onProgress(processed, total) }
-                }
-            }
-
-            val members = mutableListOf<MemberEntity>()
-            for (i in 0 until membersArray.length()) { members.add(jsonToMember(membersArray.getJSONObject(i))); tick() }
-
-            val subscriptions = mutableListOf<SubscriptionEntity>()
-            for (i in 0 until subsArray.length()) { subscriptions.add(jsonToSubscription(subsArray.getJSONObject(i))); tick() }
-
-            Triple(members, subscriptions, settings)
         }
 
-        repository.restoreAll(members, subscriptions, settings)
+        val members = mutableListOf<MemberEntity>()
+        for (i in 0 until membersArray.length()) { members.add(jsonToMember(membersArray.getJSONObject(i))); tick() }
+
+        val subscriptions = mutableListOf<SubscriptionEntity>()
+        for (i in 0 until subsArray.length()) { subscriptions.add(jsonToSubscription(subsArray.getJSONObject(i))); tick() }
+
+        val paymentsArray = json.optJSONArray("payments")
+        val payments = paymentsArray?.let { arr -> (0 until arr.length()).map { jsonToPayment(arr.getJSONObject(it)) } }
+        return ParsedBackup(
+            createdAt = if (json.has("createdAt") && !json.isNull("createdAt")) json.optLong("createdAt") else null,
+            members = members, subscriptions = subscriptions, settings = settings,
+            gymPhoto = json.optString("gymPhoto", "").takeIf { it.isNotEmpty() },
+            payments = payments
+        )
+    }
+
+    // ---------------------------------------------------------------- نسخة الأمان قبل الاستعادة
+
+    /** نسخة أمان لحالة التطبيق قبل آخر استعادة: تُحفظ في مساحة التطبيق الخاصة (لا تُشارك ولا تُنسخ تلقائياً). */
+    private const val SAFETY_DIR = "safety"
+    private const val SAFETY_FILE = "pre_restore_backup.json"
+
+    /** بعد هذه المدة تُحذف نسخة الأمان تلقائياً — فهي بيانات عملاء لا يجب أن تبقى بلا سبب. */
+    const val SAFETY_COPY_TTL_MS = 14L * 24 * 60 * 60 * 1000
+
+    private fun safetyFile(context: Context) = File(File(context.filesDir, SAFETY_DIR), SAFETY_FILE)
+
+    /**
+     * يحفظ نسخة كاملة من البيانات الحالية قبل استبدالها. إن فشلت (تخزين ممتلئ مثلاً) تُرمى الاستثناء
+     * فتتوقف الاستعادة ولا يُمسّ شيء — لا استعادة بلا طريق عودة.
+     * تُكتب إلى ملف مؤقت ثم تُنقل، فلا تبقى نسخة نصف مكتوبة تحلّ محل نسخة سليمة سابقة.
+     */
+    suspend fun saveSafetyCopy(context: Context, repository: GymRepository) = withContext(Dispatchers.IO) {
+        val bytes = buildBackupJson(context, repository).toString().toByteArray(Charsets.UTF_8)
+        val target = safetyFile(context)
+        target.parentFile?.mkdirs()
+        val temp = File(target.parentFile, "$SAFETY_FILE.tmp")
+        temp.writeBytes(bytes)
+        check(temp.renameTo(target) || (target.delete() && temp.renameTo(target))) { "تعذّر حفظ نسخة الأمان" }
+    }
+
+    /** وقت حفظ نسخة الأمان إن وُجدت وكانت صالحة؛ وإلا null (وتُحذف المنتهية). */
+    fun safetyCopyTime(context: Context): Long? {
+        val file = safetyFile(context)
+        if (!file.exists()) return null
+        val age = System.currentTimeMillis() - file.lastModified()
+        if (age > SAFETY_COPY_TTL_MS) { file.delete(); return null }
+        return file.lastModified()
+    }
+
+    /** يعيد البيانات إلى ما كانت عليه قبل آخر استعادة. @return false إن لم توجد نسخة أمان. */
+    suspend fun restoreSafetyCopy(context: Context, repository: GymRepository): Boolean {
+        val file = safetyFile(context)
+        if (safetyCopyTime(context) == null) return false
+        val preview = withContext(Dispatchers.IO) { previewOf(parseBackupText(file.readText(Charsets.UTF_8), null)) }
+        applyBackup(context, repository, preview)
+        return true
     }
 
     /**
@@ -246,7 +386,7 @@ object BackupManager {
             archivedMembers.forEach { appendRow(it, "مؤرشف/محذوف") }
             val timestamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(System.currentTimeMillis())
             val file = File(backupDir(context), "members_export_$timestamp.csv")
-            file.writeText(sb.toString())
+            file.writeText("\uFEFF" + sb.toString()) // BOM: كي يقرأ Excel العربية
             file
         }
 
@@ -358,6 +498,22 @@ object BackupManager {
         paidAmount = if (!o.has("paidAmount") || o.isNull("paidAmount")) null else o.getDouble("paidAmount")
     )
 
+    private fun paymentToJson(p: PaymentEntity) = JSONObject().apply {
+        put("id", p.id)
+        put("subscriptionId", p.subscriptionId)
+        put("amount", p.amount)
+        put("paidAt", p.paidAt)
+        put("paymentMethod", p.paymentMethod.name)
+    }
+
+    private fun jsonToPayment(o: JSONObject) = PaymentEntity(
+        id = o.getLong("id"),
+        subscriptionId = o.getLong("subscriptionId"),
+        amount = o.getDouble("amount"),
+        paidAt = o.getLong("paidAt"),
+        paymentMethod = PaymentMethod.fromString(o.optString("paymentMethod", PaymentMethod.PALPAY.name))
+    )
+
     private fun settingsToJson(s: GymSettingsEntity) = JSONObject().apply {
         put("gymName", s.gymName)
         put("dailyPrice", s.dailyPrice)
@@ -369,6 +525,8 @@ object BackupManager {
         put("notifyExpiry", s.notifyExpiry)
         put("notifyUnpaid", s.notifyUnpaid)
         put("isSetupComplete", s.isSetupComplete)
+        put("expiryDays", s.expiryDays)
+        put("hideAmounts", s.hideAmounts)
     }
 
     private fun jsonToSettings(o: JSONObject) = GymSettingsEntity(
@@ -382,6 +540,8 @@ object BackupManager {
         logoPath = if (o.isNull("logoPath")) null else o.optString("logoPath"),
         notifyExpiry = o.optBoolean("notifyExpiry", true),
         notifyUnpaid = o.optBoolean("notifyUnpaid", true),
-        isSetupComplete = o.optBoolean("isSetupComplete", true)
+        isSetupComplete = o.optBoolean("isSetupComplete", true),
+        expiryDays = o.optInt("expiryDays", 3).let { if (it == 1 || it == 3 || it == 7) it else 3 },
+        hideAmounts = o.optBoolean("hideAmounts", false)
     )
 }

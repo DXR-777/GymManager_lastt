@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_date_unknown">غير معروف (نسخة قديمة)</string>
+    <string name="restore_preview_message">ستُستبدل بيانات التطبيق الحالية بمحتوى هذه النسخة.\n\nالنسخة (تاريخ %1$s): %2$d عضو، %3$d اشتراك.\nالحالي على الهاتف: %4$d عضو، %5$d اشتراك.\n\nسيُحفظ نسخة أمان تلقائياً قبل الاستبدال، ويمكنك التراجع من الإعدادات.</string>
+    <string name="restore_warning_empty">تنبيه: هذه النسخة فارغة بينما يوجد أعضاء على الهاتف. إن تابعت سيصبح التطبيق فارغاً.</string>
+    <string name="restore_warning_fewer">تنبيه: هذه النسخة أقدم أو أصغر، وفيها %1$d عضو أقل من الحالي.</string>
+    <string name="restore_action_replace">استبدال البيانات</string>
+    <string name="restore_safety_failed">تعذّر حفظ نسخة الأمان (ربما المساحة ممتلئة). لم تتم الاستعادة ولم يتغير شيء.</string>
+    <string name="restore_success_with_undo">تمت الاستعادة. يمكنك التراجع من الإعدادات خلال 14 يوماً.</string>
+    <string name="restore_undo_title">التراجع عن آخر استعادة</string>
+    <string name="restore_undo_info">نسخة الأمان محفوظة بتاريخ %1$s</string>
+    <string name="restore_undo_confirm_message">ستعود البيانات إلى ما كانت عليه قبل آخر استعادة، وتُستبدل البيانات الحالية.</string>
+    <string name="restore_undo_action">تراجع</string>
+    <string name="restore_undo_success">تم الرجوع إلى البيانات السابقة</string>
+    <string name="restore_undo_missing">لا توجد نسخة أمان صالحة</string>
+    <string name="auto_backup_status_no_password">كلمة سر النسخ لم تعد متاحة على هذا الهاتف (تُحفظ داخل مخزن الأمان فيه ولا تُنقل). أطفئ النسخ التلقائي ثم شغّله لتعيين كلمة جديدة. النسخ القديمة تُفتح بكلمتها القديمة.</string>
+</resources>

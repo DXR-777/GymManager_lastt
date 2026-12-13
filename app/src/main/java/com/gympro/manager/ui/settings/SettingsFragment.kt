@@ -22,7 +22,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.BuildConfig
 import com.gympro.manager.GymApplication
 import com.gympro.manager.R
-import com.gympro.manager.data.local.entities.GymSettingsEntity
 import com.gympro.manager.databinding.DialogCurrencyPickerBinding
 import com.gympro.manager.databinding.FragmentSettingsBinding
 import com.gympro.manager.security.AppLockManager
@@ -75,6 +74,9 @@ class SettingsFragment : Fragment() {
     // الحفظ التلقائي: لا زر "حفظ"؛ أي تغيير صالح يُحفظ بعد تأخير قصير. settingsLoaded يمنع
     // اعتبار تحميل القيم الأولي تعديلاً من المستخدم.
     private var settingsLoaded = false
+
+    /** مدة التذكير المسبق المختارة (1 أو 3 أو 7)؛ تُحفظ مع باقي الإعدادات تلقائياً. */
+    private var expiryDays = 3
     private var autoSaveDirty = false
     private var autoSaveJob: Job? = null
     private var statusResetJob: Job? = null
@@ -93,7 +95,7 @@ class SettingsFragment : Fragment() {
     }
 
     private val restoreLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) confirmRestore(uri)
+        if (uri != null) previewRestore(uri, null)
     }
 
     private var pendingTreeUri: android.net.Uri? = null
@@ -191,6 +193,8 @@ class SettingsFragment : Fragment() {
         refreshAutoBackupUi()
         // "*/*": الملف المشفّر .gymbak نوعه octet-stream فلا يظهر في منتقي JSON فقط؛ المحتوى يُتحقق منه عند القراءة.
         binding.btnRestoreBackup.setOnSingleClickListener { restoreLauncher.launch(arrayOf("*/*")) }
+        binding.rowUndoRestore.setOnSingleClickListener { confirmUndoRestore() }
+        refreshUndoRestoreRow()
         binding.btnExportCsv.setOnSingleClickListener { exportCsv() }
         binding.btnOpenArchive.setOnSingleClickListener { startActivity(Intent(requireContext(), ArchiveActivity::class.java)) }
         binding.btnAbout.setOnSingleClickListener { showAbout() }
@@ -275,6 +279,9 @@ class SettingsFragment : Fragment() {
         val enabled = AppLockManager.isEnabled()
         binding.switchAppLock.isChecked = enabled
         binding.containerAppLockOptions.visibleIf(enabled)
+        if (!enabled && binding.switchHideAmounts.isChecked) {
+            binding.switchHideAmounts.isChecked = false   // أُوقف القفل: يُطفأ الإخفاء معه
+        }
 
         val biometricAvailable = AppLockManager.biometricAvailable(requireContext())
         binding.switchBiometric.isEnabled = biometricAvailable
@@ -467,6 +474,7 @@ class SettingsFragment : Fragment() {
         binding.rowWeeklyPrice.setOnSingleClickListener { editField(R.string.setup_price_weekly, binding.etWeeklyPrice, binding.tilWeeklyPrice, isPrice = true) }
         binding.rowMonthlyPrice.setOnSingleClickListener { editField(R.string.setup_price_monthly, binding.etMonthlyPrice, binding.tilMonthlyPrice, isPrice = true) }
         binding.rowWhatsappPrefix.setOnSingleClickListener { showPrefixPicker() }
+        binding.rowExpiryDays.setOnSingleClickListener { showExpiryDaysPicker() }
         refreshRows()
     }
 
@@ -487,6 +495,7 @@ class SettingsFragment : Fragment() {
             else -> b.rbPrefixAuto
         }
         b.tvWhatsappPrefixValue.text = prefixButton.text
+        b.tvExpiryDaysValue.text = getString(expiryDaysLabelRes(expiryDays))
         showRowError(b.tvGymNameHint, b.tilGymName.error)
         showRowError(b.tvDailyPriceHint, b.tilDailyPrice.error)
         showRowError(b.tvWeeklyPriceHint, b.tilWeeklyPrice.error)
@@ -582,6 +591,36 @@ class SettingsFragment : Fragment() {
             .show()
     }
 
+    private fun expiryDaysLabelRes(days: Int): Int = when (days) {
+        1 -> R.string.st_expiry_days_1
+        7 -> R.string.st_expiry_days_7
+        else -> R.string.st_expiry_days_3
+    }
+
+    /** اختيار مدة التذكير قبل الانتهاء: يحفظ تلقائياً كبقية الإعدادات ويُغلق فور الاختيار. */
+    private fun showExpiryDaysPicker() {
+        val values = intArrayOf(1, 3, 7)
+        val labels = values.map { getString(expiryDaysLabelRes(it)) as CharSequence }.toTypedArray()
+        val current = values.indexOf(expiryDays).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.st_row_expiry_days)
+            .setSingleChoiceItems(labels, current) { d, which ->
+                if (values[which] != expiryDays) {
+                    expiryDays = values[which]
+                    refreshRows()
+                    scheduleAutoSave()
+                }
+                d.dismiss()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    /** يظهر صف المدة فقط والتنبيه مفعّل، كي لا يوحي بإعداد لا أثر له. */
+    private fun updateExpiryDaysVisibility() {
+        binding.containerExpiryDays.visibleIf(binding.switchNotifyExpiry.isChecked)
+    }
+
     private fun updatePriceSuffixes() {
         val currency = binding.etCurrency.text?.toString()?.trim().takeIf { !it.isNullOrEmpty() } ?: "₪"
         binding.tilDailyPrice.suffixText = currency
@@ -595,6 +634,7 @@ class SettingsFragment : Fragment() {
         val enabled = !isBusy
         binding.btnBackupNow.isEnabled = enabled
         binding.btnRestoreBackup.isEnabled = enabled
+        binding.rowUndoRestore.isEnabled = enabled
         binding.btnExportCsv.isEnabled = enabled
     }
 
@@ -620,10 +660,18 @@ class SettingsFragment : Fragment() {
             }
 
             binding.switchNotifyExpiry.isChecked = settings.notifyExpiry
+            expiryDays = settings.expiryDays.takeIf { it == 1 || it == 3 || it == 7 } ?: 3
+            refreshRows()
+            updateExpiryDaysVisibility()
             binding.switchNotifyUnpaid.isChecked = settings.notifyUnpaid
+            binding.switchHideAmounts.isChecked = settings.hideAmounts && AppLockManager.isEnabled()
             // تُربط المستمعات بعد ضبط القيم الأولية حتى لا يُحفظ التحميل نفسه كتعديل.
-            binding.switchNotifyExpiry.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
+            binding.switchNotifyExpiry.setOnCheckedChangeListener { _, _ ->
+                updateExpiryDaysVisibility()
+                scheduleAutoSave()
+            }
             binding.switchNotifyUnpaid.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
+            binding.switchHideAmounts.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
             settingsLoaded = true
         }
     }
@@ -716,8 +764,10 @@ class SettingsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             // NonCancellable: لو غادر المستخدم الشاشة أثناء الحفظ يكتمل الكتابة في القاعدة.
             withContext(NonCancellable) {
-                repository.saveSettings(
-                    GymSettingsEntity(
+                // copy من الصف الحالي بدل كيان جديد: save() يستبدل الصف كاملاً (REPLACE)، فبناء
+                // كيان جديد كان يصفّر حقولاً لا تعرضها هذه الشاشة (حساب Google وشعار النادي).
+                repository.updateSettings { current ->
+                    current.copy(
                         id = 1,
                         gymName = gymName,
                         dailyPrice = daily,
@@ -726,10 +776,13 @@ class SettingsFragment : Fragment() {
                         whatsappPrefix = prefix,
                         currencySymbol = currency,
                         notifyExpiry = binding.switchNotifyExpiry.isChecked,
+                        expiryDays = expiryDays,
+                        // بلا قفل تطبيق لا معنى للإخفاء (لا رمز يُطلب لإظهاره) فلا يُحفظ مفعّلاً.
+                        hideAmounts = binding.switchHideAmounts.isChecked && AppLockManager.isEnabled(),
                         notifyUnpaid = binding.switchNotifyUnpaid.isChecked,
                         isSetupComplete = true
                     )
-                )
+                }
             }
             if (silent) {
                 showAutoSaveStatus(false)
@@ -816,6 +869,7 @@ class SettingsFragment : Fragment() {
         )
         val last = BackupPrefs.lastBackupAt(ctx)
         binding.tvAutoBackupStatus.text = when {
+            BackupPrefs.lastError(ctx) == "no_password" -> getString(R.string.auto_backup_status_no_password)
             BackupPrefs.lastError(ctx) != null -> getString(R.string.auto_backup_status_error)
             !enabled -> getString(R.string.auto_backup_status_off)
             last == 0L -> getString(R.string.auto_backup_status_never)
@@ -884,30 +938,24 @@ class SettingsFragment : Fragment() {
         binding.tvBackupProgressDetail.text = getString(R.string.settings_progress_detail, percent, processed, total)
     }
 
-    private fun confirmRestore(uri: android.net.Uri) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.settings_restore_confirm_title)
-            .setMessage(R.string.settings_restore_confirm_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_confirm) { _, _ -> restoreWith(uri, null) }
-            .show()
-    }
-
     /**
-     * يستعيد النسخة؛ إن كانت مشفّرة ولا كلمة مرور (أو الكلمة خاطئة) يطلبها من المستخدم ويُعيد
-     * المحاولة. الحوار يُعرض بعد انتهاء finally حتى لا يبقى التطبيق في وضع "مشغول" خلفه.
+     * الخطوة 1: قراءة النسخة والتحقق منها دون أي تغيير. الملف التالف أو كلمة المرور الخاطئة
+     * يفشلان هنا، قبل أن يُمسّ شيء. الحوار يُعرض بعد finally حتى لا يبقى التطبيق "مشغولاً" خلفه.
      */
-    private fun restoreWith(uri: android.net.Uri, password: CharArray?) {
+    private fun previewRestore(uri: android.net.Uri, password: CharArray?) {
         setBusy(true)
         showBackupProgress()
         viewLifecycleOwner.lifecycleScope.launch {
             var askPassword = false
+            var preview: BackupManager.BackupPreview? = null
+            var currentMembers = 0
+            var currentSubs = 0
             try {
-                BackupManager.restoreFromUri(requireContext(), uri, repository, password) { processed, total ->
+                preview = BackupManager.previewBackup(requireContext(), uri, password) { processed, total ->
                     updateBackupProgress(processed, total)
                 }
-                view?.showSnack(getString(R.string.settings_restore_success), SnackType.SUCCESS)
-                loadSettings()
+                currentMembers = repository.getAllMembersRaw().size
+                currentSubs = repository.getAllSubscriptionsRaw().size
             } catch (e: BackupPasswordRequiredException) {
                 askPassword = true
             } catch (e: BackupWrongPasswordException) {
@@ -920,7 +968,95 @@ class SettingsFragment : Fragment() {
                 hideBackupProgress()
             }
             if (askPassword) promptRestorePassword(uri)
+            else if (preview != null && _binding != null) confirmRestore(preview, currentMembers, currentSubs)
         }
+    }
+
+    /** الخطوة 2: يرى المستخدم ما سيُستبدل بما (التاريخ والأعداد) قبل أن يوافق. */
+    private fun confirmRestore(preview: BackupManager.BackupPreview, currentMembers: Int, currentSubs: Int) {
+        val date = preview.createdAt?.let { formatBackupTime(it) } ?: getString(R.string.restore_date_unknown)
+        val message = StringBuilder(
+            getString(
+                R.string.restore_preview_message,
+                date, preview.memberCount, preview.subscriptionCount, currentMembers, currentSubs
+            )
+        )
+        val dangerous = preview.memberCount < currentMembers
+        if (preview.memberCount == 0 && currentMembers > 0) {
+            message.append("\n\n").append(getString(R.string.restore_warning_empty))
+        } else if (dangerous) {
+            message.append("\n\n").append(getString(R.string.restore_warning_fewer, currentMembers - preview.memberCount))
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_restore_confirm_title)
+            .setMessage(message.toString())
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(if (dangerous) R.string.restore_action_replace else R.string.action_confirm) { _, _ ->
+                doRestore(preview)
+            }
+            .show()
+    }
+
+    /** الخطوة 3: نسخة أمان أولاً (فشلها يوقف العملية كلها)، ثم الاستبدال. */
+    private fun doRestore(preview: BackupManager.BackupPreview) {
+        setBusy(true)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                try {
+                    BackupManager.saveSafetyCopy(requireContext(), repository)
+                } catch (e: Exception) {
+                    view?.showSnack(getString(R.string.restore_safety_failed), SnackType.ERROR)
+                    return@launch
+                }
+                BackupManager.applyBackup(requireContext(), repository, preview)
+                view?.showSnack(getString(R.string.restore_success_with_undo), SnackType.SUCCESS)
+                loadSettings()
+            } catch (e: Exception) {
+                view?.showSnack(e.message ?: getString(R.string.settings_restore_error), SnackType.ERROR)
+            } finally {
+                setBusy(false)
+                refreshUndoRestoreRow()
+            }
+        }
+    }
+
+    private fun formatBackupTime(millis: Long): String =
+        java.text.SimpleDateFormat("yyyy/MM/dd  HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(millis))
+
+    /** صف "التراجع عن آخر استعادة": يظهر فقط ما دامت نسخة الأمان موجودة وصالحة. */
+    private fun refreshUndoRestoreRow() {
+        if (_binding == null) return
+        val saved = BackupManager.safetyCopyTime(requireContext())
+        binding.rowUndoRestore.visibleIf(saved != null)
+        if (saved != null) {
+            binding.tvUndoRestoreInfo.text = getString(R.string.restore_undo_info, formatBackupTime(saved))
+        }
+    }
+
+    private fun confirmUndoRestore() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.restore_undo_title)
+            .setMessage(R.string.restore_undo_confirm_message)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.restore_undo_action) { _, _ ->
+                setBusy(true)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        val ok = BackupManager.restoreSafetyCopy(requireContext(), repository)
+                        view?.showSnack(
+                            getString(if (ok) R.string.restore_undo_success else R.string.restore_undo_missing),
+                            if (ok) SnackType.SUCCESS else SnackType.ERROR
+                        )
+                        if (ok) loadSettings()
+                    } catch (e: Exception) {
+                        view?.showSnack(e.message ?: getString(R.string.settings_restore_error), SnackType.ERROR)
+                    } finally {
+                        setBusy(false)
+                        refreshUndoRestoreRow()
+                    }
+                }
+            }
+            .show()
     }
 
     private fun promptRestorePassword(uri: android.net.Uri) {
@@ -933,7 +1069,7 @@ class SettingsFragment : Fragment() {
             .setView(dialogBinding.root)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.restore_password_action) { _, _ ->
-                restoreWith(uri, dialogBinding.etBackupPassword.text?.toString().orEmpty().toCharArray())
+                previewRestore(uri, dialogBinding.etBackupPassword.text?.toString().orEmpty().toCharArray())
             }
             .show()
     }

@@ -6,7 +6,12 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.gympro.manager.data.local.AppDatabase
 import com.gympro.manager.data.repository.GymRepository
+import com.gympro.manager.security.AmountsGate
 import com.gympro.manager.security.AppLockManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.gympro.manager.utils.NotificationHelper
 import com.gympro.manager.worker.ArchivePurgeWorker
 import com.gympro.manager.worker.AutoBackupWorker
@@ -23,6 +28,7 @@ class GymApplication : Application() {
 
     val database: AppDatabase by lazy { AppDatabase.getInstance(this) }
     val repository: GymRepository by lazy { GymRepository.getInstance(database) }
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onCreate() {
         super.onCreate()
@@ -36,6 +42,14 @@ class GymApplication : Application() {
         com.gympro.manager.utils.CloudPhotoSync.ensurePeriodic(this)
         ThemePrefs.apply(this)
         installOrientationPolicy()
+        observeAmountsSetting()
+    }
+
+    /** يُبقي AmountsGate متزامناً مع مفتاح "إخفاء الإيرادات" المحفوظ في الإعدادات. */
+    private fun observeAmountsSetting() {
+        appScope.launch {
+            repository.observeSettings().collect { AmountsGate.onSettingChanged(it?.hideAmounts == true) }
+        }
     }
 
     /** يحفظ آخر خطأ قاتل في ملف، ثم يعرضه (للنسخ) عند فتح التطبيق مجدداً لتشخيص الإغلاق المفاجئ. */

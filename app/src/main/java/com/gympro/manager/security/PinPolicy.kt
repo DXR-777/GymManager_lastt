@@ -44,6 +44,18 @@ object PinPolicy {
         return (startMs + durationMs - nowMs).coerceAtLeast(0L)
     }
 
+    /**
+     * المتبقي من الإيقاف بالاعتماد على ساعة لا يمكن العبث بها (elapsedRealtime، تُعدّ منذ الإقلاع).
+     * تغيير تاريخ/ساعة الجهاز لا يؤثر عليها. إن أُعيد تشغيل الهاتف (بدء مختلف) أو ظهرت قيمة
+     * غير منطقية (الحالي أصغر من البداية) فلا يمكن معرفة الزمن الحقيقي المنقضي، فنعتبر المدة كاملة
+     * متبقية: المستخدم الصادق يخسر دقائق قليلة على الأكثر، والمهاجم لا يكسب شيئاً من إعادة التشغيل.
+     */
+    fun remainingLockoutMonotonicMs(startElapsedMs: Long, durationMs: Long, nowElapsedMs: Long, sameBoot: Boolean): Long {
+        if (durationMs <= 0L) return 0L
+        if (!sameBoot || nowElapsedMs < startElapsedMs) return durationMs
+        return (startElapsedMs + durationMs - nowElapsedMs).coerceAtLeast(0L)
+    }
+
     /** "0:27" — أرقام غربية ثابتة (راجع البند 6: Locale.US صريحة). */
     fun formatDuration(ms: Long): String {
         val totalSeconds = (ms + 999L) / 1000L

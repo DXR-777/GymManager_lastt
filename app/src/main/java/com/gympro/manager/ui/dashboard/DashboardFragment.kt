@@ -27,6 +27,7 @@ import com.gympro.manager.model.PaymentStatus
 import com.gympro.manager.ui.main.MainActivity
 import com.gympro.manager.ui.members.AddEditMemberActivity
 import com.gympro.manager.ui.members.MemberDetailActivity
+import com.gympro.manager.security.AmountsGate
 import com.gympro.manager.utils.CurrencyFormatter
 import com.gympro.manager.utils.DateUtils
 import com.gympro.manager.utils.Haptic
@@ -457,13 +458,28 @@ class DashboardFragment : Fragment() {
             }
         )
         binding.tvCurrencySymbol.text = state.currency
-        showAmount(state.periodRevenue)
-        val delta = state.deltaPercent
-        if (delta == null) {
-            binding.tvRevenueDelta.visibility = View.INVISIBLE
-        } else {
-            binding.tvRevenueDelta.text = deltaText(state.period, delta)
+        val hidden = AmountsGate.isHidden()
+        binding.tvCurrencySymbol.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        binding.barsContainer.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        if (hidden) {
+            // إخفاء الإيرادات: لا رقم ولا نسبة تغيّر ولا أعمدة (أيٌّ منها يكشف حجم الدخل).
+            // shownAmount = 0 كي يعدّ الرقم تصاعدياً من الصفر عند الإظهار.
+            amountAnimator?.cancel()
+            shownAmount = 0.0
+            val masked = getString(R.string.amounts_masked)
+            applyAmountSize(masked)
+            binding.tvTodayRevenue.text = masked
+            binding.tvRevenueDelta.text = getString(R.string.amounts_hint_tap)
             binding.tvRevenueDelta.visibility = View.VISIBLE
+        } else {
+            showAmount(state.periodRevenue)
+            val delta = state.deltaPercent
+            if (delta == null) {
+                binding.tvRevenueDelta.visibility = View.INVISIBLE
+            } else {
+                binding.tvRevenueDelta.text = deltaText(state.period, delta)
+                binding.tvRevenueDelta.visibility = View.VISIBLE
+            }
         }
         bindBars(state.last7Days)
         binding.segDay.isSelected = state.period == RevenuePeriod.DAY
@@ -478,6 +494,20 @@ class DashboardFragment : Fragment() {
         binding.scrollDashboardContent.visibleIf(false)
         binding.skeletonDashboard.visibleIf(true)
         startSkeletonPulse()
+        // إخفاء الإيرادات: الضغط على المبلغ المخفي (أو عبارة "اضغط لإظهار المبلغ") يطلب الرمز/البصمة.
+        val revealClick = View.OnClickListener {
+            if (AmountsGate.isHidden()) AmountsGate.requestReveal(requireActivity())
+        }
+        binding.tvTodayRevenue.setOnClickListener(revealClick)
+        binding.tvRevenueDelta.setOnClickListener(revealClick)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                AmountsGate.hidden.collect {
+                    val current = viewModel.uiState.value
+                    if (_binding != null && current.isLoaded) bindRevenueCard(current)
+                }
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->

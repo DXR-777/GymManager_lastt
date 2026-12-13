@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
 /**
- * اختبار ترحيل قاعدة البيانات من كل إصدار قديم (1..8) إلى الحالي.
+ * اختبار ترحيل قاعدة البيانات من كل إصدار قديم (1..10) إلى الحالي (11).
  *
  * الفكرة: نبني ملف قاعدة بالإصدار القديم بـSQL خام (مخططه مُستنتج من أعمدة كل ترحيل في
  * AppDatabase)، ونزرع بيانات، ثم نفتحه عبر Room بقائمة الترحيلات الحقيقية ALL_MIGRATIONS.
@@ -36,7 +36,7 @@ class AppDatabaseMigrationTest(private val fromVersion: Int) {
 
         @JvmStatic
         @Parameterized.Parameters(name = "from v{0}")
-        fun versions() = (1..8).toList()
+        fun versions() = (1..10).toList()
 
         // 2024-01-31T00:00:00Z — يوم 31 ليتأكد backfill يوم الاستحقاق في 1→2.
         private const val START_JAN31 = 1_706_659_200_000L
@@ -67,15 +67,20 @@ class AppDatabaseMigrationTest(private val fromVersion: Int) {
             createdAt INTEGER NOT NULL
         )""".trimIndent()
 
-    // gym_settings: نفس الأعمدة حتى v8 (4→5 أعاد بناءه بهذا الشكل؛ قبله الأعمدة نفسها).
-    private val settingsDdl = """
-        CREATE TABLE gym_settings (
-            id INTEGER PRIMARY KEY NOT NULL, gymName TEXT NOT NULL,
-            dailyPrice REAL NOT NULL, weeklyPrice REAL NOT NULL, monthlyPrice REAL NOT NULL,
-            whatsappPrefix TEXT, currencySymbol TEXT NOT NULL, logoPath TEXT,
-            notifyExpiry INTEGER NOT NULL, notifyUnpaid INTEGER NOT NULL,
-            isSetupComplete INTEGER NOT NULL
-        )""".trimIndent()
+    // gym_settings: نفس الأعمدة حتى v8 (4→5 أعاد بناءه بهذا الشكل؛ قبله الأعمدة نفسها)،
+    // ثم عمودا حساب Google من v9 (8→9). أعمدة v10 (expiryDays/hideAmounts) يضيفها 9→10.
+    private fun settingsDdl(version: Int): String {
+        val google = if (version >= 9) ", googleAccountEmail TEXT, googleAccountDisplayName TEXT" else ""
+        val expiry = if (version >= 10) ", expiryDays INTEGER NOT NULL DEFAULT 3, hideAmounts INTEGER NOT NULL DEFAULT 0" else ""
+        return """
+            CREATE TABLE gym_settings (
+                id INTEGER PRIMARY KEY NOT NULL, gymName TEXT NOT NULL,
+                dailyPrice REAL NOT NULL, weeklyPrice REAL NOT NULL, monthlyPrice REAL NOT NULL,
+                whatsappPrefix TEXT, currencySymbol TEXT NOT NULL, logoPath TEXT,
+                notifyExpiry INTEGER NOT NULL, notifyUnpaid INTEGER NOT NULL,
+                isSetupComplete INTEGER NOT NULL$google$expiry
+            )""".trimIndent()
+    }
 
     private fun subscriptionsDdl(version: Int): List<String> {
         val base = "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, memberId INTEGER, " +
@@ -103,10 +108,17 @@ class AppDatabaseMigrationTest(private val fromVersion: Int) {
         }
     }
 
-    private fun seed(): List<String> = listOf(
+    private fun seed(version: Int): List<String> = listOf(
         "INSERT INTO members VALUES (1, 'أحمد', '0599123456', '', NULL, 0, NULL, $CREATED)",
         "INSERT INTO members VALUES (2, 'سارة', '0598000000', 'ملاحظة', NULL, 1, $CREATED, $CREATED)",
-        "INSERT INTO gym_settings VALUES (1, 'نادي الاختبار', 3.0, 20.0, 60.0, '+970', '₪', NULL, 1, 1, 1)",
+        // من v9 يُزرع حساب Google فعلي لنتأكد أن الترحيل 9→10 لا يمسّه.
+        // v10 يزرع قيمتين غير افتراضيتين (7 أيام، إخفاء مفعّل) لنتأكد أن ترحيل 10→11 لا يمسّهما.
+        if (version >= 10)
+            "INSERT INTO gym_settings VALUES (1, 'نادي الاختبار', 3.0, 20.0, 60.0, '+970', '₪', NULL, 1, 1, 1, 'owner@example.com', 'المالك', 7, 1)"
+        else if (version >= 9)
+            "INSERT INTO gym_settings VALUES (1, 'نادي الاختبار', 3.0, 20.0, 60.0, '+970', '₪', NULL, 1, 1, 1, 'owner@example.com', 'المالك')"
+        else
+            "INSERT INTO gym_settings VALUES (1, 'نادي الاختبار', 3.0, 20.0, 60.0, '+970', '₪', NULL, 1, 1, 1)",
         // مشترك مدفوع شهري يبدأ يوم 31، وآخر يومي غير مدفوع.
         "INSERT INTO subscriptions (id, memberId, type, price, startDate, endDate, isPaid, createdAt) " +
             "VALUES (1, 1, 'MONTHLY', 60.0, $START_JAN31, $END_FEB29, 1, $CREATED)",
@@ -115,7 +127,7 @@ class AppDatabaseMigrationTest(private val fromVersion: Int) {
     )
 
     private fun createOldDatabase(version: Int) {
-        val statements = listOf(membersDdl, settingsDdl) + subscriptionsDdl(version) + seed()
+        val statements = listOf(membersDdl, settingsDdl(version)) + subscriptionsDdl(version) + seed(version)
         val helper = object : SQLiteOpenHelper(context, DB, null, version) {
             override fun onCreate(db: SQLiteDatabase) = statements.forEach(db::execSQL)
             override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
@@ -145,7 +157,7 @@ class AppDatabaseMigrationTest(private val fromVersion: Int) {
 
     @Test fun migration_opensWithSchemaMatchingEntities() {
         val db = migrate()
-        assertEquals(9, db.openHelper.readableDatabase.version)
+        assertEquals(11, db.openHelper.readableDatabase.version)
     }
 
     @Test fun migration_preservesMembersAndSettings() {
@@ -155,8 +167,23 @@ class AppDatabaseMigrationTest(private val fromVersion: Int) {
         assertEquals(1, db.scalar("SELECT isDeleted FROM members WHERE id = 2") { it.getInt(0) })
         assertEquals("نادي الاختبار", db.scalar("SELECT gymName FROM gym_settings WHERE id = 1") { it.getString(0) })
         assertEquals("₪", db.scalar("SELECT currencySymbol FROM gym_settings") { it.getString(0) })
-        // أعمدة جوجل أُضيفت في 8→9: تبدأ NULL ولا تمسّ بقية الإعدادات.
-        assertTrue(db.scalar("SELECT googleAccountEmail IS NULL FROM gym_settings") { it.getInt(0) == 1 })
+        // أعمدة جوجل أُضيفت في 8→9: تبدأ NULL ولا تمسّ بقية الإعدادات، وإن وُجد حساب (v9) يبقى كما هو.
+        if (fromVersion >= 9) {
+            assertEquals("owner@example.com", db.scalar("SELECT googleAccountEmail FROM gym_settings") { it.getString(0) })
+            assertEquals("المالك", db.scalar("SELECT googleAccountDisplayName FROM gym_settings") { it.getString(0) })
+        } else {
+            assertTrue(db.scalar("SELECT googleAccountEmail IS NULL FROM gym_settings") { it.getInt(0) == 1 })
+        }
+    }
+
+    @Test fun migration_addsExpiryDaysAndHideAmounts_withOldBehaviorDefaults() {
+        val db = migrate()
+        // 9→10: expiryDays = 3 (السلوك الثابت السابق) وإخفاء المبالغ معطّل، دون المساس ببقية الإعدادات.
+        // من v10 وما بعد القيم المزروعة (7 و1) تبقى كما هي.
+        assertEquals(if (fromVersion >= 10) 7 else 3, db.scalar("SELECT expiryDays FROM gym_settings WHERE id = 1") { it.getInt(0) })
+        assertEquals(if (fromVersion >= 10) 1 else 0, db.scalar("SELECT hideAmounts FROM gym_settings WHERE id = 1") { it.getInt(0) })
+        assertEquals(60.0, db.scalar("SELECT monthlyPrice FROM gym_settings WHERE id = 1") { it.getDouble(0) }, 0.0)
+        assertEquals(1, db.scalar("SELECT notifyUnpaid FROM gym_settings WHERE id = 1") { it.getInt(0) })
     }
 
     @Test fun migration_preservesSubscriptionsAndAppliesDefaults() {
@@ -168,6 +195,25 @@ class AppDatabaseMigrationTest(private val fromVersion: Int) {
         // قيم الأعمدة المضافة لاحقاً: افتراضي PALPAY، وبقية الأعمدة NULL.
         assertEquals("PALPAY", db.scalar("SELECT paymentMethod FROM subscriptions WHERE id = 1") { it.getString(0) })
         assertTrue(db.scalar("SELECT senderName IS NULL AND senderPhone IS NULL AND paidAmount IS NULL FROM subscriptions WHERE id = 1") { it.getInt(0) == 1 })
+    }
+
+    @Test fun migration_buildsPaymentLedger_matchingExistingRevenue() {
+        val db = migrate()
+        // 10→11: اشتراك واحد مدفوع (60) → دفعة واحدة بقيمته؛ الاشتراك غير المدفوع لا دفعة له.
+        assertEquals(1, db.scalar("SELECT COUNT(*) FROM payments") { it.getInt(0) })
+        assertEquals(60.0, db.scalar("SELECT amount FROM payments WHERE subscriptionId = 1") { it.getDouble(0) }, 0.0)
+        // تاريخ الدفعة = تاريخ التحصيل الحالي، وإن فُقد (v3 وما بعد لم تُزرع قيمته هنا) فتاريخ الإنشاء.
+        assertEquals(CREATED, db.scalar("SELECT paidAt FROM payments WHERE subscriptionId = 1") { it.getLong(0) })
+        assertEquals(0, db.scalar("SELECT COUNT(*) FROM payments WHERE subscriptionId = 2") { it.getInt(0) })
+        assertEquals(60.0, db.scalar("SELECT COALESCE(SUM(amount),0) FROM payments WHERE paidAt BETWEEN ${CREATED - 1} AND ${CREATED + 1}") { it.getDouble(0) }, 0.0)
+    }
+
+    @Test fun migration_paymentsTable_cascadesOnSubscriptionDelete() {
+        val db = migrate()
+        val sqlite = db.openHelper.writableDatabase
+        sqlite.execSQL("PRAGMA foreign_keys = ON")
+        sqlite.execSQL("DELETE FROM subscriptions WHERE id = 1")
+        assertEquals(0, db.scalar("SELECT COUNT(*) FROM payments") { it.getInt(0) })
     }
 
     @Test fun migration_backfillsBillingAnchorDay_onlyWhenComingFromV1() {

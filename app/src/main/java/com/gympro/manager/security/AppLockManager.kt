@@ -56,6 +56,8 @@ object AppLockManager {
     private const val K_FAILS = "fail_count"
     private const val K_LOCK_START = "lockout_start"
     private const val K_LOCK_DURATION = "lockout_duration"
+    private const val K_LOCK_ELAPSED = "lockout_start_elapsed"   // SystemClock.elapsedRealtime وقت البدء
+    private const val K_LOCK_BOOT = "lockout_boot_id"            // عدّاد الإقلاع وقت البدء
 
     private const val ANDROID_KEYSTORE = "AndroidKeyStore"
     private const val KEY_ALIAS = "gympro_app_lock_hmac"
@@ -132,6 +134,7 @@ object AppLockManager {
     fun disable() {
         prefs.edit().clear().commit()
         runCatching { keyStore().deleteEntry(KEY_ALIAS) }
+        AmountsGate.refresh()
     }
 
     // ───────────────────────────── رمز الاسترداد ─────────────────────────────
@@ -159,16 +162,33 @@ object AppLockManager {
 
     // ───────────────────────────── الإيقاف المؤقت ─────────────────────────────
 
-    fun remainingLockoutMs(): Long = PinPolicy.remainingLockoutMs(
-        prefs.getLong(K_LOCK_START, 0L),
-        prefs.getLong(K_LOCK_DURATION, 0L),
-        System.currentTimeMillis()
-    )
+    /** رقم الإقلاع الحالي؛ -1 إن لم يتوفر (يُكتفى حينها بمقارنة elapsedRealtime). */
+    private fun bootId(): Int = try {
+        android.provider.Settings.Global.getInt(appContext.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
+    } catch (e: Exception) { -1 }
+
+    /**
+     * المتبقي من الإيقاف. يعتمد elapsedRealtime لا ساعة الجهاز، فلا يفتح تقديم التاريخ أو
+     * تأخيره القفل. (كان يستعمل currentTimeMillis فيكفي تقديم الساعة ساعة لتجاوز أطول إيقاف.)
+     */
+    fun remainingLockoutMs(): Long {
+        val duration = prefs.getLong(K_LOCK_DURATION, 0L)
+        if (duration <= 0L) return 0L
+        val nowElapsed = SystemClock.elapsedRealtime()
+        if (!prefs.contains(K_LOCK_ELAPSED)) {
+            // إيقاف مسجّل بنسخة قديمة بالساعة العادية: نعيد بدء مدته من الآن بساعة موثوقة.
+            prefs.edit().putLong(K_LOCK_ELAPSED, nowElapsed).putInt(K_LOCK_BOOT, bootId()).commit()
+            return duration
+        }
+        val sameBoot = prefs.getInt(K_LOCK_BOOT, -1) == bootId()
+        return PinPolicy.remainingLockoutMonotonicMs(prefs.getLong(K_LOCK_ELAPSED, 0L), duration, nowElapsed, sameBoot)
+    }
 
     fun attemptsLeftInRound(): Int = PinPolicy.attemptsLeft(prefs.getInt(K_FAILS, 0))
 
     fun resetFailures() {
-        prefs.edit().remove(K_FAILS).remove(K_LOCK_START).remove(K_LOCK_DURATION).commit()
+        prefs.edit().remove(K_FAILS).remove(K_LOCK_START).remove(K_LOCK_DURATION)
+            .remove(K_LOCK_ELAPSED).remove(K_LOCK_BOOT).commit()
     }
 
     private fun registerFailure() {
@@ -177,6 +197,7 @@ object AppLockManager {
         val lockMs = PinPolicy.lockoutAfterFailure(fails)
         if (lockMs > 0L) {
             editor.putLong(K_LOCK_START, System.currentTimeMillis()).putLong(K_LOCK_DURATION, lockMs)
+                .putLong(K_LOCK_ELAPSED, SystemClock.elapsedRealtime()).putInt(K_LOCK_BOOT, bootId())
         }
         editor.commit()
     }
@@ -262,6 +283,7 @@ object AppLockManager {
             // تدوير/تغيير إعدادات ليس خروجاً من التطبيق
             if (startedCount == 0 && !activity.isChangingConfigurations) {
                 backgroundedAt = SystemClock.elapsedRealtime()
+                AmountsGate.conceal()
             }
         }
 

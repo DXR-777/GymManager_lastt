@@ -7,6 +7,7 @@ import androidx.core.content.ContextCompat
 import com.gympro.manager.R
 import com.gympro.manager.databinding.ActivityOnboardingWelcomeBinding
 import com.gympro.manager.utils.applyHorizontalGradient
+import com.gympro.manager.utils.applySystemBarInsetsPadding
 import com.gympro.manager.utils.setOnSingleClickListener
 import com.gympro.manager.utils.capContentWidth
 
@@ -32,6 +33,8 @@ class OnboardingWelcomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityOnboardingWelcomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // targetSdk 35: النظام يفرض عرض الحواف الكاملة؛ نضيف مسافات الأشرطة ولوحة المفاتيح يدوياً.
+        binding.root.applySystemBarInsetsPadding()
         capContentWidth(binding.root)
 
         binding.tvOnboardingTitle.applyHorizontalGradient(

@@ -86,38 +86,31 @@ interface SubscriptionDao {
     @Query("SELECT COUNT(*) FROM subscriptions WHERE memberId = :memberId AND isPaid = 0")
     suspend fun countUnpaidByMember(memberId: Long): Int
 
-    // ---------- إيرادات عامة (تُحسب وفق paidAt = تاريخ التحصيل الفعلي للدفعة، وليس
-    // تاريخ إنشاء السجل. راجع الشرح الكامل في SubscriptionEntity.paidAt: دَين يُنشأ في
-    // يناير ويُحصَّل في مارس يجب أن يظهر ضمن إيرادات مارس، لا يناير) ----------
+    // ---------- إيرادات عامة (تُحسب من دفتر الدفعات payments: كل دفعة بتاريخ استلامها الفعلي) ----------
+    //
+    // دَين يُنشأ في يناير ويُحصَّل في مارس يظهر في إيرادات مارس، ودفعة جزئية في يناير وباقيها في
+    // فبراير يُنسب كلٌّ منهما إلى شهره (كان الاشتراك كله يُنسب إلى تاريخ واحد فيُشوَّه الشهران).
+    // راجع PaymentEntity.
     //
     // ملاحظة: هذان الاستعلامان لا يُصفّيان حسب m.isDeleted عمداً. isDeleted يتحكم فقط
     // بظهور العضو في قائمة الأعضاء النشطين (وهو قابل للتراجع عبر أرشفة → استعادة)، ولا
-    // علاقة له بصحة معاملة مالية تاريخية تمت فعلاً (isPaid = 1). أرشفة/حذف عضو بعد انتهاء
-    // اشتراكه يجب ألا يغيّر أرقام إيرادات مُغلقة وأُبلغ بها صاحب النادي سابقاً (Today/Week/
-    // Month/Year/Last Month/By Type)، بنفس مبدأ عدم انزلاق الأرقام التاريخية المطبّق في
-    // paidAt أعلاه.
+    // علاقة له بصحة معاملة مالية تاريخية تمت فعلاً. أرشفة/حذف عضو بعد انتهاء اشتراكه يجب ألا
+    // يغيّر أرقام إيرادات مُغلقة وأُبلغ بها صاحب النادي سابقاً.
 
-    /**
-     * الإيراد الفعلي المُحصَّل خلال فترة زمنية: السعر الكامل لأي اشتراك مدفوع بالكامل
-     * (isPaid = 1)، بالإضافة إلى المبلغ الجزئي المُحصَّل فعلياً (paidAmount) لأي اشتراك بدفع
-     * جزئي — كلاهما مُصفّى بحسب paidAt (تاريخ التحصيل الفعلي، راجع الشرح الكامل في
-     * SubscriptionEntity.paidAt وPaymentStatus.kt). اشتراك غير مدفوع بالكامل (paidAmount
-     * أيضاً NULL) لا قيمة إيرادية له بعد فيُستبعد تلقائياً بشرط الـ WHERE.
-     */
+    /** الإيراد الفعلي المُحصَّل خلال فترة زمنية = مجموع الدفعات التي استُلمت فيها. */
     @Query(
         """
-        SELECT COALESCE(SUM(CASE WHEN s.isPaid = 1 THEN s.price ELSE s.paidAmount END), 0) FROM subscriptions s
-        WHERE (s.isPaid = 1 OR s.paidAmount IS NOT NULL)
-        AND s.paidAt BETWEEN :start AND :end
+        SELECT COALESCE(SUM(p.amount), 0) FROM payments p
+        WHERE p.paidAt BETWEEN :start AND :end
         """
     )
     suspend fun revenueBetween(start: Long, end: Long): Double
 
     @Query(
         """
-        SELECT COALESCE(SUM(CASE WHEN s.isPaid = 1 THEN s.price ELSE s.paidAmount END), 0) FROM subscriptions s
-        WHERE (s.isPaid = 1 OR s.paidAmount IS NOT NULL) AND s.type = :type
-        AND s.paidAt BETWEEN :start AND :end
+        SELECT COALESCE(SUM(p.amount), 0) FROM payments p
+        INNER JOIN subscriptions s ON s.id = p.subscriptionId
+        WHERE s.type = :type AND p.paidAt BETWEEN :start AND :end
         """
     )
     suspend fun revenueBetweenByType(start: Long, end: Long, type: String): Double

@@ -28,10 +28,13 @@ class ExpiryCheckWorker(
         val members = repository.observeActiveMembers("").first()
         val now = DateUtils.now()
 
+        // عدد أيام التذكير المسبق من الإعدادات (1 أو 3 أو 7). coerceIn يحمي من أي قيمة غريبة.
+        val expiryDays = settings.expiryDays.coerceIn(1, 7)
+
         if (settings.notifyExpiry) {
             // فرع else أدناه جديد: يُلغي صراحة أي إشعار "ينتهي قريباً/منتهٍ اليوم" سابق
-            // لعضو لم يعد ضمن نطاق 0..3 أيام اليوم (جدّد اشتراكه، أو تجاوزت مدة انتهائه
-            // 3 أيام بلا تجديد فلم يعد "اليوم" بالذات). بدونه كان الإشعار يبقى معلَّقاً
+            // لعضو لم يعد ضمن نطاق 0..expiryDays اليوم (جدّد اشتراكه، أو تجاوزت مدة انتهائه
+            // المدة المختارة بلا تجديد فلم يعد "اليوم" بالذات). بدونه كان الإشعار يبقى معلَّقاً
             // في الشريط إلى الأبد بمعلومة قديمة خاطئة، لأن الحلقة كانت ببساطة لا تفعل
             // شيئاً لهذا العضو في الأيام التالية بدل إلغاء إشعاره صراحة.
             var notifiedCount = 0
@@ -48,7 +51,7 @@ class ExpiryCheckWorker(
                         NotificationHelper.showExpired(applicationContext, member.id, member.name)
                         notifiedCount++
                     }
-                    daysLeft != null && daysLeft in 1..3 -> {
+                    daysLeft != null && daysLeft in 1..expiryDays -> {
                         NotificationHelper.showExpiring(applicationContext, member.id, member.name, daysLeft)
                         notifiedCount++
                     }

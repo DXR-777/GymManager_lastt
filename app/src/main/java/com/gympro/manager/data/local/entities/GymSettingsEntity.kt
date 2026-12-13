@@ -26,5 +26,11 @@ data class GymSettingsEntity(
     val googleAccountEmail: String? = null,
     /** الاسم المعروض لحساب Google المرتبط، لعرضه في الإعدادات لاحقاً بدل البريد
      *  الخام فقط. null إن لم يوجد حساب مرتبط أو لم يوفّره حساب Google نفسه. */
-    val googleAccountDisplayName: String? = null
+    val googleAccountDisplayName: String? = null,
+    /** عدد الأيام قبل انتهاء الاشتراك التي يبدأ فيها التذكير (1 أو 3 أو 7). الافتراضي 3
+     *  مطابق للسلوك القديم الثابت، فلا يتغير شيء لمن لم يغيّره. */
+    val expiryDays: Int = 3,
+    /** يغطّي الإيرادات (الرئيسية + شاشة الإيرادات) إلى أن يُدخل صاحب النادي رمز القفل. لا أثر له
+     *  بلا قفل تطبيق مفعّل — راجع AmountsGate. */
+    val hideAmounts: Boolean = false
 )

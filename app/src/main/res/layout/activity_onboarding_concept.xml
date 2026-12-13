@@ -12,8 +12,7 @@
     android:id="@+id/rootOnboardingConcept"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fitsSystemWindows="true">
+    android:background="@color/background">
 
     <!-- طبقة القطع الزجاجية المتناثرة: نفس أصول شاشة الترحيب، بمواقع أقل وأخفّ
          مطابقةً لمرجع هذه الشاشة تحديداً (قطعتان فقط أعلى الشاشة) -->

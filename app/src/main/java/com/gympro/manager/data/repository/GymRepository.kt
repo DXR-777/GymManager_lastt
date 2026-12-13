@@ -3,6 +3,7 @@ package com.gympro.manager.data.repository
 import com.gympro.manager.data.local.AppDatabase
 import com.gympro.manager.data.local.entities.GymSettingsEntity
 import com.gympro.manager.data.local.entities.MemberEntity
+import com.gympro.manager.data.local.entities.PaymentEntity
 import com.gympro.manager.data.local.entities.SubscriptionEntity
 import com.gympro.manager.model.ArchivePurgeCandidate
 import com.gympro.manager.model.MemberListItem
@@ -30,6 +31,7 @@ class GymRepository(private val db: AppDatabase) {
     private val memberDao = db.memberDao()
     private val subscriptionDao = db.subscriptionDao()
     private val settingsDao = db.settingsDao()
+    private val paymentDao = db.paymentDao()
 
     // ---------------------------------------------------------------- إعدادات
 
@@ -38,7 +40,19 @@ class GymRepository(private val db: AppDatabase) {
     suspend fun getSettingsOnce(): GymSettingsEntity =
         settingsDao.getOnce() ?: GymSettingsEntity()
 
+    /** يكتب الكيان كاملاً كما هو. لتعديل بعض الحقول استعمل [updateSettings] لا هذه (تفادياً لدهس تعديل متزامن). */
     suspend fun saveSettings(settings: GymSettingsEntity) = settingsDao.save(settings)
+
+    /**
+     * قراءة الصف الحالي وتعديله وكتابته في معاملة واحدة. بدونها كانت حفظتان متقاطعتان
+     * (مثل حفظ تلقائي من شاشة الإعدادات مع ربط حساب Google) تقرآن الصف نفسه ثم تكتب الأخيرة
+     * فوق الأولى فيضيع تعديلها بصمت. Room تُسلسل المعاملات فلا يتداخل تعديلان.
+     */
+    suspend fun updateSettings(transform: (GymSettingsEntity) -> GymSettingsEntity) {
+        db.withTransaction {
+            settingsDao.save(transform(settingsDao.getOnce() ?: GymSettingsEntity()))
+        }
+    }
 
     /**
      * تُستدعى بعد نجاح "تسجيل الدخول عبر Google" في شاشة "حفظ البيانات على
@@ -49,10 +63,7 @@ class GymRepository(private val db: AppDatabase) {
      * من شاشة الإعدادات لتغيير الحساب المرتبط دون التأثير على أي بيانات نادٍ.
      */
     suspend fun updateGoogleAccount(email: String?, displayName: String?) {
-        val current = getSettingsOnce()
-        settingsDao.save(
-            current.copy(googleAccountEmail = email, googleAccountDisplayName = displayName)
-        )
+        updateSettings { it.copy(googleAccountEmail = email, googleAccountDisplayName = displayName) }
     }
 
     // ---------------------------------------------------------------- أعضاء
@@ -181,24 +192,27 @@ class GymRepository(private val db: AppDatabase) {
         }
         val endDate = DateUtils.calculateEndDate(startDate, type, anchorDay, customDays)
         val normalizedAmount = normalizePaidAmount(isPaid, paidAmount, price)
-        return subscriptionDao.insert(
-            SubscriptionEntity(
-                memberId = memberId,
-                type = type,
-                price = price,
-                startDate = startDate,
-                endDate = endDate,
-                isPaid = isPaid,
-                billingAnchorDay = anchorDay,
-                // مدفوع (بالكامل أو جزئياً) فور الإنشاء = تحصيل حقيقي حدث الآن. غير مدفوع
-                // إطلاقاً = لا تحصيل بعد. راجع resolvePaidAt للمنطق الموحّد عند التعديل لاحقاً.
-                paidAt = if (isPaid || normalizedAmount != null) DateUtils.now() else null,
-                paymentMethod = paymentMethod,
-                senderName = senderName,
-                senderPhone = senderPhone,
-                paidAmount = normalizedAmount
-            )
+        val subscription = SubscriptionEntity(
+            memberId = memberId,
+            type = type,
+            price = price,
+            startDate = startDate,
+            endDate = endDate,
+            isPaid = isPaid,
+            billingAnchorDay = anchorDay,
+            // مدفوع (بالكامل أو جزئياً) فور الإنشاء = تحصيل حقيقي حدث الآن. غير مدفوع
+            // إطلاقاً = لا تحصيل بعد. راجع resolvePaidAt للمنطق الموحّد عند التعديل لاحقاً.
+            paidAt = if (isPaid || normalizedAmount != null) DateUtils.now() else null,
+            paymentMethod = paymentMethod,
+            senderName = senderName,
+            senderPhone = senderPhone,
+            paidAmount = normalizedAmount
         )
+        return db.withTransaction {
+            val id = subscriptionDao.insert(subscription)
+            syncPayments(subscription.copy(id = id), newMoney = true)
+            id
+        }
     }
 
     /**
@@ -217,8 +231,11 @@ class GymRepository(private val db: AppDatabase) {
         return amount.coerceAtMost(price)
     }
 
-    suspend fun updateSubscription(subscription: SubscriptionEntity) =
+    /** تحديث خام لاشتراك؛ أي فرق في المدفوع يُعامَل تصحيحاً (لا دفعة جديدة) — راجع [syncPayments]. */
+    suspend fun updateSubscription(subscription: SubscriptionEntity) = db.withTransaction {
         subscriptionDao.update(subscription)
+        syncPayments(subscription, newMoney = false)
+    }
 
     /**
      * يحدّث بيانات العضو واشتراكه الحالي معاً ضمن معاملة واحدة (db.withTransaction)، بنفس
@@ -309,7 +326,13 @@ class GymRepository(private val db: AppDatabase) {
             senderPhone = senderPhone,
             paidAmount = normalizedAmount
         )
-        subscriptionDao.update(updated)
+        // تغيّرت حالة الدفع أو المبلغ الجزئي = مال جديد دخل (أو خرج) الآن؛ غير ذلك (مثلاً تعديل السعر
+        // وحده) تصحيح إداري لا يُنشئ دفعة بتاريخ اليوم.
+        val moneyEvent = isPaid != original.isPaid || normalizedAmount != original.paidAmount
+        db.withTransaction {
+            subscriptionDao.update(updated)
+            syncPayments(updated, newMoney = moneyEvent)
+        }
         return updated
     }
 
@@ -332,39 +355,117 @@ class GymRepository(private val db: AppDatabase) {
         senderName: String? = null,
         senderPhone: String? = null
     ) {
-        subscriptionDao.update(
-            subscription.copy(
-                isPaid = true,
-                paidAmount = null,
-                paymentMethod = method,
-                senderName = if (method == PaymentMethod.CASH) null else (senderName ?: subscription.senderName),
-                senderPhone = if (method == PaymentMethod.CASH) null else (senderPhone ?: subscription.senderPhone),
-                paidAt = resolvePaidAt(
-                    newIsPaid = true,
-                    newPaidAmount = null,
-                    previousIsPaid = subscription.isPaid,
-                    previousPaidAmount = subscription.paidAmount,
-                    previousPaidAt = subscription.paidAt
-                )
+        val settled = subscription.copy(
+            isPaid = true,
+            paidAmount = null,
+            paymentMethod = method,
+            senderName = if (method == PaymentMethod.CASH) null else (senderName ?: subscription.senderName),
+            senderPhone = if (method == PaymentMethod.CASH) null else (senderPhone ?: subscription.senderPhone),
+            paidAt = resolvePaidAt(
+                newIsPaid = true,
+                newPaidAmount = null,
+                previousIsPaid = subscription.isPaid,
+                previousPaidAmount = subscription.paidAmount,
+                previousPaidAt = subscription.paidAt
             )
         )
+        // المتبقي فقط يدخل الدفتر بتاريخ اليوم؛ ما دُفع سابقاً يبقى في شهره.
+        db.withTransaction {
+            subscriptionDao.update(settled)
+            syncPayments(settled, newMoney = true)
+        }
     }
 
     suspend fun togglePaidStatus(subscription: SubscriptionEntity) {
         val newIsPaid = subscription.paymentStatus() != PaymentStatus.PAID
-        subscriptionDao.update(
-            subscription.copy(
-                isPaid = newIsPaid,
-                paidAmount = null,
-                paidAt = resolvePaidAt(
-                    newIsPaid = newIsPaid,
-                    newPaidAmount = null,
-                    previousIsPaid = subscription.isPaid,
-                    previousPaidAmount = subscription.paidAmount,
-                    previousPaidAt = subscription.paidAt
-                )
+        val toggled = subscription.copy(
+            isPaid = newIsPaid,
+            paidAmount = null,
+            paidAt = resolvePaidAt(
+                newIsPaid = newIsPaid,
+                newPaidAmount = null,
+                previousIsPaid = subscription.isPaid,
+                previousPaidAmount = subscription.paidAmount,
+                previousPaidAt = subscription.paidAt
             )
         )
+        // التحويل إلى مدفوع = مال جديد الآن. التراجع إلى غير مدفوع تصحيح لخطأ إدخال: تُزال دفعاته.
+        db.withTransaction {
+            subscriptionDao.update(toggled)
+            syncPayments(toggled, newMoney = newIsPaid)
+        }
+    }
+
+    // ---------------------------------------------------------------- دفتر الدفعات
+
+    private fun round2(v: Double): Double = Math.round(v * 100.0) / 100.0
+
+    /** ما دخل الصندوق فعلاً لهذا الاشتراك بحسب حالته: كامل السعر إن مدفوع، أو المبلغ الجزئي، أو صفر. */
+    private fun paidTotal(s: SubscriptionEntity): Double =
+        (if (s.isPaid) s.price else (s.paidAmount ?: 0.0)).coerceAtLeast(0.0)
+
+    /**
+     * يبني الدفتر من حالة الاشتراكات الحالية — للنسخ القديمة بلا دفتر. نفس منطق MIGRATION_10_11:
+     * دفعة واحدة لكل اشتراك مدفوع/جزئي بقيمة ما دخل فعلاً وبتاريخ تحصيله (أو إنشائه إن فُقد).
+     */
+    private suspend fun rebuildLedgerFromSubscriptions() {
+        val rows = subscriptionDao.getAllRaw().mapNotNull { s ->
+            val amount = round2(paidTotal(s))
+            if (amount <= 0.0) null
+            else PaymentEntity(
+                subscriptionId = s.id,
+                amount = amount,
+                paidAt = s.paidAt ?: s.createdAt,
+                paymentMethod = s.paymentMethod
+            )
+        }
+        paymentDao.insertAll(rows)
+    }
+
+    /**
+     * يطابق دفتر payments مع حالة الاشتراك (القاعدة الثابتة: مجموع الدفعات = [paidTotal]).
+     * يجب استدعاؤها داخل المعاملة نفسها التي حدّثت الاشتراك.
+     *
+     * - [newMoney] = true: الزيادة دفعة جديدة بتاريخ الآن (تسديد، أو دفعة جزئية أولى/إضافية).
+     * - [newMoney] = false: الزيادة تصحيح (مثلاً رفع سعر اشتراك مدفوع) فتُضاف إلى أحدث دفعة بدل
+     *   أن تُنشئ دفعة بتاريخ اليوم تشوّه شهراً لم يدخل فيه مال.
+     * - النقصان (تراجع عن دفع، أو تقليل مبلغ جزئي) تصحيح دائماً: يُخصم من الأحدث فالأقدم، فتبقى
+     *   دفعات الأشهر السابقة سليمة ما أمكن.
+     */
+    private suspend fun syncPayments(subscription: SubscriptionEntity, newMoney: Boolean) {
+        val target = round2(paidTotal(subscription))
+        val delta = round2(target - round2(paymentDao.totalForSubscription(subscription.id)))
+        when {
+            delta == 0.0 -> Unit
+            delta > 0.0 -> {
+                val latest = if (newMoney) null else paymentDao.forSubscription(subscription.id).firstOrNull()
+                if (latest != null) {
+                    paymentDao.update(latest.copy(amount = round2(latest.amount + delta)))
+                } else {
+                    paymentDao.insert(
+                        PaymentEntity(
+                            subscriptionId = subscription.id,
+                            amount = delta,
+                            paidAt = if (newMoney) DateUtils.now() else (subscription.paidAt ?: DateUtils.now()),
+                            paymentMethod = subscription.paymentMethod
+                        )
+                    )
+                }
+            }
+            else -> {
+                var toRemove = -delta
+                for (p in paymentDao.forSubscription(subscription.id)) {
+                    if (toRemove <= 0.0) break
+                    if (p.amount <= toRemove + 0.004) {
+                        paymentDao.deleteById(p.id)
+                        toRemove = round2(toRemove - p.amount)
+                    } else {
+                        paymentDao.update(p.copy(amount = round2(p.amount - toRemove)))
+                        toRemove = 0.0
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -526,6 +627,8 @@ class GymRepository(private val db: AppDatabase) {
 
     suspend fun getAllSubscriptionsRaw(): List<SubscriptionEntity> = subscriptionDao.getAllRaw()
 
+    suspend fun getAllPaymentsRaw(): List<PaymentEntity> = paymentDao.getAllRaw()
+
     /**
      * يستبدل كامل بيانات التطبيق ببيانات النسخة الاحتياطية ضمن معاملة واحدة (Transaction)
      * بحيث لا يحدث فقدان أو تلف للبيانات في حال انقطاع العملية في منتصف الطريق.
@@ -533,16 +636,34 @@ class GymRepository(private val db: AppDatabase) {
     suspend fun restoreAll(
         members: List<MemberEntity>,
         subscriptions: List<SubscriptionEntity>,
-        settings: GymSettingsEntity
+        settings: GymSettingsEntity,
+        // null = نسخة قديمة بلا دفتر دفعات: يُبنى الدفتر من حالة الاشتراكات (بتاريخ تحصيل كل منها).
+        payments: List<PaymentEntity>? = null
     ) {
         db.withTransaction {
             // بعد تغيير onDelete من CASCADE إلى SET_NULL (راجع MIGRATION_3_4)، حذف الأعضاء
             // لم يعد يُفرِّغ جدول الاشتراكات تلقائياً، لذا يجب تفريغه صراحة هنا أيضاً.
+            paymentDao.deleteAllRaw()
             subscriptionDao.deleteAllRaw()
             memberDao.deleteAllRaw()
             memberDao.insertAll(members)
             subscriptionDao.insertAll(subscriptions)
-            settingsDao.save(settings)
+            if (payments != null) {
+                // دفعة تشير إلى اشتراك غير موجود في النسخة (ملف تالف) تُتجاهل بدل أن تُفشل الاستعادة كلها.
+                val ids = subscriptions.mapTo(HashSet()) { it.id }
+                paymentDao.insertAll(payments.filter { it.subscriptionId in ids })
+            } else {
+                rebuildLedgerFromSubscriptions()
+            }
+            // حساب Google مرتبط بهذا الجهاز لا بالنسخة (النسخة لا تحفظه عمداً)، فيُحتفظ بالحالي بدل
+            // أن تمسحه الاستعادة بصمت فتتوقف مزامنة الصور السحابية (CloudPhotoSyncWorker).
+            val current = settingsDao.getOnce()
+            settingsDao.save(
+                settings.copy(
+                    googleAccountEmail = current?.googleAccountEmail,
+                    googleAccountDisplayName = current?.googleAccountDisplayName
+                )
+            )
         }
     }
 

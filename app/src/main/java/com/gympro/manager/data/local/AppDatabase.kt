@@ -8,10 +8,12 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.gympro.manager.data.local.dao.MemberDao
+import com.gympro.manager.data.local.dao.PaymentDao
 import com.gympro.manager.data.local.dao.SettingsDao
 import com.gympro.manager.data.local.dao.SubscriptionDao
 import com.gympro.manager.data.local.entities.GymSettingsEntity
 import com.gympro.manager.data.local.entities.MemberEntity
+import com.gympro.manager.data.local.entities.PaymentEntity
 import com.gympro.manager.data.local.entities.SubscriptionEntity
 
 /**
@@ -20,8 +22,8 @@ import com.gympro.manager.data.local.entities.SubscriptionEntity
  * ولا تُحذف عند إغلاق التطبيق أو إعادة تشغيل الهاتف.
  */
 @Database(
-    entities = [MemberEntity::class, SubscriptionEntity::class, GymSettingsEntity::class],
-    version = 9,
+    entities = [MemberEntity::class, SubscriptionEntity::class, GymSettingsEntity::class, PaymentEntity::class],
+    version = 11,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -30,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun memberDao(): MemberDao
     abstract fun subscriptionDao(): SubscriptionDao
     abstract fun settingsDao(): SettingsDao
+    abstract fun paymentDao(): PaymentDao
 
     companion object {
         private const val DB_NAME = "gym_manager.db"
@@ -254,12 +257,62 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /**
+         * مدة التذكير قبل انتهاء الاشتراك (expiryDays): عمود جديد NOT NULL بقيمة افتراضية 3
+         * (= السلوك الثابت السابق 1..3 أيام) فيحصل كل تثبيت قديم على نفس سلوكه تماماً.
+         * ALTER TABLE ADD COLUMN كافٍ لأن الإضافة لا تغيّر قيداً على عمود موجود.
+         */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE gym_settings ADD COLUMN expiryDays INTEGER NOT NULL DEFAULT 3")
+                db.execSQL("ALTER TABLE gym_settings ADD COLUMN hideAmounts INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /**
+         * الترقية 10 → 11: تضيف جدول payments (دفتر الدفعات) لإصلاح خطأ محاسبي في تقارير الإيراد:
+         * كان للاشتراك تاريخ تحصيل واحد، فتسديد باقي دفعة جزئية في شهر لاحق كان ينقل الاشتراك
+         * كله إلى الشهر الأخير ويُسقط ما استُلم فعلاً في الشهر الأول (راجع PaymentEntity).
+         *
+         * إضافة جدول جديد فقط — لا يُحذف ولا يُعدَّل أي صف موجود. نملأ الجدول بدفعة واحدة لكل
+         * اشتراك مدفوع أو جزئي بقيمة ما دخل فعلاً (السعر الكامل أو paidAmount) وبتاريخ تحصيله
+         * الحالي، فتبقى أرقام الإيراد التاريخية كما هي حرفياً. التواريخ الأصلية لدفعات جزئية
+         * سُدِّدت سابقاً لم تكن مسجَّلة أصلاً فلا يمكن استرجاعها؛ الإصلاح يسري من الآن فصاعداً.
+         * الاشتراك المدفوع بلا paidAt (حالة شاذة) يُحتسب بتاريخ إنشائه بدل أن يختفي من الإيراد.
+         */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS payments (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        subscriptionId INTEGER NOT NULL,
+                        amount REAL NOT NULL,
+                        paidAt INTEGER NOT NULL,
+                        paymentMethod TEXT NOT NULL,
+                        FOREIGN KEY(subscriptionId) REFERENCES subscriptions(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_payments_subscriptionId ON payments(subscriptionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_payments_paidAt ON payments(paidAt)")
+                db.execSQL(
+                    """
+                    INSERT INTO payments (subscriptionId, amount, paidAt, paymentMethod)
+                    SELECT id, CASE WHEN isPaid = 1 THEN price ELSE paidAmount END, COALESCE(paidAt, createdAt), paymentMethod
+                    FROM subscriptions
+                    WHERE (isPaid = 1 AND price > 0) OR (isPaid = 0 AND paidAmount IS NOT NULL AND paidAmount > 0)
+                    """.trimIndent()
+                )
+            }
+        }
+
+        /**
          * كل الترحيلات بترتيبها. internal كي يختبر AppDatabaseMigrationTest القائمة نفسها التي
          * يستخدمها التطبيق، فلا يحدث أن يُضاف ترحيل جديد هنا وينسى الـbuilder (أو العكس).
          */
         internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
-            MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9
+            MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11
         )
 
         @Volatile

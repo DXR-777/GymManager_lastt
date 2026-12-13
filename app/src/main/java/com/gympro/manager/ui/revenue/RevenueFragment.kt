@@ -28,6 +28,7 @@ import com.gympro.manager.model.MemberFilter
 import com.gympro.manager.model.SubscriptionType
 import com.gympro.manager.ui.main.MainActivity
 import com.gympro.manager.ui.widgets.RevenueRangeCalendarView
+import com.gympro.manager.ui.widgets.attachAmountsCover
 import com.gympro.manager.utils.BackupManager
 import com.gympro.manager.utils.CurrencyFormatter
 import com.gympro.manager.utils.DateUtils
@@ -82,6 +83,8 @@ class RevenueFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // إخفاء الإيرادات: غطاء كامل فوق الشاشة إلى أن يُدخل صاحب النادي رمزه (AmountsGate).
+        attachAmountsCover(binding.root, this)
         shownAmount = 0.0
         periodByType = null
         selectedType = null

@@ -19,6 +19,7 @@ import com.gympro.manager.R
 import com.gympro.manager.databinding.ActivityOnboardingCloudBinding
 import com.gympro.manager.ui.setup.GymSetupActivity
 import com.gympro.manager.utils.applyHorizontalGradient
+import com.gympro.manager.utils.applySystemBarInsetsPadding
 import com.gympro.manager.utils.setOnSingleClickListener
 import kotlinx.coroutines.launch
 import com.gympro.manager.utils.SnackType
@@ -87,6 +88,8 @@ class OnboardingCloudActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityOnboardingCloudBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // targetSdk 35: النظام يفرض عرض الحواف الكاملة؛ نضيف مسافات الأشرطة ولوحة المفاتيح يدوياً.
+        binding.root.applySystemBarInsetsPadding()
         capContentWidth(binding.root)
 
         binding.tvCloudTitle.applyHorizontalGradient(
