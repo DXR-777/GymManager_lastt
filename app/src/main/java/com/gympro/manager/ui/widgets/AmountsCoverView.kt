@@ -37,7 +37,6 @@ class AmountsCoverView(context: Context) : LinearLayout(context) {
         isFocusable = true
         setPadding(px(32), px(32), px(32), px(32))
 
-        val medium = ResourcesCompat.getFont(context, R.font.cairo_medium)
         val icon = ImageView(context).apply {
             setImageResource(R.drawable.ic_lock)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -47,13 +46,13 @@ class AmountsCoverView(context: Context) : LinearLayout(context) {
         }
         addView(icon, LayoutParams(px(44), px(44)))
 
-        addView(TextView(context).apply {
+        val title = TextView(context).apply {
             text = context.getString(R.string.amounts_cover_title)
-            typeface = medium
             textSize = 20f
             gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(context, R.color.home_ink))
-        }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = px(16) })
+        }
+        addView(title, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = px(16) })
 
         addView(TextView(context).apply {
             text = context.getString(R.string.amounts_cover_body)
@@ -65,7 +64,6 @@ class AmountsCoverView(context: Context) : LinearLayout(context) {
 
         button = TextView(context).apply {
             text = context.getString(R.string.amounts_cover_button)
-            typeface = medium
             textSize = 15f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
@@ -76,6 +74,17 @@ class AmountsCoverView(context: Context) : LinearLayout(context) {
             isFocusable = true
         }
         addView(button, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = px(24) })
+
+        // الخط قابل للتنزيل (Google Fonts): التحميل المتزامن يرمي NotFoundException ويغلق التطبيق
+        // إن لم يكن الخط متاحاً، لذا يُحمَّل بشكل غير متزامن ويبقى خط النظام عند الفشل.
+        ResourcesCompat.getFont(context, R.font.cairo_medium, object : ResourcesCompat.FontCallback() {
+            override fun onFontRetrieved(typeface: android.graphics.Typeface) {
+                title.typeface = typeface
+                button.typeface = typeface
+            }
+
+            override fun onFontRetrievalFailed(reason: Int) {}
+        }, null)
     }
 
     fun setOnRevealClick(onClick: () -> Unit) {

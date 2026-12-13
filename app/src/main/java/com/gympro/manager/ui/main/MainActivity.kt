@@ -106,6 +106,10 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
 
         setupBottomNavInset()
+        // BottomNavigationView تضيف تلقائياً حشوة سفلية بارتفاع أزرار النظام، فتُدفع الأيقونات خارج
+        // الحبّة (64dp). الهامش مضاف أصلاً على الـ dock، لذا نلغي معالجتها الداخلية.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav) { _, insets -> insets }
+        binding.bottomNav.setPadding(binding.bottomNav.paddingLeft, 0, binding.bottomNav.paddingRight, 0)
         // تصميم HTML: الدائرة المتدرجة (itemBackground) هي مؤشر التبويب النشط، فنُلغي مؤشر Material.
         binding.bottomNav.isItemActiveIndicatorEnabled = false
 
@@ -191,6 +195,9 @@ class MainActivity : AppCompatActivity() {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             appBar.setPadding(appBar.paddingLeft, appBarTop + bars.top, appBar.paddingRight, appBar.paddingBottom)
+            // الـ AppBar مخفي (GONE) فلا يحجز مكان شريط الحالة: نحشو حاوية الشاشات نفسها كي لا يمر
+            // المحتوى تحت الساعة عند التمرير.
+            binding.fragmentContainer.setPadding(0, bars.top, 0, 0)
             val lp = nav.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.bottomMargin != navBaseMargin + bars.bottom) {
                 lp.bottomMargin = navBaseMargin + bars.bottom
@@ -362,6 +369,8 @@ class MainActivity : AppCompatActivity() {
 
         val barColor = ContextCompat.getColor(this, if (isDarkScreen) R.color.home_bg else R.color.background)
         window.statusBarColor = barColor
+        // في أندرويد 15+ شريط الحالة شفاف، فيأخذ لونه من خلفية الجذر.
+        binding.root.setBackgroundColor(barColor)
         window.navigationBarColor = barColor
         val lightBars = !isDarkScreen && resources.getBoolean(R.bool.is_light_theme)
         WindowCompat.getInsetsController(window, binding.root).apply {
