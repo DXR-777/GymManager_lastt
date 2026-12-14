@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- صف خيار واحد في ورقة الاختيار: النص + دائرة اختيار (بنفس مظهر ورقة ترتيب الأعضاء) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_home_sort_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="10dp">
+
+    <TextView
+        android:id="@+id/optLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fontFamily="@font/cairo_bold"
+        android:gravity="start"
+        android:includeFontPadding="false"
+        android:textColor="@color/home_ink"
+        android:textSize="15sp" />
+
+    <ImageView
+        android:id="@+id/optRadio"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_home_radio_off"
+        android:importantForAccessibility="no"
+        android:padding="5dp"
+        app:tint="@color/white"
+        xmlns:app="http://schemas.android.com/apk/res-auto" />
+</LinearLayout>

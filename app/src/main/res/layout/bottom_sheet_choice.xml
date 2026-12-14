@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ورقة اختيار عامة في الإعدادات (مقدمة واتساب، مدة التنبيه المسبق): عنوان + خيارات + ملاحظة، ومخطط زمني اختياري -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_home_sheet"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="28dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_home_grabber"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/choiceTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:accessibilityHeading="true"
+        android:fontFamily="@font/cairo_extrabold"
+        android:gravity="start"
+        android:includeFontPadding="false"
+        android:textColor="@color/home_ink"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/choiceNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/cairo_regular"
+        android:gravity="start"
+        android:includeFontPadding="false"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/home_mute"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/choiceOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical" />
+
+    <LinearLayout
+        android:id="@+id/choiceTimeline"
+        android:layout_width="match_parent"
+        android:layout_height="10dp"
+        android:layout_marginTop="18dp"
+        android:importantForAccessibility="no"
+        android:orientation="horizontal"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/choiceTimelineLabels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:importantForAccessibility="no"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/cairo_regular"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:text="@string/st3_timeline_start"
+            android:textColor="@color/home_mute"
+            android:textSize="11.5sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/cairo_regular"
+            android:includeFontPadding="false"
+            android:text="@string/st3_timeline_end"
+            android:textColor="@color/home_mute"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/choiceCaption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/cairo_medium"
+        android:gravity="start"
+        android:includeFontPadding="false"
+        android:textColor="@color/home_ink"
+        android:textSize="13.5sp"
+        android:visibility="gone" />
+</LinearLayout>

@@ -11,7 +11,6 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.R
 import com.gympro.manager.databinding.FragmentSettingsBinding
 import com.gympro.manager.utils.ThemePrefs
@@ -29,26 +28,37 @@ class SettingsPagesController(
     var page = 0
         private set
 
+    /** يُستدعى بعد تغيّر صورة النادي (اختيار جديد أو إزالة) كي تُحدَّث أي ورقة مفتوحة تعرضها. */
+    var onPhotoChanged: (() -> Unit)? = null
+
+    @Suppress("UNUSED_PARAMETER")
     fun bind(startPage: Int, pickPhoto: () -> Unit) {
-        binding.menuSecurity.setOnClickListener { open(if (page == 1) 0 else 1) }
-        binding.menuData.setOnClickListener { open(if (page == 2) 0 else 2) }
-        binding.menuWhatsapp.setOnClickListener { binding.rowWhatsappPrefix.performClick() }
+        binding.menuSecurity.setOnClickListener { open(if (page == 1) 0 else 1, animate = true) }
+        binding.menuData.setOnClickListener { open(if (page == 2) 0 else 2, animate = true) }
         // سهم الرجوع: MainActivity يعيدنا إلى الرئيسية
         binding.btnPageBack.setOnClickListener { fragment.requireActivity().onBackPressedDispatcher.onBackPressed() }
-        binding.btnGymPhoto.setOnClickListener { pickPhoto() }
-        binding.ivGymPhoto.setOnClickListener { pickPhoto() }
-        binding.btnRename.setOnClickListener { binding.rowGymName.performClick() }
-        binding.btnEditPrices.setOnClickListener { choosePrice() }
-        binding.btnEditClub.setOnClickListener { editClub(pickPhoto) }
         bindTheme()
         showPhoto(photoFile(fragment.requireContext()))
-        open(startPage)
+        open(startPage, animate = false)
     }
 
-    private fun open(index: Int) {
+    private fun open(index: Int, animate: Boolean) {
         page = index
         binding.pageSecurity.visibility = if (index == 1) View.VISIBLE else View.GONE
         binding.pageData.visibility = if (index == 2) View.VISIBLE else View.GONE
+        setChevron(binding.ivSecurityChevron, binding.menuSecurity, index == 1, animate)
+        setChevron(binding.ivDataChevron, binding.menuData, index == 2, animate)
+    }
+
+    /** السهم يدور 180° عند الفتح، وقارئ الشاشة يسمع حالة القسم (مفتوح/مغلق). */
+    private fun setChevron(chevron: View, header: View, expanded: Boolean, animate: Boolean) {
+        val target = if (expanded) 180f else 0f
+        if (animate) chevron.animate().rotation(target).setDuration(180).start() else chevron.rotation = target
+        header.isSelected = expanded
+        androidx.core.view.ViewCompat.setStateDescription(
+            header,
+            fragment.getString(if (expanded) R.string.st3_expanded else R.string.st3_collapsed)
+        )
     }
 
     private fun bindTheme() {
@@ -71,32 +81,6 @@ class SettingsPagesController(
         }
     }
 
-    private fun editClub(pickPhoto: () -> Unit) {
-        val labels = arrayOf(R.string.st_change_photo, R.string.st_change_name,
-            R.string.st2_currency, R.string.st_edit_prices).map { fragment.getString(it) }.toTypedArray()
-        MaterialAlertDialogBuilder(fragment.requireContext())
-            .setTitle(R.string.st2_edit)
-            .setItems(labels) { _, which ->
-                when (which) {
-                    0 -> pickPhoto()
-                    1 -> binding.rowGymName.performClick()
-                    2 -> binding.rowCurrency.performClick()
-                    else -> choosePrice()
-                }
-            }
-            .show()
-    }
-
-    private fun choosePrice() {
-        val rows = listOf(binding.rowDailyPrice, binding.rowWeeklyPrice, binding.rowMonthlyPrice)
-        val labels = arrayOf(R.string.st_price_daily_short, R.string.st_price_weekly_short,
-            R.string.st_price_monthly_short).map { fragment.getString(it) }.toTypedArray()
-        MaterialAlertDialogBuilder(fragment.requireContext())
-            .setTitle(R.string.st_edit_prices)
-            .setItems(labels) { _, which -> rows[which].performClick() }
-            .show()
-    }
-
     /** لا يحتاج أي صلاحية: النظام يمنح الوصول للصورة المختارة فقط. */
     fun savePhoto(uri: Uri) {
         val context = fragment.requireContext().applicationContext
@@ -109,7 +93,7 @@ class SettingsPagesController(
                     check(temp.renameTo(photoFile(context)))
                 }.isSuccess
             }
-            if (saved) showPhoto(photoFile(context))
+            if (saved) { showPhoto(photoFile(context)); onPhotoChanged?.invoke() }
             else Toast.makeText(context, R.string.st_photo_failed, Toast.LENGTH_LONG).show()
         }
     }
@@ -132,10 +116,24 @@ class SettingsPagesController(
     }
 
     private fun showPhoto(file: File) {
-        if (!file.exists()) return
+        if (!file.exists()) {
+            binding.ivGymPhoto.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            binding.ivGymPhoto.setImageResource(R.drawable.ic_person_placeholder)
+            return
+        }
         binding.ivGymPhoto.scaleType = ImageView.ScaleType.CENTER_CROP
         binding.ivGymPhoto.setImageBitmap(BitmapFactory.decodeFile(file.path))
     }
 
-    private fun photoFile(context: Context) = File(context.filesDir, "gym_photo.jpg")
+    /** يحذف صورة النادي (تعود الشاشة الرئيسية للأيقونة الافتراضية). */
+    fun removePhoto() {
+        val context = fragment.requireContext().applicationContext
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            withContext(Dispatchers.IO) { photoFile(context).delete() }
+            showPhoto(photoFile(context))
+            onPhotoChanged?.invoke()
+        }
+    }
+
+    fun photoFile(context: Context) = File(context.filesDir, "gym_photo.jpg")
 }

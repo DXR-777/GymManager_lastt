@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- معاينة "حسب النظام": نصفان داكن وفاتح -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="22dp" android:gravity="start|fill_vertical"><shape android:shape="rectangle"><solid android:color="#0A0B1E"/><corners android:topLeftRadius="10dp" android:bottomLeftRadius="10dp"/><size android:width="22dp" android:height="44dp"/></shape></item>
+    <item android:width="22dp" android:gravity="end|fill_vertical"><shape android:shape="rectangle"><solid android:color="#F4F5FB"/><corners android:topRightRadius="10dp" android:bottomRightRadius="10dp"/><size android:width="22dp" android:height="44dp"/></shape></item>
+    <item android:left="7dp" android:top="12dp" android:right="25dp" android:height="5dp"><shape android:shape="rectangle"><solid android:color="#C9B5FF"/><corners android:radius="3dp"/></shape></item>
+    <item android:left="25dp" android:top="24dp" android:right="7dp" android:height="5dp"><shape android:shape="rectangle"><solid android:color="#C9CCE0"/><corners android:radius="3dp"/></shape></item>
+</layer-list>

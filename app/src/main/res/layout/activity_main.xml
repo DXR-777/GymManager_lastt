@@ -82,6 +82,10 @@
             android:elevation="8dp"
             android:paddingHorizontal="6dp"
             app:elevation="8dp"
+            app:paddingBottomSystemWindowInsets="false"
+            app:paddingLeftSystemWindowInsets="false"
+            app:paddingRightSystemWindowInsets="false"
+            app:paddingTopSystemWindowInsets="false"
             app:itemIconTint="@color/nav_item_color"
             app:itemTextColor="@color/nav_item_color"
             app:menu="@menu/bottom_nav_menu" />

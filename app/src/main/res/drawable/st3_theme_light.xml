@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- معاينة المظهر الفاتح في بطاقة الاختيار -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="#F4F5FB"/><stroke android:width="1dp" android:color="#33000000"/><corners android:radius="10dp"/><size android:width="44dp" android:height="44dp"/></shape></item>
+    <item android:left="8dp" android:top="12dp" android:right="18dp" android:height="5dp"><shape android:shape="rectangle"><solid android:color="#6C4DD6"/><corners android:radius="3dp"/></shape></item>
+    <item android:left="8dp" android:top="24dp" android:right="12dp" android:height="5dp"><shape android:shape="rectangle"><solid android:color="#C9CCE0"/><corners android:radius="3dp"/></shape></item>
+</layer-list>

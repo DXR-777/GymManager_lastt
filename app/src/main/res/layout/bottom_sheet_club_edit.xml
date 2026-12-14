@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ورقة «بيانات النادي»: الصورة والاسم والعملة والأسعار تُعدَّل معاً وتُحفظ بزر واحد -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_home_sheet"
+    android:fillViewport="false"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="28dp">
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_home_grabber"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/cairo_extrabold"
+                android:gravity="start"
+                android:includeFontPadding="false"
+                android:text="@string/st3_club_title"
+                android:textColor="@color/home_ink"
+                android:textSize="20sp" />
+
+            <ImageView
+                android:id="@+id/clubClose"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_home_glass_circle"
+                android:clickable="true"
+                android:contentDescription="@string/st3_close"
+                android:focusable="true"
+                android:padding="12dp"
+                android:src="@drawable/ic_close"
+                app:tint="@color/home_ink" />
+        </LinearLayout>
+
+        <!-- الصورة -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/clubAvatar"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/st_bg_icon_sq"
+                android:clickable="true"
+                android:clipToOutline="true"
+                android:contentDescription="@string/st3_photo_change"
+                android:focusable="true"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_person_placeholder" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/clubPhotoChange"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_st_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/cairo_bold"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="14dp"
+                        android:text="@string/st3_photo_add"
+                        android:textColor="@color/home_ink"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/clubPhotoRemove"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/cairo_bold"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="10dp"
+                        android:text="@string/st3_photo_remove"
+                        android:textColor="@color/home_crim"
+                        android:textSize="13.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:text="@string/st3_photo_hint"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- الاسم -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/cairo_medium"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:text="@string/st3_name_label"
+            android:textColor="@color/home_panel_label"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/clubName"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="6dp"
+            android:autofillHints="organizationName"
+            android:background="@drawable/bg_input_glass"
+            android:fontFamily="@font/cairo_medium"
+            android:gravity="start|center_vertical"
+            android:imeOptions="actionNext"
+            android:importantForAutofill="no"
+            android:inputType="textCapWords"
+            android:maxLength="60"
+            android:paddingHorizontal="14dp"
+            android:singleLine="true"
+            android:textColor="@color/home_ink"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/clubNameErr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/cairo_regular"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:textColor="@color/home_crim"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <!-- العملة -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/cairo_medium"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:text="@string/st3_currency_label"
+            android:textColor="@color/home_panel_label"
+            android:textSize="13sp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/clubCurrencyChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
+
+        <EditText
+            android:id="@+id/clubCurrencyCustom"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input_glass"
+            android:fontFamily="@font/cairo_medium"
+            android:gravity="start|center_vertical"
+            android:hint="@string/st3_currency_custom_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLength="6"
+            android:paddingHorizontal="14dp"
+            android:singleLine="true"
+            android:textColor="@color/home_ink"
+            android:textColorHint="@color/home_mute"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/clubCurrencyErr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/cairo_regular"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:text="@string/st3_currency_err"
+            android:textColor="@color/home_crim"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/cairo_regular"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:text="@string/st3_currency_note"
+            android:textColor="@color/home_mute"
+            android:textSize="12sp" />
+
+        <!-- الأسعار -->
+        <TextView
+            android:id="@+id/clubPricesLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/cairo_medium"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:textColor="@color/home_panel_label"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:text="@string/st_price_daily_short"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/clubPriceDaily"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input_glass"
+                    android:fontFamily="@font/cairo_bold"
+                    android:gravity="center"
+                    android:hint="0"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:maxLength="10"
+                    android:singleLine="true"
+                    android:textColor="@color/home_ink"
+                    android:textColorHint="@color/home_mute"
+                    android:textSize="16sp"
+                    tools:ignore="HardcodedText"
+                    xmlns:tools="http://schemas.android.com/tools" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:text="@string/st_price_weekly_short"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/clubPriceWeekly"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input_glass"
+                    android:fontFamily="@font/cairo_bold"
+                    android:gravity="center"
+                    android:hint="0"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:maxLength="10"
+                    android:singleLine="true"
+                    android:textColor="@color/home_ink"
+                    android:textColorHint="@color/home_mute"
+                    android:textSize="16sp"
+                    tools:ignore="HardcodedText"
+                    xmlns:tools="http://schemas.android.com/tools" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/cairo_regular"
+                    android:gravity="start"
+                    android:includeFontPadding="false"
+                    android:text="@string/st_price_monthly_short"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/clubPriceMonthly"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input_glass"
+                    android:fontFamily="@font/cairo_bold"
+                    android:gravity="center"
+                    android:hint="0"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:maxLength="10"
+                    android:singleLine="true"
+                    android:textColor="@color/home_ink"
+                    android:textColorHint="@color/home_mute"
+                    android:textSize="16sp"
+                    tools:ignore="HardcodedText"
+                    xmlns:tools="http://schemas.android.com/tools" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/clubPriceErr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/cairo_regular"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:textColor="@color/home_crim"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/clubSave"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_home_cta"
+            android:clickable="true"
+            android:enabled="false"
+            android:focusable="true"
+            android:fontFamily="@font/cairo_bold"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/st3_club_save"
+            android:textColor="@color/white"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/cairo_regular"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="@string/st3_club_note"
+            android:textColor="@color/home_mute"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

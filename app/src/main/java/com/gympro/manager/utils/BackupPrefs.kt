@@ -15,6 +15,7 @@ object BackupPrefs {
     private const val K_LAST_ERROR = "last_error"
     private const val K_FIRST_SEEN = "first_seen_at"
     private const val K_HAS_ENCRYPTED = "has_encrypted_backup"
+    private const val K_LAST_SHARED = "last_shared_at"
 
     val REMINDER_INTERVAL_MS: Long = TimeUnit.DAYS.toMillis(7)
 
@@ -63,6 +64,20 @@ object BackupPrefs {
             }
         }.apply()
     }
+
+    /**
+     * آخر مرة فتح فيها المستخدم نافذة مشاركة نسخة احتياطية (أي أرسلها خارج الهاتف: واتساب، بريد، Drive…).
+     * لا يمكن للتطبيق معرفة إن أكمل المستخدم الإرسال فعلاً، لذا هذا أقرب مؤشر ممكن على وجود نسخة خارج الهاتف.
+     * يُحفظ في ملف مستثنى من النسخ التلقائي لأندرويد، فيبدأ من الصفر بعد إعادة تثبيت التطبيق.
+     */
+    fun markShared(c: Context) {
+        prefs(c).edit().putLong(K_LAST_SHARED, System.currentTimeMillis()).apply()
+    }
+
+    fun lastSharedAt(c: Context): Long = prefs(c).getLong(K_LAST_SHARED, 0L)
+
+    /** بعد هذه المدة من آخر مشاركة نعتبر أن لا نسخة حديثة خارج الهاتف ونذكّر المستخدم. */
+    val EXTERNAL_COPY_MAX_AGE_MS: Long = TimeUnit.DAYS.toMillis(30)
 
     fun lastBackupAt(c: Context): Long = prefs(c).getLong(K_LAST_BACKUP, 0L)
 

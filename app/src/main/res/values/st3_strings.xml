@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- إعدادات (التصميم الجديد v4): نصوص الأقسام والبانرات والنوافذ السفلية -->
+<resources>
+    <string name="st3_lbl_notifications">الإشعارات</string>
+    <string name="st3_lbl_contact">التواصل</string>
+    <string name="st3_lbl_protect">الحماية والبيانات</string>
+    <string name="st3_edit_club_cd">تعديل بيانات النادي والأسعار</string>
+
+    <string name="st3_whatsapp_title">واتساب</string>
+    <string name="st3_whatsapp_desc">مقدمة أرقام الأعضاء عند الإرسال</string>
+    <string name="st3_whatsapp_sheet_title">مقدمة أرقام واتساب</string>
+    <string name="st3_whatsapp_sheet_note">عند «تلقائي» يُجرَّب +970 أولاً ثم +972 عند الإرسال.</string>
+
+    <string name="st3_expiry_sheet_title">مدة التنبيه المسبق</string>
+    <string name="st3_expiry_caption">سيصلك التنبيه قبل انتهاء الاشتراك بـ %1$s.</string>
+    <string name="st3_expiry_days_phrase_1">يوم واحد</string>
+    <string name="st3_expiry_days_phrase_3">3 أيام</string>
+    <string name="st3_expiry_days_phrase_7">7 أيام</string>
+    <string name="st3_timeline_start">قبل 7 أيام</string>
+    <string name="st3_timeline_end">الانتهاء</string>
+
+    <string name="st3_lock_on">القفل مفعّل</string>
+    <string name="st3_lock_off">القفل غير مفعّل</string>
+    <string name="st3_lock_note">فعّل «قفل التطبيق» أولاً لتظهر خيارات الأمان: الدخول بالبصمة، والقفل التلقائي، وحماية الشاشة، وإخفاء الإيرادات.</string>
+
+    <string name="st3_bk_phone_only">على هذا الهاتف فقط</string>
+    <string name="st3_bk_external_last">آخر نسخة شاركتها خارج الهاتف: %1$s</string>
+    <string name="st3_bk_banner">لا توجد نسخة من بياناتك خارج هذا الهاتف.</string>
+    <string name="st3_bk_banner_btn">احفظ نسخة</string>
+    <string name="st3_bk_need_text">نسخك التلقائية محفوظة على هذا الهاتف فقط. إن ضاع الهاتف أو حُذف التطبيق ضاعت معها.</string>
+    <string name="st3_bk_need_btn">حفظ نسخة خارج الهاتف</string>
+    <string name="st3_bk_ok_text">آخر نسخة شاركتها خارج الهاتف: %1$s. احفظ نسخة جديدة بعد أي تغيير كبير.</string>
+    <string name="st3_sh_backup">نسخ احتياطي</string>
+    <string name="st3_sh_drive">Google Drive</string>
+
+    <string name="st3_sync_error">تعذّرت مزامنة الصور</string>
+    <string name="st3_retry">إعادة المحاولة</string>
+
+    <string name="st3_trash_desc">يُحتفظ بالأعضاء المحذوفين لفترة قبل الحذف النهائي</string>
+    <string name="st3_days_value">%1$d يوماً</string>
+
+    <string name="st3_club_title">بيانات النادي</string>
+    <string name="st3_close">إغلاق</string>
+    <string name="st3_photo_add">إضافة صورة</string>
+    <string name="st3_photo_change">تغيير الصورة</string>
+    <string name="st3_photo_remove">إزالة الصورة</string>
+    <string name="st3_photo_hint">تظهر في أعلى الشاشة الرئيسية</string>
+    <string name="st3_name_label">اسم النادي</string>
+    <string name="st3_currency_label">العملة</string>
+    <string name="st3_currency_other">أخرى</string>
+    <string name="st3_currency_custom_hint">اكتب رمز العملة</string>
+    <string name="st3_currency_note">تغيير العملة لا يحوّل الأسعار، بل يغيّر الرمز فقط.</string>
+    <string name="st3_prices_label">أسعار الاشتراك (%1$s)</string>
+    <string name="st3_club_save">حفظ التغييرات</string>
+    <string name="st3_club_note">الاسم والأسعار تُحفظ بزر «حفظ»، والباقي تلقائياً</string>
+    <string name="st3_club_saved">تم حفظ بيانات النادي</string>
+    <string name="st3_discard_title">تجاهل التغييرات؟</string>
+    <string name="st3_discard_message">لديك تعديلات لم تُحفظ، وستضيع إن أغلقت النافذة.</string>
+    <string name="st3_discard_confirm">تجاهل</string>
+    <string name="st3_discard_keep">متابعة التعديل</string>
+    <string name="st3_currency_err">اكتب رمز العملة</string>
+    <string name="st3_expanded">مفتوح</string>
+    <string name="st3_collapsed">مغلق</string>
+</resources>

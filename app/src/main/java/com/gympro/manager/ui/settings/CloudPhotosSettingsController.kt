@@ -149,6 +149,7 @@ class CloudPhotosSettingsController(
         binding.switchCloudPhotos.isChecked = enabled && signedIn
         binding.btnCloudSyncNow.visibleIf(enabled && signedIn)
         binding.tvCloudPhotosStatus.visibleIf(enabled && signedIn)
+        binding.bannerSyncError.visibleIf(enabled && signedIn && CloudPhotoPrefs.status(context) == CloudPhotoPrefs.STATUS_FAILED)
         binding.tvCloudPhotosStatus.text = when (CloudPhotoPrefs.status(context)) {
             CloudPhotoPrefs.STATUS_OK -> context.getString(
                 R.string.cloud_status_ok,

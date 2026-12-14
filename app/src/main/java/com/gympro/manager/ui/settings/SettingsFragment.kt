@@ -21,6 +21,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.BuildConfig
 import com.gympro.manager.GymApplication
+import com.gympro.manager.data.repository.GymRepository
 import com.gympro.manager.R
 import com.gympro.manager.databinding.DialogCurrencyPickerBinding
 import com.gympro.manager.databinding.FragmentSettingsBinding
@@ -89,6 +90,7 @@ class SettingsFragment : Fragment() {
     private val repository by lazy { (requireActivity().application as GymApplication).repository }
 
     private var pagesController: SettingsPagesController? = null
+    private var clubSheet: ClubEditSheet? = null
     private val photoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) pagesController?.savePhoto(uri)
     }
@@ -172,6 +174,17 @@ class SettingsFragment : Fragment() {
         ).also { it.bind() }
         requireActivity().setupClearFocusOnOutsideTouch(view)
         loadSettings()
+
+        // بطاقة النادي: «تعديل» والصورة والاسم والأسعار كلها تفتح ورقة «بيانات النادي» الموحّدة.
+        pagesController?.onPhotoChanged = { clubSheet?.refreshPhoto() }
+        binding.btnEditClub.setOnSingleClickListener { openClubSheet(null) }
+        binding.ivGymPhoto.setOnSingleClickListener { openClubSheet(null) }
+        binding.btnBannerBackup.setOnSingleClickListener { backupNow() }
+        binding.btnBackupOffPhone.setOnSingleClickListener { backupNow() }
+        binding.bannerSyncError.setOnClickListener { binding.btnCloudSyncNow.performClick() }
+        binding.tvTrashDays.text = getString(R.string.st3_days_value, GymRepository.ARCHIVE_RETENTION_DAYS)
+        binding.tvAboutVersion.text = BuildConfig.VERSION_NAME
+        refreshBackupGuard()
 
         // حقل العملة نفسه غير قابل للكتابة المباشرة (يفتح المنتقي فقط) — لكن المنتقي
         // نفسه يشمل الآن ثلاث عملات جاهزة + "عملة أخرى" حرّة عبر حوار مخصّص (البند 23)،
@@ -277,6 +290,11 @@ class SettingsFragment : Fragment() {
         val enabled = AppLockManager.isEnabled()
         binding.switchAppLock.isChecked = enabled
         binding.containerAppLockOptions.visibleIf(enabled)
+        binding.tvLockNote.visibleIf(!enabled)
+        binding.tvSecurityStatus.setText(if (enabled) R.string.st3_lock_on else R.string.st3_lock_off)
+        binding.tvSecurityStatus.setTextColor(
+            androidx.core.content.ContextCompat.getColor(requireContext(), if (enabled) R.color.home_mint else R.color.home_mute)
+        )
         if (!enabled && binding.switchHideAmounts.isChecked) {
             binding.switchHideAmounts.isChecked = false   // أُوقف القفل: يُطفأ الإخفاء معه
         }
@@ -323,6 +341,7 @@ class SettingsFragment : Fragment() {
         // الحالية، لا الحالة وقت فتح الشاشة أول مرة.
         updateNotificationsDisabledWarning()
         refreshSecurityUi()
+        refreshBackupGuard()
     }
 
     /**
@@ -466,11 +485,11 @@ class SettingsFragment : Fragment() {
             }
         }
 
-        binding.rowGymName.setOnSingleClickListener { editField(R.string.setup_gym_name_label, binding.etGymName, binding.tilGymName, isPrice = false) }
-        binding.rowCurrency.setOnSingleClickListener { showCurrencyPicker() }
-        binding.rowDailyPrice.setOnSingleClickListener { editField(R.string.setup_price_daily, binding.etDailyPrice, binding.tilDailyPrice, isPrice = true) }
-        binding.rowWeeklyPrice.setOnSingleClickListener { editField(R.string.setup_price_weekly, binding.etWeeklyPrice, binding.tilWeeklyPrice, isPrice = true) }
-        binding.rowMonthlyPrice.setOnSingleClickListener { editField(R.string.setup_price_monthly, binding.etMonthlyPrice, binding.tilMonthlyPrice, isPrice = true) }
+        binding.rowGymName.setOnSingleClickListener { openClubSheet(ClubEditSheet.Field.NAME) }
+        binding.rowCurrency.setOnSingleClickListener { openClubSheet(ClubEditSheet.Field.CURRENCY) }
+        binding.rowDailyPrice.setOnSingleClickListener { openClubSheet(ClubEditSheet.Field.DAILY) }
+        binding.rowWeeklyPrice.setOnSingleClickListener { openClubSheet(ClubEditSheet.Field.WEEKLY) }
+        binding.rowMonthlyPrice.setOnSingleClickListener { openClubSheet(ClubEditSheet.Field.MONTHLY) }
         binding.rowWhatsappPrefix.setOnSingleClickListener { showPrefixPicker() }
         binding.rowExpiryDays.setOnSingleClickListener { showExpiryDaysPicker() }
         refreshRows()
@@ -505,88 +524,66 @@ class SettingsFragment : Fragment() {
         tv.text = error
     }
 
-    /** حوار تعديل قيمة صف: يتحقق قبل القبول (بنفس قواعد saveSettings) ثم يكتب في الحقل الأصلي المخفي. */
-    private fun editField(
-        titleRes: Int,
-        target: EditText,
-        til: com.google.android.material.textfield.TextInputLayout,
-        isPrice: Boolean
-    ) {
-        val ctx = requireContext()
-        val input = EditText(ctx).apply {
-            setText(target.text)
-            if (isPrice) {
-                inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-                limitDecimalPlaces(2)
-            } else {
-                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-                filters = arrayOf(InputFilter.LengthFilter(60))
-            }
-            setSelection(text.length)
-            setBackgroundResource(R.drawable.bg_input_glass)
-            setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.text_primary))
-            setHintTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.text_secondary))
-        }
-        val paddingH = resources.getDimensionPixelSize(R.dimen.spacing_lg)
-        val paddingV = resources.getDimensionPixelSize(R.dimen.spacing_sm)
-        input.setPadding(paddingH, paddingV, paddingH, paddingV)
-        val container = android.widget.FrameLayout(ctx).apply {
-            setPadding(paddingH, paddingV, paddingH, 0)
-            addView(
-                input,
-                android.widget.FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
-        }
-        val dialog = MaterialAlertDialogBuilder(ctx)
-            .setTitle(titleRes)
-            .setView(container)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_confirm, null)
-            .create()
-        dialog.setOnShowListener {
-            input.requestFocus()
-            dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                val text = input.text?.toString()?.trim().orEmpty()
-                val error = if (isPrice) {
-                    val v = text.toSafeMoneyOrNull()
-                    when {
-                        v == null -> getString(R.string.setup_error_price_field)
-                        v <= 0 -> getString(R.string.setup_error_price_must_be_positive)
-                        else -> null
-                    }
-                } else if (text.isEmpty()) {
-                    getString(R.string.setup_error_gym_name)
-                } else null
-                if (error != null) {
-                    input.error = error
-                } else {
-                    target.setText(text)
-                    til.error = null
-                    refreshRows()
-                    dialog.dismiss()
-                }
-            }
-        }
-        dialog.show()
+    /**
+     * ورقة «بيانات النادي»: تُعرض القيم الحالية من الحقول الأصلية المخفية، ولا يُكتب شيء فيها إلا عند الضغط
+     * على «حفظ التغييرات» (بعد تحقق الورقة نفسها بنفس قواعد saveSettings). فلا يُحفظ سعر ناقص أثناء الكتابة.
+     */
+    private fun openClubSheet(focus: ClubEditSheet.Field?) {
+        if (!settingsLoaded || _binding == null || clubSheet != null) return
+        fun text(et: EditText) = et.text?.toString()?.trim().orEmpty()
+        val initial = ClubValues(
+            name = text(binding.etGymName),
+            currency = text(binding.etCurrency).ifEmpty { "₪" },
+            daily = text(binding.etDailyPrice),
+            weekly = text(binding.etWeeklyPrice),
+            monthly = text(binding.etMonthlyPrice)
+        )
+        val photo = pagesController
+        clubSheet = ClubEditSheet(
+            context = requireContext(),
+            currencies = currencyOptions.map { it.symbol to it.nameRes },
+            initial = initial,
+            photoFile = { photo?.photoFile(requireContext()) ?: java.io.File(requireContext().filesDir, "gym_photo.jpg") },
+            onPickPhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onRemovePhoto = { photo?.removePhoto() },
+            onSave = { applyClub(it) },
+            onClosed = { clubSheet = null }
+        ).also { it.show(focus) }
     }
 
-    /** اختيار رمز الدولة لواتساب: قائمة بثلاثة خيارات تكتب في RadioGroup الأصلي المخفي. */
+    private fun applyClub(v: ClubValues) {
+        if (_binding == null) return
+        binding.etGymName.setText(v.name)
+        selectedCurrency = currencyOptions.firstOrNull { it.symbol == v.currency }
+        binding.etCurrency.setText(v.currency)
+        binding.etDailyPrice.setText(v.daily)
+        binding.etWeeklyPrice.setText(v.weekly)
+        binding.etMonthlyPrice.setText(v.monthly)
+        binding.tilGymName.error = null
+        binding.tilDailyPrice.error = null
+        binding.tilWeeklyPrice.error = null
+        binding.tilMonthlyPrice.error = null
+        updatePriceSuffixes()
+        refreshRows()
+        // حفظ فوري واحد (بدل انتظار مهلة الحفظ التلقائي) لأن المستخدم ضغط «حفظ» صراحةً.
+        autoSaveJob?.cancel()
+        saveSettings(silent = true)
+        view?.showSnack(getString(R.string.st3_club_saved), SnackType.SUCCESS)
+    }
+
+    /** اختيار مقدمة أرقام واتساب: ورقة سفلية بثلاثة خيارات تكتب في RadioGroup الأصلي المخفي. */
     private fun showPrefixPicker() {
         val ids = listOf(R.id.rbPrefixAuto, R.id.rbPrefix970, R.id.rbPrefix972)
-        val labels = arrayOf<CharSequence>(binding.rbPrefixAuto.text, binding.rbPrefix970.text, binding.rbPrefix972.text)
+        val labels = listOf(binding.rbPrefixAuto.text, binding.rbPrefix970.text, binding.rbPrefix972.text).map { it.toString() }
         val current = ids.indexOf(binding.rgWhatsappPrefix.checkedRadioButtonId).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.settings_whatsapp)
-            .setSingleChoiceItems(labels, current) { d, which ->
-                binding.rgWhatsappPrefix.check(ids[which])
-                d.dismiss()
-            }
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
+        ChoiceSheet(
+            context = requireContext(),
+            title = getString(R.string.st3_whatsapp_sheet_title),
+            options = labels,
+            selected = current,
+            note = getString(R.string.st3_whatsapp_sheet_note),
+            onPick = { which -> binding.rgWhatsappPrefix.check(ids[which]) }
+        ).show()
     }
 
     private fun expiryDaysLabelRes(days: Int): Int = when (days) {
@@ -595,23 +592,25 @@ class SettingsFragment : Fragment() {
         else -> R.string.st_expiry_days_3
     }
 
-    /** اختيار مدة التذكير قبل الانتهاء: يحفظ تلقائياً كبقية الإعدادات ويُغلق فور الاختيار. */
+    /** اختيار مدة التذكير قبل الانتهاء: ورقة سفلية مع مخطط زمني؛ يُحفظ تلقائياً كبقية الإعدادات. */
     private fun showExpiryDaysPicker() {
-        val values = intArrayOf(1, 3, 7)
-        val labels = values.map { getString(expiryDaysLabelRes(it)) as CharSequence }.toTypedArray()
-        val current = values.indexOf(expiryDays).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.st_row_expiry_days)
-            .setSingleChoiceItems(labels, current) { d, which ->
-                if (values[which] != expiryDays) {
+        val values = listOf(1, 3, 7)
+        val phrases = listOf(R.string.st3_expiry_days_phrase_1, R.string.st3_expiry_days_phrase_3, R.string.st3_expiry_days_phrase_7)
+        ChoiceSheet(
+            context = requireContext(),
+            title = getString(R.string.st3_expiry_sheet_title),
+            options = values.map { getString(expiryDaysLabelRes(it)) },
+            selected = values.indexOf(expiryDays).coerceAtLeast(0),
+            timelineDays = values,
+            captionFor = { i -> getString(R.string.st3_expiry_caption, getString(phrases[i])) },
+            onPick = { which ->
+                if (_binding != null && values[which] != expiryDays) {
                     expiryDays = values[which]
                     refreshRows()
                     scheduleAutoSave()
                 }
-                d.dismiss()
             }
-            .setNegativeButton(R.string.action_cancel, null)
-            .show()
+        ).show()
     }
 
     /** يظهر صف المدة فقط والتنبيه مفعّل، كي لا يوحي بإعداد لا أثر له. */
@@ -881,6 +880,31 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    /**
+     * "لا توجد نسخة خارج الهاتف": النسخ التلقائية تُحفظ في مجلد على الهاتف نفسه، فإن ضاع الهاتف أو
+     * حُذف التطبيق ضاعت معه. لذلك يظهر تنبيه علوي وبطاقة داخل قسم النسخ حتى يشارك المستخدم نسخة
+     * (واتساب/بريد/Drive…) خلال آخر 30 يوماً. يحسب التطبيق «المشاركة» لا «اكتمال الإرسال» لأن النظام لا يخبره بذلك.
+     */
+    private fun refreshBackupGuard() {
+        if (_binding == null) return
+        val ctx = requireContext()
+        val last = BackupPrefs.lastSharedAt(ctx)
+        val stale = last == 0L || System.currentTimeMillis() - last > BackupPrefs.EXTERNAL_COPY_MAX_AGE_MS
+        binding.bannerNoBackup.visibleIf(stale)
+        if (stale) {
+            binding.tvBackupNeedText.setText(R.string.st3_bk_need_text)
+            binding.containerBackupNeed.setBackgroundResource(R.drawable.bg_warning_banner)
+            binding.tvDataStatus.setText(R.string.st3_bk_phone_only)
+            binding.tvDataStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.home_mute))
+        } else {
+            val date = formatBackupTime(last)
+            binding.tvBackupNeedText.text = getString(R.string.st3_bk_ok_text, date)
+            binding.containerBackupNeed.setBackgroundResource(R.drawable.st_bg_icon_sq)
+            binding.tvDataStatus.text = getString(R.string.st3_bk_external_last, date)
+            binding.tvDataStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.home_mint))
+        }
+    }
+
     private fun runBackup(password: CharArray?) {
         setBusy(true)
         showBackupProgress()
@@ -894,7 +918,8 @@ class SettingsFragment : Fragment() {
                     SnackType.SUCCESS
                 )
                 BackupManager.shareBackupFile(requireContext(), file)
-                if (_binding != null) refreshAutoBackupUi()
+                BackupPrefs.markShared(requireContext())
+                if (_binding != null) { refreshAutoBackupUi(); refreshBackupGuard() }
             } catch (e: Exception) {
                 view?.showSnack(getString(R.string.settings_backup_error), SnackType.ERROR)
             } finally {
@@ -1110,6 +1135,8 @@ class SettingsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        clubSheet?.dismiss()
+        clubSheet = null
         pagesController = null
         settingsLoaded = false
         autoSaveJob?.cancel()
