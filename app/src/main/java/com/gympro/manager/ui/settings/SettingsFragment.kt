@@ -502,7 +502,16 @@ class SettingsFragment : Fragment() {
         fun valueOf(et: EditText) = et.text?.toString()?.trim().orEmpty()
         b.tvGymNameValue.text = valueOf(b.etGymName).ifEmpty { "—" }
         b.tvCurrencyValue.text = currency
-        fun price(et: EditText) = valueOf(et).let { if (it.isEmpty()) "—" else "$currency $it" }
+        // الرقم كبير والعملة صغيرة باهتة بعده (مطابق لتصميم HTML)
+        fun price(et: EditText): CharSequence {
+            val v = valueOf(et)
+            if (v.isEmpty()) return "—"
+            return android.text.SpannableString("$v $currency").apply {
+                val flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                setSpan(android.text.style.RelativeSizeSpan(0.55f), v.length, length, flags)
+                setSpan(android.text.style.ForegroundColorSpan(0xFFA0A6CC.toInt()), v.length, length, flags)
+            }
+        }
         b.tvDailyPriceValue.text = price(b.etDailyPrice)
         b.tvWeeklyPriceValue.text = price(b.etWeeklyPrice)
         b.tvMonthlyPriceValue.text = price(b.etMonthlyPrice)
@@ -687,11 +696,12 @@ class SettingsFragment : Fragment() {
     private fun showAutoSaveStatus(saving: Boolean) {
         val b = _binding ?: return
         statusResetJob?.cancel()
+        b.tvSettingsStatus.visibility = android.view.View.VISIBLE
         b.tvSettingsStatus.setText(if (saving) R.string.st_autosave_saving else R.string.st_autosave_saved)
         if (!saving) {
             statusResetJob = viewLifecycleOwner.lifecycleScope.launch {
                 delay(1800)
-                _binding?.tvSettingsStatus?.setText(R.string.st_autosave_idle)
+                _binding?.tvSettingsStatus?.visibility = android.view.View.INVISIBLE
             }
         }
     }

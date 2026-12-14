@@ -63,21 +63,18 @@ class SettingsPagesController(
 
     private fun bindTheme() {
         val context = fragment.requireContext()
-        binding.themeGroup.check(
-            when (ThemePrefs.get(context)) {
-                ThemePrefs.LIGHT -> R.id.themeLight
-                ThemePrefs.DARK -> R.id.themeDark
-                else -> R.id.themeSystem
-            }
+        val options = listOf(
+            binding.themeSystem to ThemePrefs.SYSTEM,
+            binding.themeDark to ThemePrefs.DARK,
+            binding.themeLight to ThemePrefs.LIGHT
         )
-        binding.themeGroup.addOnButtonCheckedListener { _, id, checked ->
-            if (!checked) return@addOnButtonCheckedListener
-            val mode = when (id) {
-                R.id.themeLight -> ThemePrefs.LIGHT
-                R.id.themeDark -> ThemePrefs.DARK
-                else -> ThemePrefs.SYSTEM
+        fun select(mode: Any) = options.forEach { (view, value) -> view.isSelected = value == mode }
+        select(ThemePrefs.get(context))
+        options.forEach { (view, mode) ->
+            view.setOnClickListener {
+                select(mode)
+                if (mode != ThemePrefs.get(context)) ThemePrefs.set(context, mode)
             }
-            if (mode != ThemePrefs.get(context)) ThemePrefs.set(context, mode)
         }
     }
 
