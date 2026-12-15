@@ -23,7 +23,7 @@
     <string name="st3_lock_off">القفل غير مفعّل</string>
     <string name="st3_lock_note">فعّل «قفل التطبيق» أولاً لتظهر خيارات الأمان: الدخول بالبصمة، والقفل التلقائي، وحماية الشاشة، وإخفاء الإيرادات.</string>
 
-    <string name="st3_bk_phone_only">على هذا الهاتف فقط</string>
+    <string name="st3_bk_phone_only">بلا نسخة خارجية</string>
     <string name="st3_bk_external_last">آخر نسخة شاركتها خارج الهاتف: %1$s</string>
     <string name="st3_bk_banner">لا توجد نسخة من بياناتك خارج هذا الهاتف.</string>
     <string name="st3_bk_banner_btn">احفظ نسخة</string>

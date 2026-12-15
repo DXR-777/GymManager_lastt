@@ -52,6 +52,7 @@ class CloudPhotosSettingsController(
     fun bind() {
         binding.btnCloudSignIn.setOnSingleClickListener { launchSignIn(signInClient.signInIntent) }
         binding.btnCloudSyncNow.setOnSingleClickListener { retrySync() }
+        binding.btnCloudSignOut.setOnSingleClickListener { confirmSignOut() }
         binding.switchCloudPhotos.setOnCheckedChangeListener { _, checked ->
             if (rendering) return@setOnCheckedChangeListener
             if (checked) startEnable() else disable()
@@ -88,6 +89,29 @@ class CloudPhotosSettingsController(
             if (result.accessToken != null) activate() else denied()
         } catch (e: ApiException) {
             denied()
+        }
+    }
+
+    private fun confirmSignOut() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(context, com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
+            .setTitle(R.string.st5_sign_out_title)
+            .setMessage(R.string.st5_sign_out_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.st5_sign_out) { _, _ -> signOut() }
+            .show()
+    }
+
+    private fun signOut() {
+        signInClient.signOut().addOnCompleteListener { task ->
+            if (!fragment.isAdded || fragment.view == null) return@addOnCompleteListener
+            if (!task.isSuccessful) {
+                context.toast(context.getString(R.string.cloud_auth_failed))
+                return@addOnCompleteListener
+            }
+            disable()
+            fragment.viewLifecycleOwner.lifecycleScope.launch {
+                repository.updateGoogleAccount(null, null)
+            }
         }
     }
 
@@ -145,6 +169,10 @@ class CloudPhotosSettingsController(
         val enabled = CloudPhotoPrefs.isEnabled(context)
         binding.tvCloudAccount.text = email ?: context.getString(R.string.cloud_account_none)
         binding.btnCloudSignIn.visibleIf(!signedIn)
+        binding.btnCloudSignOut.visibleIf(signedIn)
+        binding.tvCloudAccountSub.setText(if (signedIn) R.string.st5_account_connected else R.string.st5_account_hint)
+        binding.tvCloudAvatar.text = email?.take(1)?.uppercase().orEmpty()
+        binding.ivCloudAvatar.visibleIf(!signedIn)
         binding.containerCloudPhotos.visibleIf(signedIn)
         binding.switchCloudPhotos.isChecked = enabled && signedIn
         binding.btnCloudSyncNow.visibleIf(enabled && signedIn)

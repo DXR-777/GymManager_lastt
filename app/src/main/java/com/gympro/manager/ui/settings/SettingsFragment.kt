@@ -162,6 +162,11 @@ class SettingsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // الرأس الثابت: يبقى أعلى الشاشة وتظهر خلفيته عند التمرير
+        binding.settingsScroll.setOnScrollChangeListener { _, _, y, _, _ ->
+            binding.settingsHeader.translationY = y.toFloat()
+            binding.settingsHeader.setBackgroundColor(if (y > 0) 0xF20C0D23.toInt() else 0)
+        }
         pagesController = SettingsPagesController(this, binding).also {
             it.bind(savedInstanceState?.getInt("settings_page") ?: 0) {
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -323,7 +328,7 @@ class SettingsFragment : Fragment() {
         val options = AppLockManager.AUTO_LOCK_OPTIONS_MS
         val labels = options.map { autoLockLabel(it) }.toTypedArray()
         val checked = options.indexOf(AppLockManager.autoLockDelayMs()).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.settings_auto_lock)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 AppLockManager.setAutoLockDelayMs(options[which])
@@ -444,7 +449,7 @@ class SettingsFragment : Fragment() {
             )
         }
 
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.currency_custom_dialog_title)
             .setView(inputContainer)
             .setNegativeButton(R.string.action_cancel, null)
@@ -515,13 +520,15 @@ class SettingsFragment : Fragment() {
         b.tvDailyPriceValue.text = price(b.etDailyPrice)
         b.tvWeeklyPriceValue.text = price(b.etWeeklyPrice)
         b.tvMonthlyPriceValue.text = price(b.etMonthlyPrice)
+        b.tvNoPrices.visibility = if (listOf(b.tvDailyPriceValue, b.tvWeeklyPriceValue, b.tvMonthlyPriceValue)
+                .all { it.text.toString() == "—" }) android.view.View.VISIBLE else android.view.View.GONE
         val prefixButton = when (b.rgWhatsappPrefix.checkedRadioButtonId) {
             R.id.rbPrefix970 -> b.rbPrefix970
             R.id.rbPrefix972 -> b.rbPrefix972
             else -> b.rbPrefixAuto
         }
-        b.tvWhatsappPrefixValue.text = prefixButton.text
-        b.tvExpiryDaysValue.text = getString(expiryDaysLabelRes(expiryDays))
+        b.tvWhatsappPrefixValue.text = prefixButton.text.toString().substringBefore(" (")
+        b.tvExpiryDaysValue.text = getString(expiryDaysLabelRes(expiryDays)).substringBefore(" قبل")
         showRowError(b.tvGymNameHint, b.tilGymName.error)
         showRowError(b.tvDailyPriceHint, b.tilDailyPrice.error)
         showRowError(b.tvWeeklyPriceHint, b.tilWeeklyPrice.error)
@@ -812,7 +819,7 @@ class SettingsFragment : Fragment() {
     ) {
         val dialogBinding = DialogBackupPasswordBinding.inflate(layoutInflater)
         if (!allowSkip) dialogBinding.tvBackupPasswordMessage.setText(R.string.auto_backup_password_message)
-        val builder = MaterialAlertDialogBuilder(requireContext())
+        val builder = MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.backup_password_title)
             .setView(dialogBinding.root)
             .setNegativeButton(R.string.action_cancel) { _, _ -> onCancel?.invoke() }
@@ -1008,7 +1015,7 @@ class SettingsFragment : Fragment() {
         } else if (dangerous) {
             message.append("\n\n").append(getString(R.string.restore_warning_fewer, currentMembers - preview.memberCount))
         }
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.settings_restore_confirm_title)
             .setMessage(message.toString())
             .setNegativeButton(R.string.action_cancel, null)
@@ -1055,7 +1062,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun confirmUndoRestore() {
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.restore_undo_title)
             .setMessage(R.string.restore_undo_confirm_message)
             .setNegativeButton(R.string.action_cancel, null)
@@ -1085,7 +1092,7 @@ class SettingsFragment : Fragment() {
         val dialogBinding = DialogBackupPasswordBinding.inflate(layoutInflater)
         dialogBinding.tvBackupPasswordMessage.setText(R.string.restore_password_message)
         dialogBinding.tilBackupPasswordConfirm.visibleIf(false)
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.restore_password_title)
             .setView(dialogBinding.root)
             .setNegativeButton(R.string.action_cancel, null)
@@ -1101,7 +1108,7 @@ class SettingsFragment : Fragment() {
      * الهاتف) قبل بناء الملف.
      */
     private fun exportCsv() {
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.settings_export_include_archived)
             .setNegativeButton(R.string.settings_export_active_only) { _, _ -> exportCsv(includeArchived = false) }
             .setPositiveButton(R.string.settings_export_include_archived_action) { _, _ -> exportCsv(includeArchived = true) }
@@ -1137,7 +1144,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showAbout() {
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.app_name)
             .setMessage(getString(R.string.about_message, BuildConfig.VERSION_NAME))
             .setPositiveButton(R.string.action_done, null)

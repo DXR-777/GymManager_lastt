@@ -23,5 +23,5 @@
     <string name="st_price_tap_hint">اضغط على أي سعر لتعديله</string>
     <string name="st_autosave_idle">تُحفظ تغييراتك تلقائياً</string>
     <string name="st_autosave_saving">جارٍ الحفظ…</string>
-    <string name="st_autosave_saved">تم الحفظ</string>
+    <string name="st_autosave_saved">تم الحفظ للتو</string>
 </resources>

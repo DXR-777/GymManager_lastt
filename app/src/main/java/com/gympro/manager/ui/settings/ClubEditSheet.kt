@@ -72,6 +72,16 @@ class ClubEditSheet(
         b.clubPriceWeekly.setText(initial.weekly)
         b.clubPriceMonthly.setText(initial.monthly)
         buildCurrencyChips()
+        showCurrency()
+        b.clubCurrencySelect.setOnClickListener { anchor ->
+            val menu = android.widget.PopupMenu(context, anchor)
+            val all = chips.values.toList() + listOfNotNull(otherChip)
+            all.forEachIndexed { i, chip -> menu.menu.add(0, i, i, chip.text) }
+            menu.setOnMenuItemClickListener { all[it.itemId].isChecked = true; true }
+            menu.show()
+        }
+        b.clubPhotoChange.background = null
+        b.clubPhotoChange.setTextColor(0xFFF0708B.toInt())
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) = Unit
@@ -124,13 +134,20 @@ class ClubEditSheet(
             b.clubAvatar.setImageBitmap(BitmapFactory.decodeFile(file.path))
         } else {
             b.clubAvatar.scaleType = ImageView.ScaleType.CENTER_INSIDE
-            b.clubAvatar.setImageResource(R.drawable.ic_person_placeholder)
+            b.clubAvatar.setImageResource(R.drawable.ic_st5_dumbbell)
         }
         b.clubPhotoChange.setText(if (has) R.string.st3_photo_change else R.string.st3_photo_add)
         b.clubPhotoRemove.visibility = if (has) View.VISIBLE else View.GONE
     }
 
     // ───────────────────────────── العملة ─────────────────────────────
+
+    private fun showCurrency() {
+        val chosen = chips.entries.firstOrNull { it.value.isChecked }
+        b.clubCurrencySelect.text = if (chosen != null) {
+            "${chosen.key}   ${chosen.value.text.toString().substringBefore(" —")}"
+        } else otherChip?.text
+    }
 
     private fun buildCurrencyChips() {
         currencies.forEach { (symbol, nameRes) ->
@@ -149,6 +166,7 @@ class ClubEditSheet(
         }
         b.clubCurrencyChips.setOnCheckedStateChangeListener { _, _ ->
             val other = otherChip?.isChecked == true
+            showCurrency()
             b.clubCurrencyCustom.visibility = if (other) View.VISIBLE else View.GONE
             if (other && b.clubCurrencyCustom.text.isNullOrBlank()) b.clubCurrencyCustom.requestFocus()
             if (!loading) refresh()
@@ -254,7 +272,7 @@ class ClubEditSheet(
             dialog.dismiss()
             return
         }
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(context, com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
             .setTitle(R.string.st3_discard_title)
             .setMessage(R.string.st3_discard_message)
             .setNegativeButton(R.string.st3_discard_keep, null)

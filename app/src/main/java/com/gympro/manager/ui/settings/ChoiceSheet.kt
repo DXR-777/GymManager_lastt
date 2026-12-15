@@ -3,6 +3,7 @@ package com.gympro.manager.ui.settings
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -48,6 +49,7 @@ class ChoiceSheet(
             row.optLabel.text = label
             row.root.setOnClickListener { choose(index) }
             sheet.choiceOptions.addView(row.root)
+            (row.root.layoutParams as ViewGroup.MarginLayoutParams).setMargins(0, 0, 0, 0)
             rows.add(row)
         }
         if (timelineDays != null) {
@@ -73,9 +75,9 @@ class ChoiceSheet(
     private fun render() {
         rows.forEachIndexed { i, row ->
             val on = i == selected
-            row.root.setBackgroundResource(if (on) R.drawable.bg_home_sort_row_selected else R.drawable.bg_home_sort_row)
-            row.optRadio.setBackgroundResource(if (on) R.drawable.bg_home_radio_on else R.drawable.bg_home_radio_off)
-            row.optRadio.setImageResource(if (on) R.drawable.ic_ds_check else 0)
+            row.root.setBackgroundResource(if (on) R.drawable.bg_st5_opt_on else R.drawable.bg_st5_opt)
+            row.optRadio.setBackgroundResource(if (on) R.drawable.bg_st5_radio_on else R.drawable.bg_st5_radio)
+            row.optRadio.setImageResource(0)
             row.root.isSelected = on
             // قارئ الشاشة: الخيار الحالي يُعلَن محدداً.
             row.root.contentDescription = row.optLabel.text
@@ -93,25 +95,37 @@ class ChoiceSheet(
         repeat(TIMELINE_CELLS) { index ->
             val cell = View(context)
             val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
-            if (index > 0) lp.marginStart = (3 * context.resources.displayMetrics.density).toInt()
             bar.addView(cell, lp)
         }
     }
 
     private fun paintTimeline(days: Int) {
         val bar = sheet.choiceTimeline
-        val on = ContextCompat.getColor(context, R.color.home_lav)
-        val off = ContextCompat.getColor(context, R.color.home_line)
-        val expiry = ContextCompat.getColor(context, R.color.home_crim)
-        val radius = 4 * context.resources.displayMetrics.density
-        for (i in 0 until bar.childCount) {
-            val lit = i >= TIMELINE_CELLS - 1 - days
-            val color = if (i == TIMELINE_CELLS - 1) expiry else if (lit) on else off
-            bar.getChildAt(i).background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(color)
-                cornerRadius = radius
-            }
+        val dp = context.resources.displayMetrics.density
+        fun px(v: Int) = (v * dp).toInt()
+        val rose = 0xFFE4496A.toInt()
+        val off = 0xFF3A3D66.toInt()
+        bar.layoutParams = bar.layoutParams.apply { height = px(26) }
+        fun oval(color: Int, size: Int) = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(color)
+            setSize(px(size), px(size))
         }
+        for (i in 0 until bar.childCount) {
+            val end = i == TIMELINE_CELLS - 1
+            val color = if (i >= TIMELINE_CELLS - 1 - days) rose else off
+            val line = android.graphics.drawable.ColorDrawable(color)
+            val layers = android.graphics.drawable.LayerDrawable(
+                arrayOf(line, oval(color, if (end) 22 else 10))
+            )
+            layers.setLayerGravity(0, android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.FILL_HORIZONTAL)
+            layers.setLayerHeight(0, px(2))
+            layers.setLayerGravity(1, android.view.Gravity.CENTER)
+            layers.setLayerSize(1, px(if (end) 22 else 10), px(if (end) 22 else 10))
+            bar.getChildAt(i).background = layers
+        }
+        sheet.choiceCaption.setBackgroundResource(R.drawable.bg_st5_caption)
+        sheet.choiceCaption.setPadding(px(14), px(12), px(14), px(12))
     }
 
     private companion object {

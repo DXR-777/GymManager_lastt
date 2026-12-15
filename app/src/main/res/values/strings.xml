@@ -445,7 +445,7 @@
     <string name="settings_notifications">الإشعارات</string>
     <string name="settings_notify_expiry">تنبيه قبل انتهاء الاشتراك</string>
     <string name="settings_notify_unpaid">تنبيه يومي للمدفوعات المتأخرة</string>
-    <string name="settings_notifications_disabled_warning">الإشعارات معطّلة على مستوى النظام لهذا التطبيق — لن تصلك أي تنبيهات حتى لو فعّلت المفاتيح أدناه</string>
+    <string name="settings_notifications_disabled_warning">الإشعارات معطّلة على مستوى النظام لهذا التطبيق، ولن تصلك أي تنبيهات.</string>
     <string name="settings_open_notification_settings">فتح إعدادات الإشعارات</string>
     <string name="settings_data">البيانات والنسخ الاحتياطي</string>
     <string name="settings_backup_now">إنشاء نسخة احتياطية الآن</string>
@@ -587,7 +587,7 @@
     <string name="settings_auto_lock_1m">بعد دقيقة</string>
     <string name="settings_auto_lock_5m">بعد 5 دقائق</string>
     <string name="settings_secure_screen">إخفاء المحتوى ومنع لقطات الشاشة</string>
-    <string name="settings_secure_screen_desc">يُخفي التطبيق في قائمة التطبيقات الأخيرة ويمنع تصوير الشاشة</string>
+    <string name="settings_secure_screen_desc">يمنع لقطات الشاشة ويُخفي التطبيق في قائمة التطبيقات الأخيرة</string>
     <string name="settings_change_pin">تغيير الرمز</string>
     <string name="settings_new_recovery">إنشاء رمز استرداد جديد</string>
 

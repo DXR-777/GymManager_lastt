@@ -115,7 +115,7 @@ class SettingsPagesController(
     private fun showPhoto(file: File) {
         if (!file.exists()) {
             binding.ivGymPhoto.scaleType = ImageView.ScaleType.CENTER_INSIDE
-            binding.ivGymPhoto.setImageResource(R.drawable.ic_person_placeholder)
+            binding.ivGymPhoto.setImageResource(R.drawable.ic_st5_dumbbell)
             return
         }
         binding.ivGymPhoto.scaleType = ImageView.ScaleType.CENTER_CROP
