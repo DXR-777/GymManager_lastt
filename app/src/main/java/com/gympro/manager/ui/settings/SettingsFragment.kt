@@ -165,8 +165,11 @@ class SettingsFragment : Fragment() {
         // الرأس الثابت: يبقى أعلى الشاشة وتظهر خلفيته عند التمرير
         binding.settingsScroll.setOnScrollChangeListener { _, _, y, _, _ ->
             binding.settingsHeader.translationY = y.toFloat()
-            binding.settingsHeader.setBackgroundColor(if (y > 0) 0xF20C0D23.toInt() else 0)
+            binding.settingsHeader.setBackgroundColor(if (y > 0) 0xFF0A0B1E.toInt() else 0)
         }
+        val pad = resources.getDimensionPixelSize(R.dimen.home_pad)
+        (binding.settingsHeader.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply { marginStart = -pad; marginEnd = -pad }
+        binding.settingsHeader.setPadding(pad, binding.settingsHeader.paddingTop, pad, binding.settingsHeader.paddingBottom)
         pagesController = SettingsPagesController(this, binding).also {
             it.bind(savedInstanceState?.getInt("settings_page") ?: 0) {
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -1143,12 +1146,14 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun showAbout() {
-        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.app_name)
-            .setMessage(getString(R.string.about_message, BuildConfig.VERSION_NAME))
-            .setPositiveButton(R.string.action_done, null)
-            .show()
+    fun showAbout() {
+        val view = layoutInflater.inflate(R.layout.dialog_st5_about, null)
+        view.findViewById<android.widget.TextView>(R.id.tvAboutVersion).text =
+            getString(R.string.st5_version, BuildConfig.VERSION_NAME)
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setView(view).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        view.findViewById<android.view.View>(R.id.btnAboutDone).setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     override fun onDestroyView() {

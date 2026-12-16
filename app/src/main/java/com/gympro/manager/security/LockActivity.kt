@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.app.KeyguardManager
 import android.graphics.Typeface
 import android.os.Bundle
+import androidx.biometric.BiometricPrompt
 import android.os.CountDownTimer
 import android.text.InputFilter
 import android.text.InputType
@@ -81,12 +82,15 @@ class LockActivity : AppCompatActivity() {
         binding.keyBackspace.setOnLongClickListener { clearEntry(); true }
         binding.keyBiometric.setOnClickListener { showBiometricPrompt() }
         binding.tvForgot.setOnClickListener { showForgotDialog() }
+        val animKeys = digitKeys + listOf(binding.keyBackspace, binding.keyBiometric)
+        animKeys.forEach { LockAnimations.attachPress(it) }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = handleBack()
         })
 
         render()
+        if (savedInstanceState == null) LockAnimations.enter(binding, animKeys)
     }
 
     override fun onResume() {
@@ -112,8 +116,10 @@ class LockActivity : AppCompatActivity() {
 
     private fun onDigit(digit: Int) {
         if (!keysEnabled || entered.length >= PinPolicy.LENGTH) return
+        binding.tvError.visibility = View.INVISIBLE
         entered.append(digit)
         renderDots()
+        LockAnimations.popDot(dots[entered.length - 1])
         if (entered.length == PinPolicy.LENGTH) {
             // تأخير قصير كي تظهر النقطة الأخيرة قبل المعالجة
             binding.dotsContainer.postDelayed({ onPinComplete() }, 120)
@@ -187,7 +193,8 @@ class LockActivity : AppCompatActivity() {
         when (mode) {
             MODE_UNLOCK -> {
                 AppLockManager.markUnlocked()
-                finishNoAnim()
+                keysEnabled = false
+                LockAnimations.unlock(binding) { if (!isFinishing) finishNoAnim() }
             }
             MODE_VERIFY -> {
                 setResult(RESULT_OK)
@@ -252,34 +259,41 @@ class LockActivity : AppCompatActivity() {
             onSuccess = {
                 AppLockManager.resetFailures()
                 countDown?.cancel()
+                // النقاط تمتلئ ثم ينفتح القفل بنفس حركة الرمز الصحيح
+                dots.forEach { it.isActivated = true }
                 onCurrentVerified()
+            },
+            onError = { code ->
+                // الإلغاء أو "استخدام الرمز": نبقى على شاشة الرمز بصمت.
+                // فقط عند توقف البصمة مؤقتاً نذكر ذلك بهدوء.
+                if (code == BiometricPrompt.ERROR_LOCKOUT || code == BiometricPrompt.ERROR_LOCKOUT_PERMANENT) {
+                    setSubtitle(getString(R.string.st5_bio_unavailable), isError = false)
+                }
             }
         )
     }
 
     private fun offerBiometric() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.lock_biometric_offer_title)
-            .setMessage(R.string.lock_biometric_offer_body)
-            .setCancelable(false)
-            .setPositiveButton(R.string.lock_biometric_enable) { _, _ ->
-                AppLockUi.authenticate(
-                    activity = this,
-                    title = getString(R.string.lock_biometric_title),
-                    subtitle = null,
-                    negativeText = getString(R.string.lock_cancel),
-                    onSuccess = {
-                        AppLockManager.setBiometricEnabled(true)
-                        completeFlow()
-                    },
-                    onError = { completeFlow() }
-                )
-            }
-            .setNegativeButton(R.string.lock_later) { _, _ -> completeFlow() }
-            .show()
+        val view = layoutInflater.inflate(R.layout.dialog_st5_biometric_offer, null)
+        val dialog = MaterialAlertDialogBuilder(this).setView(view).setCancelable(false).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        view.findViewById<View>(R.id.btnBioLater).setOnClickListener { dialog.dismiss(); completeFlow() }
+        view.findViewById<View>(R.id.btnBioEnable).setOnClickListener {
+            dialog.dismiss()
+            AppLockUi.authenticate(
+                activity = this,
+                title = getString(R.string.lock_biometric_title),
+                subtitle = null,
+                negativeText = getString(R.string.lock_cancel),
+                onSuccess = {
+                    AppLockManager.setBiometricEnabled(true)
+                    completeFlow()
+                },
+                onError = { completeFlow() }
+            )
+        }
+        dialog.show()
     }
-
-    // ───────────────────────────── نسيت الرمز ─────────────────────────────
 
     private fun showForgotDialog() {
         val keyguard = getSystemService(KeyguardManager::class.java)
@@ -406,14 +420,24 @@ class LockActivity : AppCompatActivity() {
     }
 
     private fun setSubtitle(text: String, isError: Boolean) {
-        binding.tvSubtitle.text = text
-        binding.tvSubtitle.setTextColor(
-            ContextCompat.getColor(this, if (isError) R.color.status_error_text else R.color.text_secondary)
-        )
+        if (isError) {
+            binding.tvError.text = text
+            binding.tvError.visibility = View.VISIBLE
+            LockAnimations.errorIn(binding.tvError)
+        } else {
+            binding.tvSubtitle.text = text
+            binding.tvError.visibility = View.INVISIBLE
+        }
     }
 
     private fun showError(message: String) {
         setSubtitle(message, isError = true)
+        // النقاط تحمرّ لحظة ثم تعود فارغة
+        dots.forEach { it.isActivated = true; it.isSelected = true }
+        binding.dotsContainer.postDelayed({
+            dots.forEach { it.isSelected = false }
+            renderDots()
+        }, 650)
         shake()
     }
 
@@ -423,6 +447,7 @@ class LockActivity : AppCompatActivity() {
             binding.dotsContainer, View.TRANSLATION_X,
             0f, 24f * d, -24f * d, 16f * d, -16f * d, 8f * d, -8f * d, 0f
         ).setDuration(380).start()
+        LockAnimations.lockShake(binding.padlockFrame)
         binding.root.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
 

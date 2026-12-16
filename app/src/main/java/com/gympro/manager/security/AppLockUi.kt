@@ -100,14 +100,14 @@ object AppLockUi {
         subtitle: String?,
         negativeText: String,
         onSuccess: () -> Unit,
-        onError: (() -> Unit)? = null
+        onError: ((Int) -> Unit)? = null
     ) {
         val prompt = BiometricPrompt(
             activity,
             ContextCompat.getMainExecutor(activity),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onSuccess()
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { onError?.invoke() }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { onError?.invoke(errorCode) }
             }
         )
         val info = BiometricPrompt.PromptInfo.Builder()

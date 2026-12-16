@@ -1,1 +1,1 @@
-<resources><style name="ThemeOverlay.St5.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog"/></resources>
+<resources><style name="ThemeOverlay.St5.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog"><item name="colorSurface">#1C1E45</item><item name="colorSurfaceContainerHigh">#1C1E45</item><item name="colorOnSurface">#F4F5FF</item><item name="colorOnSurfaceVariant">#A0A6CC</item><item name="colorPrimary">#F0708B</item><item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.St5.Dialog</item></style></resources>

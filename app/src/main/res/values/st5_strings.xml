@@ -7,4 +7,9 @@
     <string name="st5_sign_out_title">تسجيل الخروج؟</string>
     <string name="st5_sign_out_message">سيتوقف حفظ الصور والمزامنة مع Google Drive.</string>
     <string name="st5_no_prices">لم تُحدَّد الأسعار بعد · اضغط على السعر لإضافته</string>
+    <string name="st5_about_tagline">تطبيق إدارة اشتراكات الجيم</string>
+    <string name="st5_about_privacy">جميع بياناتك مخزّنة محلياً على هاتفك فقط ولا تُرسَل لأي خادم خارجي.</string>
+    <string name="st5_version">الإصدار %1$s</string>
+    <string name="st5_done">تم</string>
+    <string name="st5_bio_unavailable">البصمة غير متاحة الآن، استخدم الرمز.</string>
 </resources>

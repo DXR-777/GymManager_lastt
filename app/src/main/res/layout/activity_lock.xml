@@ -4,7 +4,7 @@
     tools:ignore="HardcodedText" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@drawable/bg_st5_lock"
     android:fillViewport="true"
     android:overScrollMode="never">
 
@@ -17,15 +17,7 @@
         android:paddingHorizontal="@dimen/spacing_lg"
         android:paddingVertical="@dimen/spacing_xl">
 
-        <ImageView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginTop="@dimen/spacing_lg"
-            android:background="@drawable/bg_icon_badge"
-            android:backgroundTint="@color/brand_accent"
-            android:importantForAccessibility="no"
-            android:padding="16dp"
-            android:src="@drawable/ic_lock" />
+        <FrameLayout android:id="@+id/padlockFrame" android:layout_width="74dp" android:layout_height="84dp" android:layout_marginTop="@dimen/spacing_lg" android:clipChildren="false" android:importantForAccessibility="no"><ImageView android:id="@+id/ivShackle" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/ic_st5_shackle"/><ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/ic_st5_padlock_body"/></FrameLayout>
 
         <TextView
             android:id="@+id/tvTitle"
@@ -90,11 +82,12 @@
                 android:layout_marginHorizontal="7dp"
                 android:background="@drawable/bg_pin_dot" />
         </LinearLayout>
+<TextView android:id="@+id/tvError" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:minLines="2" android:accessibilityLiveRegion="assertive" android:visibility="invisible" android:fontFamily="@font/cairo_medium" android:textSize="13.5sp" android:textColor="#FF8A98"/>
 
         <LinearLayout
             android:layout_width="252dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xl"
+            android:layout_marginTop="@dimen/spacing_md"
             android:layoutDirection="ltr"
             android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
