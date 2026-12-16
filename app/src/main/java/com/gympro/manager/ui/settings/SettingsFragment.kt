@@ -329,16 +329,18 @@ class SettingsFragment : Fragment() {
 
     private fun showAutoLockPicker() {
         val options = AppLockManager.AUTO_LOCK_OPTIONS_MS
-        val labels = options.map { autoLockLabel(it) }.toTypedArray()
+        val labels = options.map { autoLockLabel(it) }
         val checked = options.indexOf(AppLockManager.autoLockDelayMs()).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.settings_auto_lock)
-            .setSingleChoiceItems(labels, checked) { dialog, which ->
+        ChoiceSheet(
+            context = requireContext(),
+            title = getString(R.string.settings_auto_lock),
+            options = labels,
+            selected = checked,
+            onPick = { which ->
                 AppLockManager.setAutoLockDelayMs(options[which])
                 refreshSecurityUi()
-                dialog.dismiss()
             }
-            .show()
+        ).show()
     }
 
     override fun onResume() {
@@ -452,20 +454,23 @@ class SettingsFragment : Fragment() {
             )
         }
 
-        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.currency_custom_dialog_title)
-            .setView(inputContainer)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_confirm) { _, _ ->
+        com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_info)
+            .title(R.string.currency_custom_dialog_title)
+            .content(inputContainer)
+            .primary(R.string.action_confirm) {
                 val symbol = input.text?.toString()?.trim().orEmpty()
                 if (symbol.isEmpty()) {
                     view?.showSnack(getString(R.string.currency_custom_dialog_error_empty), SnackType.ERROR)
-                    return@setPositiveButton
+                    false
+                } else {
+                    selectedCurrency = null
+                    binding.etCurrency.setText(symbol)
+                    updatePriceSuffixes()
+                    true
                 }
-                selectedCurrency = null
-                binding.etCurrency.setText(symbol)
-                updatePriceSuffixes()
             }
+            .secondary(R.string.action_cancel)
             .show()
     }
 
@@ -822,33 +827,36 @@ class SettingsFragment : Fragment() {
     ) {
         val dialogBinding = DialogBackupPasswordBinding.inflate(layoutInflater)
         if (!allowSkip) dialogBinding.tvBackupPasswordMessage.setText(R.string.auto_backup_password_message)
-        val builder = MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.backup_password_title)
-            .setView(dialogBinding.root)
-            .setNegativeButton(R.string.action_cancel) { _, _ -> onCancel?.invoke() }
-            .setOnCancelListener { onCancel?.invoke() }
-            .setPositiveButton(R.string.backup_password_encrypt, null) // يُربط يدوياً ليبقى الحوار مفتوحاً عند الخطأ
-        if (allowSkip) builder.setNeutralButton(R.string.backup_password_skip) { _, _ -> onChosen(null) }
-        val dialog = builder.create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        dialogBinding.root.setPadding(0, 0, 0, 0)
+        val d = com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_lock)
+            .title(R.string.backup_password_title)
+            .content(dialogBinding.root)
+            .onCancel { onCancel?.invoke() }
+            .primary(R.string.backup_password_encrypt) { dialog ->
                 val password = dialogBinding.etBackupPassword.text?.toString().orEmpty()
                 val confirm = dialogBinding.etBackupPasswordConfirm.text?.toString().orEmpty()
                 dialogBinding.tilBackupPassword.error = null
                 dialogBinding.tilBackupPasswordConfirm.error = null
                 when {
-                    password.length < 6 ->
+                    password.length < 6 -> {
                         dialogBinding.tilBackupPassword.error = getString(R.string.backup_password_too_short)
-                    password != confirm ->
-                        dialogBinding.tilBackupPasswordConfirm.error = getString(R.string.backup_password_mismatch)
-                    else -> {
-                        dialog.dismiss()
-                        onChosen(password.toCharArray())
+                        false
                     }
+                    password != confirm -> {
+                        dialogBinding.tilBackupPasswordConfirm.error = getString(R.string.backup_password_mismatch)
+                        false
+                    }
+                    else -> { onChosen(password.toCharArray()); true }
                 }
             }
+        if (allowSkip) {
+            d.secondary(R.string.backup_password_skip) { onChosen(null) }
+            d.tertiary(R.string.action_cancel) { onCancel?.invoke() }
+        } else {
+            d.secondary(R.string.action_cancel) { onCancel?.invoke() }
         }
-        dialog.show()
+        d.show()
     }
 
     private fun enableAutoBackup(uri: android.net.Uri, password: CharArray?) {
@@ -1018,13 +1026,12 @@ class SettingsFragment : Fragment() {
         } else if (dangerous) {
             message.append("\n\n").append(getString(R.string.restore_warning_fewer, currentMembers - preview.memberCount))
         }
-        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.settings_restore_confirm_title)
-            .setMessage(message.toString())
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(if (dangerous) R.string.restore_action_replace else R.string.action_confirm) { _, _ ->
-                doRestore(preview)
-            }
+        com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_restore, if (dangerous) com.gympro.manager.ui.St5Dialog.Tone.WARNING else com.gympro.manager.ui.St5Dialog.Tone.NEUTRAL)
+            .title(R.string.settings_restore_confirm_title)
+            .message(message.toString())
+            .primary(if (dangerous) R.string.restore_action_replace else R.string.action_confirm) { doRestore(preview); true }
+            .secondary(R.string.action_cancel)
             .show()
     }
 
@@ -1065,11 +1072,11 @@ class SettingsFragment : Fragment() {
     }
 
     private fun confirmUndoRestore() {
-        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.restore_undo_title)
-            .setMessage(R.string.restore_undo_confirm_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.restore_undo_action) { _, _ ->
+        com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_restore)
+            .title(R.string.restore_undo_title)
+            .message(R.string.restore_undo_confirm_message)
+            .primary(R.string.restore_undo_action) {
                 setBusy(true)
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
@@ -1086,7 +1093,9 @@ class SettingsFragment : Fragment() {
                         refreshUndoRestoreRow()
                     }
                 }
+                true
             }
+            .secondary(R.string.action_cancel)
             .show()
     }
 
@@ -1095,13 +1104,16 @@ class SettingsFragment : Fragment() {
         val dialogBinding = DialogBackupPasswordBinding.inflate(layoutInflater)
         dialogBinding.tvBackupPasswordMessage.setText(R.string.restore_password_message)
         dialogBinding.tilBackupPasswordConfirm.visibleIf(false)
-        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.restore_password_title)
-            .setView(dialogBinding.root)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.restore_password_action) { _, _ ->
+        dialogBinding.root.setPadding(0, 0, 0, 0)
+        com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_lock)
+            .title(R.string.restore_password_title)
+            .content(dialogBinding.root)
+            .primary(R.string.restore_password_action) {
                 previewRestore(uri, dialogBinding.etBackupPassword.text?.toString().orEmpty().toCharArray())
+                true
             }
+            .secondary(R.string.action_cancel)
             .show()
     }
 
@@ -1111,10 +1123,11 @@ class SettingsFragment : Fragment() {
      * الهاتف) قبل بناء الملف.
      */
     private fun exportCsv() {
-        MaterialAlertDialogBuilder(requireContext(), com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.settings_export_include_archived)
-            .setNegativeButton(R.string.settings_export_active_only) { _, _ -> exportCsv(includeArchived = false) }
-            .setPositiveButton(R.string.settings_export_include_archived_action) { _, _ -> exportCsv(includeArchived = true) }
+        com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_export)
+            .title(R.string.settings_export_include_archived)
+            .primary(R.string.settings_export_include_archived_action) { exportCsv(includeArchived = true); true }
+            .secondary(R.string.settings_export_active_only) { exportCsv(includeArchived = false) }
             .show()
     }
 

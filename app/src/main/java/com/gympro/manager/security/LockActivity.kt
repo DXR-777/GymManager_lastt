@@ -306,11 +306,13 @@ class LockActivity : AppCompatActivity() {
         labels += getString(R.string.lock_forgot_option_code)
         actions += { showRecoveryCodeInput() }
 
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.lock_forgot_title)
-            .setItems(labels.toTypedArray()) { _, which -> actions[which]() }
-            .setNegativeButton(R.string.lock_cancel, null)
-            .show()
+        com.gympro.manager.ui.settings.ChoiceSheet(
+            context = this,
+            title = getString(R.string.lock_forgot_title),
+            options = labels,
+            selected = -1,
+            onPick = { which -> actions[which]() }
+        ).show()
     }
 
     private fun launchDeviceCredential(keyguard: KeyguardManager) {
@@ -336,26 +338,24 @@ class LockActivity : AppCompatActivity() {
             setHintTextColor(ContextCompat.getColor(this@LockActivity, R.color.text_secondary))
         }
         val container = FrameLayout(this).apply {
-            setPadding(dp(24), dp(8), dp(24), 0)
+            setPadding(0, 0, 0, 0)
             addView(input)
         }
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.lock_recovery_input_title)
-            .setView(container)
-            .setPositiveButton(R.string.lock_recovery_confirm, null)
-            .setNegativeButton(R.string.lock_cancel, null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        com.gympro.manager.ui.St5Dialog(this)
+            .icon(R.drawable.ic_st5_lock)
+            .title(R.string.lock_recovery_input_title)
+            .content(container)
+            .primary(R.string.lock_recovery_confirm) {
                 if (AppLockManager.verifyRecoveryCode(input.text.toString())) {
-                    dialog.dismiss()
                     beginRecoveryReset()
+                    true
                 } else {
                     input.error = getString(R.string.lock_recovery_invalid)
+                    false
                 }
             }
-        }
-        dialog.show()
+            .secondary(R.string.lock_cancel)
+            .show()
     }
 
     /** بعد إثبات الهوية (قفل الهاتف أو رمز الاسترداد): يختار المستخدم رمزاً جديداً. */

@@ -93,11 +93,12 @@ class CloudPhotosSettingsController(
     }
 
     private fun confirmSignOut() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(context, com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.st5_sign_out_title)
-            .setMessage(R.string.st5_sign_out_message)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.st5_sign_out) { _, _ -> signOut() }
+        com.gympro.manager.ui.St5Dialog(context)
+            .icon(R.drawable.ic_st5_logout, com.gympro.manager.ui.St5Dialog.Tone.DANGER)
+            .title(R.string.st5_sign_out_title)
+            .message(R.string.st5_sign_out_message)
+            .primary(R.string.st5_sign_out) { signOut(); true }
+            .secondary(R.string.action_cancel)
             .show()
     }
 

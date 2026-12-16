@@ -114,7 +114,7 @@ object AmountsGate {
         }
         val container = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(24), px(8), px(24), 0)
+            setPadding(0, 0, 0, 0)
             addView(body)
             addView(input, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -123,36 +123,38 @@ object AmountsGate {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = px(8) })
         }
-        val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.amounts_reveal_title)
-            .setView(container)
-            .setNegativeButton(R.string.lock_cancel, null)
-            .setPositiveButton(R.string.amounts_reveal_action, null) // يُربط يدوياً ليبقى الحوار مفتوحاً عند الخطأ
-            .create()
-        dialog.setOnShowListener {
-            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-            input.requestFocus()
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+        com.gympro.manager.ui.St5Dialog(activity)
+            .icon(R.drawable.ic_st5_lock)
+            .title(R.string.amounts_reveal_title)
+            .content(container)
+            .primary(R.string.amounts_reveal_action) {
                 when (AppLockManager.verifyPin(input.text.toString())) {
-                    AppLockManager.VerifyResult.SUCCESS -> { dialog.dismiss(); onOk() }
+                    AppLockManager.VerifyResult.SUCCESS -> { onOk(); true }
                     AppLockManager.VerifyResult.WRONG -> {
                         error.text = activity.getString(
                             R.string.lock_error_wrong, AppLockManager.attemptsLeftInRound().toString()
                         )
                         input.text.clear()
+                        false
                     }
                     AppLockManager.VerifyResult.LOCKED_OUT -> {
                         error.text = activity.getString(
                             R.string.lock_lockout, PinPolicy.formatDuration(AppLockManager.remainingLockoutMs())
                         )
                         input.text.clear()
+                        false
                     }
                     AppLockManager.VerifyResult.UNAVAILABLE -> {
                         error.text = activity.getString(R.string.amounts_reveal_unavailable)
+                        false
                     }
                 }
             }
-        }
-        dialog.show()
+            .secondary(R.string.lock_cancel)
+            .onShown { dialog, _ ->
+                dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+                input.requestFocus()
+            }
+            .show()
     }
 }

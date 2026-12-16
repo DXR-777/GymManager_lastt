@@ -272,11 +272,12 @@ class ClubEditSheet(
             dialog.dismiss()
             return
         }
-        MaterialAlertDialogBuilder(context, com.gympro.manager.R.style.ThemeOverlay_St5_Dialog)
-            .setTitle(R.string.st3_discard_title)
-            .setMessage(R.string.st3_discard_message)
-            .setNegativeButton(R.string.st3_discard_keep, null)
-            .setPositiveButton(R.string.st3_discard_confirm) { _, _ ->
+        com.gympro.manager.ui.St5Dialog(context)
+            .icon(R.drawable.ic_st5_warn_tri, com.gympro.manager.ui.St5Dialog.Tone.WARNING)
+            .title(R.string.st3_discard_title)
+            .message(R.string.st3_discard_message)
+            .primary(R.string.st3_discard_keep)
+            .secondary(R.string.st3_discard_confirm) {
                 dialog.setCancelable(true)
                 dialog.dismiss()
             }

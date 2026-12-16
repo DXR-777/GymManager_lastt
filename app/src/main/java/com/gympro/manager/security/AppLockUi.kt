@@ -51,7 +51,7 @@ object AppLockUi {
         }
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(24), px(8), px(24), 0)
+            setPadding(0, 0, 0, 0)
             addView(body)
             addView(codeView, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -59,28 +59,26 @@ object AppLockUi {
             addView(check)
         }
 
-        val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.lock_recovery_title)
-            .setView(container)
-            .setCancelable(false)
-            .setPositiveButton(R.string.lock_recovery_continue, null)
-            .setNeutralButton(R.string.lock_recovery_copy, null)
-            .create()
-        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        dialog.setOnShowListener {
-            val positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-            positive.isEnabled = false
-            check.setOnCheckedChangeListener { _, checked -> positive.isEnabled = checked }
-            positive.setOnClickListener {
-                dialog.dismiss()
-                onSaved()
-            }
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+        com.gympro.manager.ui.St5Dialog(context)
+            .icon(R.drawable.ic_st5_lock)
+            .title(R.string.lock_recovery_title)
+            .content(container)
+            .cancelable(false)
+            .secure(true)
+            .primary(R.string.lock_recovery_continue) { onSaved(); true }
+            .secondary(R.string.lock_recovery_copy, dismiss = false) {
                 copySensitive(context, code)
                 Toast.makeText(context, R.string.lock_recovery_copied, Toast.LENGTH_SHORT).show()
             }
-        }
-        dialog.show()
+            .onShown { _, primary ->
+                primary.isEnabled = false
+                primary.alpha = 0.45f
+                check.setOnCheckedChangeListener { _, checked ->
+                    primary.isEnabled = checked
+                    primary.alpha = if (checked) 1f else 0.45f
+                }
+            }
+            .show()
     }
 
     private fun copySensitive(context: Context, text: String) {
