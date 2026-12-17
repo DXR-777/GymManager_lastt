@@ -1,9 +1,6 @@
 package com.gympro.manager.ui
 
 import android.content.Context
-import android.graphics.Typeface
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
@@ -12,7 +9,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.R
 
@@ -71,17 +67,11 @@ class St5Dialog(private val context: Context) {
 
     private fun dp(n: Int) = (n * context.resources.displayMetrics.density).toInt()
 
-    private fun button(b: Btn, bg: Int, dialog: AlertDialog, isPrimary: Boolean): TextView =
-        TextView(context).apply {
+    private fun button(b: Btn, bg: Int, dialog: AlertDialog, isPrimary: Boolean, parent: LinearLayout): TextView =
+        (LayoutInflater.from(context).inflate(R.layout.view_st5_button, parent, false) as TextView).apply {
             text = b.label
-            gravity = Gravity.CENTER
-            setTextColor(if (isPrimary || bg != R.drawable.bg_st5_btn_secondary) 0xFFFFFFFF.toInt() else 0xFFE4E6F8.toInt())
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            typeface = ResourcesCompat.getFont(context, R.font.cairo_bold) ?: Typeface.DEFAULT_BOLD
-            includeFontPadding = false
+            if (!isPrimary && bg == R.drawable.bg_st5_btn_secondary) setTextColor(0xFFE4E6F8.toInt())
             setBackgroundResource(bg)
-            isClickable = true
-            isFocusable = true
             setOnClickListener {
                 val close = if (isPrimary) b.action(dialog) else { b.action(dialog); b.dismiss }
                 if (close) dialog.dismiss()
@@ -107,13 +97,13 @@ class St5Dialog(private val context: Context) {
         fun lp(): LinearLayout.LayoutParams =
             if (stacked) LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(8) }
             else LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(5); marginEnd = dp(5) }
-        val main = primary?.let { button(it, tone.button, dialog, true) }
+        val main = primary?.let { button(it, tone.button, dialog, true, bar) }
         if (stacked) {
             main?.let { bar.addView(it, lp().apply { topMargin = 0 }) }
-            side.forEach { bar.addView(button(it, R.drawable.bg_st5_btn_secondary, dialog, false), lp()) }
+            side.forEach { bar.addView(button(it, R.drawable.bg_st5_btn_secondary, dialog, false, bar), lp()) }
         } else {
             // في الواجهة العربية: الثانوي عند البداية (يمين)، والرئيسي على الجهة الأخرى
-            side.forEach { bar.addView(button(it, R.drawable.bg_st5_btn_secondary, dialog, false), lp()) }
+            side.forEach { bar.addView(button(it, R.drawable.bg_st5_btn_secondary, dialog, false, bar), lp()) }
             main?.let { bar.addView(it, lp()) }
         }
         dialog.show()

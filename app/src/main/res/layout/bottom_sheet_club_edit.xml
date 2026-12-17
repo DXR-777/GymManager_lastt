@@ -90,7 +90,7 @@
                     <TextView
                         android:id="@+id/clubPhotoChange"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="44dp"
                         android:background="@drawable/bg_st_pill"
                         android:clickable="true"
                         android:focusable="true"
@@ -105,7 +105,7 @@
                     <TextView
                         android:id="@+id/clubPhotoRemove"
                         android:layout_width="wrap_content"
-                        android:layout_height="40dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="8dp"
                         android:clickable="true"
                         android:focusable="true"
