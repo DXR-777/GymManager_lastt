@@ -388,7 +388,7 @@
                     android:maxLength="60"
                     android:maxLines="1"
                     android:textColor="@color/home_ink"
-                    android:textColorHint="#66B4B9DB"
+                    android:textColorHint="@color/lm_t_66b4b9db"
                     android:textSize="15sp" />
             </LinearLayout>
 
@@ -439,7 +439,7 @@
                     android:maxLength="20"
                     android:maxLines="1"
                     android:textColor="@color/home_ink"
-                    android:textColorHint="#66B4B9DB"
+                    android:textColorHint="@color/lm_t_66b4b9db"
                     android:textSize="15sp" />
             </LinearLayout>
 

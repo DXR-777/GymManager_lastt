@@ -19,10 +19,10 @@ import com.gympro.manager.R
  */
 class St5Dialog(private val context: Context) {
 
-    enum class Tone(val tile: Int, val tint: Int, val button: Int) {
-        NEUTRAL(R.drawable.bg_st5_tone_neutral, 0xFFC9CDEB.toInt(), R.drawable.bg_st5_btn_primary),
-        WARNING(R.drawable.bg_st5_tone_warning, 0xFFF2B84B.toInt(), R.drawable.bg_st5_btn_primary),
-        DANGER(R.drawable.bg_st5_tone_danger, 0xFFFF7A8A.toInt(), R.drawable.bg_st5_btn_danger)
+    enum class Tone(val tile: Int, val tintRes: Int, val button: Int) {
+        NEUTRAL(R.drawable.bg_st5_tone_neutral, R.color.st5_tone_neutral, R.drawable.bg_st5_btn_primary),
+        WARNING(R.drawable.bg_st5_tone_warning, R.color.st5_tone_warning, R.drawable.bg_st5_btn_primary),
+        DANGER(R.drawable.bg_st5_tone_danger, R.color.st5_tone_danger, R.drawable.bg_st5_btn_danger)
     }
 
     private class Btn(val label: CharSequence, val dismiss: Boolean, val action: (AlertDialog) -> Boolean)
@@ -70,7 +70,7 @@ class St5Dialog(private val context: Context) {
     private fun button(b: Btn, bg: Int, dialog: AlertDialog, isPrimary: Boolean, parent: LinearLayout): TextView =
         (LayoutInflater.from(context).inflate(R.layout.view_st5_button, parent, false) as TextView).apply {
             text = b.label
-            if (!isPrimary && bg == R.drawable.bg_st5_btn_secondary) setTextColor(0xFFE4E6F8.toInt())
+            if (!isPrimary && bg == R.drawable.bg_st5_btn_secondary) setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.st5_btn2_text))
             setBackgroundResource(bg)
             setOnClickListener {
                 val close = if (isPrimary) b.action(dialog) else { b.action(dialog); b.dismiss }
@@ -81,7 +81,7 @@ class St5Dialog(private val context: Context) {
     fun show(): AlertDialog {
         val v = LayoutInflater.from(context).inflate(R.layout.dialog_st5_generic, null)
         v.findViewById<FrameLayout>(R.id.st5Tile).setBackgroundResource(tone.tile)
-        v.findViewById<ImageView>(R.id.st5Icon).apply { setImageResource(icon); setColorFilter(tone.tint) }
+        v.findViewById<ImageView>(R.id.st5Icon).apply { setImageResource(icon); setColorFilter(androidx.core.content.ContextCompat.getColor(context, tone.tintRes)) }
         v.findViewById<TextView>(R.id.st5Title).text = title
         message?.let { v.findViewById<TextView>(R.id.st5Message).apply { text = it; visibility = View.VISIBLE } }
         content?.let { v.findViewById<FrameLayout>(R.id.st5Content).apply { addView(it); visibility = View.VISIBLE } }

@@ -52,7 +52,7 @@
             android:gravity="center"
             android:includeFontPadding="false"
             android:text="@string/notif_primer_title"
-            android:textColor="@color/home_ink"
+            android:textColor="@color/home_on_dark"
             android:textSize="22sp" />
 
         <TextView
@@ -63,7 +63,7 @@
             android:gravity="center"
             android:includeFontPadding="false"
             android:text="@string/notif_primer_subtitle"
-            android:textColor="@color/home_mute"
+            android:textColor="@color/home_on_dark_mute"
             android:textSize="13sp" />
 
         <LinearLayout
@@ -101,7 +101,7 @@
                     android:fontFamily="@font/cairo_bold"
                     android:includeFontPadding="false"
                     android:text="@string/notif_primer_b1_title"
-                    android:textColor="@color/home_ink"
+                    android:textColor="@color/home_on_dark"
                     android:textSize="14sp" />
 
                 <TextView
@@ -111,7 +111,7 @@
                     android:fontFamily="@font/cairo_regular"
                     android:includeFontPadding="false"
                     android:text="@string/notif_primer_b1_desc"
-                    android:textColor="@color/home_mute"
+                    android:textColor="@color/home_on_dark_mute"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -144,7 +144,7 @@
                     android:fontFamily="@font/cairo_bold"
                     android:includeFontPadding="false"
                     android:text="@string/notif_primer_b2_title"
-                    android:textColor="@color/home_ink"
+                    android:textColor="@color/home_on_dark"
                     android:textSize="14sp" />
 
                 <TextView
@@ -154,7 +154,7 @@
                     android:fontFamily="@font/cairo_regular"
                     android:includeFontPadding="false"
                     android:text="@string/notif_primer_b2_desc"
-                    android:textColor="@color/home_mute"
+                    android:textColor="@color/home_on_dark_mute"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -207,7 +207,7 @@
             android:paddingHorizontal="22dp"
             android:paddingVertical="13dp"
             android:text="@string/notif_primer_later"
-            android:textColor="@color/home_mute"
+            android:textColor="@color/home_on_dark_mute"
             android:textSize="14sp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

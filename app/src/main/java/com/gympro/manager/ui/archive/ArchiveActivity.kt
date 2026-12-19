@@ -47,8 +47,8 @@ class ArchiveActivity : AppCompatActivity() {
         window.statusBarColor = barColor
         window.navigationBarColor = barColor
         androidx.core.view.WindowCompat.getInsetsController(window, binding.root).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = resources.getBoolean(R.bool.is_light_theme)
+            isAppearanceLightNavigationBars = resources.getBoolean(R.bool.is_light_theme)
         }
         binding.archiveContent.applySystemBarInsetsPadding()
         capContentWidth(binding.archiveContent)

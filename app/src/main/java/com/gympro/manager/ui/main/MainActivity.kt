@@ -372,7 +372,7 @@ class MainActivity : AppCompatActivity() {
         // في أندرويد 15+ شريط الحالة شفاف، فيأخذ لونه من خلفية الجذر.
         binding.root.setBackgroundColor(barColor)
         window.navigationBarColor = barColor
-        val lightBars = !isDarkScreen && resources.getBoolean(R.bool.is_light_theme)
+        val lightBars = resources.getBoolean(R.bool.is_light_theme)
         WindowCompat.getInsetsController(window, binding.root).apply {
             isAppearanceLightStatusBars = lightBars
             isAppearanceLightNavigationBars = lightBars

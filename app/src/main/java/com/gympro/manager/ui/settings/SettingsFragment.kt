@@ -165,7 +165,7 @@ class SettingsFragment : Fragment() {
         // الرأس الثابت: يبقى أعلى الشاشة وتظهر خلفيته عند التمرير
         binding.settingsScroll.setOnScrollChangeListener { _, _, y, _, _ ->
             binding.settingsHeader.translationY = y.toFloat()
-            binding.settingsHeader.setBackgroundColor(if (y > 0) 0xFF0A0B1E.toInt() else 0)
+            binding.settingsHeader.setBackgroundColor(if (y > 0) androidx.core.content.ContextCompat.getColor(requireContext(), R.color.home_bg) else 0)
         }
         val pad = resources.getDimensionPixelSize(R.dimen.home_pad)
         (binding.settingsHeader.layoutParams as android.view.ViewGroup.MarginLayoutParams).apply { marginStart = -pad; marginEnd = -pad }
@@ -522,7 +522,7 @@ class SettingsFragment : Fragment() {
             return android.text.SpannableString("$v $currency").apply {
                 val flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 setSpan(android.text.style.RelativeSizeSpan(0.55f), v.length, length, flags)
-                setSpan(android.text.style.ForegroundColorSpan(0xFFA0A6CC.toInt()), v.length, length, flags)
+                setSpan(android.text.style.ForegroundColorSpan(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.st5_sub)), v.length, length, flags)
             }
         }
         b.tvDailyPriceValue.text = price(b.etDailyPrice)

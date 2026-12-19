@@ -40,15 +40,20 @@ class EmptyHistoryArtView @JvmOverloads constructor(
             }
         }
 
+    private val light = resources.getBoolean(com.gympro.manager.R.bool.is_light_theme)
+    /** الوضع الفاتح: يحوّل تراكبات الأبيض الشفافة إلى حبر شفاف بنفس الشكل (الداكن بلا تغيير). */
+    private fun ov(argb: Int): Int = if (!light) argb else ((((argb ushr 24) * 6) / 10) shl 24) or 0x1A2050
+    private fun surf(dark: Int, lightArgb: Int): Int = if (light) lightArgb else dark
+
     private class Card(
         val x: Float, val y: Float, val w: Float, val h: Float, val r: Float,
         val base: Int, val glass: Int, val line: Int, val delay: Long, val amp: Float, val phase: Float
     )
 
     private val cards = listOf(
-        Card(30f, 4f, 100f, 34f, 12f, 0xFF121337.toInt(), 0x0DFFFFFF, 0x1AFFFFFF, 0L, 1.2f, 0.00f),
-        Card(19f, 22f, 122f, 40f, 14f, 0xFF16173D.toInt(), 0x14FFFFFF, 0x26FFFFFF, 90L, 1.7f, 0.18f),
-        Card(8f, 42f, 144f, 62f, 18f, 0xFF1B1C45.toInt(), 0x1CFFFFFF, 0x38FFFFFF, 180L, 2.2f, 0.36f)
+        Card(30f, 4f, 100f, 34f, 12f, surf(0xFF121337.toInt(), 0xFFFFFFFF.toInt()), ov(0x0DFFFFFF), ov(0x1AFFFFFF), 0L, 1.2f, 0.00f),
+        Card(19f, 22f, 122f, 40f, 14f, surf(0xFF16173D.toInt(), 0xFFF7F8FD.toInt()), ov(0x14FFFFFF), ov(0x26FFFFFF), 90L, 1.7f, 0.18f),
+        Card(8f, 42f, 144f, 62f, 18f, surf(0xFF1B1C45.toInt(), 0xFFEEF0FA.toInt()), ov(0x1CFFFFFF), ov(0x38FFFFFF), 180L, 2.2f, 0.36f)
     )
 
     private val lav = 0xE4D9FF
@@ -188,10 +193,10 @@ class EmptyHistoryArtView @JvmOverloads constructor(
         // الخطوط: تتمدّد عند الدخول
         val g1 = outCubic(seg(t, 520, 520))
         val g2 = outCubic(seg(t, 640, 520))
-        fill.color = Color.argb(0x8C, 255, 255, 255)
+        fill.color = ov(Color.argb(0x8C, 255, 255, 255))
         rect.set(58f, 63f, 58f + 54f * g1, 71f)
         if (g1 > 0f) canvas.drawRoundRect(rect, 4f, 4f, fill)
-        fill.color = Color.argb(0x38, 255, 255, 255)
+        fill.color = ov(Color.argb(0x38, 255, 255, 255))
         rect.set(58f, 78f, 58f + 34f * g2, 85f)
         if (g2 > 0f) canvas.drawRoundRect(rect, 3.5f, 3.5f, fill)
 
@@ -220,7 +225,7 @@ class EmptyHistoryArtView @JvmOverloads constructor(
                 canvas.skew(-0.25f, 0f)
                 shimmerPaint.shader = LinearGradient(
                     0f, 0f, band, 0f,
-                    intArrayOf(0x00FFFFFF, 0x2EFFFFFF, 0x00FFFFFF), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
+                    intArrayOf(ov(0x00FFFFFF), ov(0x2EFFFFFF), ov(0x00FFFFFF)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
                 )
                 canvas.drawRect(0f, c.y, band, c.y + c.h, shimmerPaint)
                 canvas.restore()
@@ -238,7 +243,7 @@ class EmptyHistoryArtView @JvmOverloads constructor(
         canvas.translate(cx, cy)
         canvas.scale(p, p)
         fill.style = Paint.Style.FILL
-        fill.color = 0xFF1B1C45.toInt()
+        fill.color = surf(0xFF1B1C45.toInt(), 0xFFFFFFFF.toInt())
         canvas.drawCircle(0f, 0f, 19f, fill)
         fill.color = lavA(0.15f)
         canvas.drawCircle(0f, 0f, 19f, fill)

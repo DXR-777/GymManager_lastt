@@ -81,7 +81,7 @@ class ClubEditSheet(
             menu.show()
         }
         b.clubPhotoChange.background = null
-        b.clubPhotoChange.setTextColor(0xFFF0708B.toInt())
+        b.clubPhotoChange.setTextColor(androidx.core.content.ContextCompat.getColor(b.root.context, R.color.club_photo_link))
 
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) = Unit

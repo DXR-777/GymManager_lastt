@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- أيقونات الشريط السفلي (تصميم HTML): النشط أبيض، وغير النشط #9097C2 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="#FFFFFF" android:state_checked="true"/>
+    <item android:color="@color/home_nav_on" android:state_checked="true"/>
     <item android:color="@color/home_nav_idle"/>
 </selector>

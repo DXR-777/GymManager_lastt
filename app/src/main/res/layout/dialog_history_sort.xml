@@ -89,7 +89,7 @@
             android:importantForAccessibility="no"
             android:padding="9dp"
             android:src="@drawable/ic_pd_sort_oldest"
-            app:tint="#9CC7FF" />
+            app:tint="@color/lm_t_ff9cc7ff" />
 
         <TextView
             android:layout_width="0dp"

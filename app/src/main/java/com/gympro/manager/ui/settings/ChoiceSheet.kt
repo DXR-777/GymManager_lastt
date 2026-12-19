@@ -104,7 +104,7 @@ class ChoiceSheet(
         val dp = context.resources.displayMetrics.density
         fun px(v: Int) = (v * dp).toInt()
         val rose = 0xFFE4496A.toInt()
-        val off = 0xFF3A3D66.toInt()
+        val off = androidx.core.content.ContextCompat.getColor(context, R.color.choice_off)
         bar.layoutParams = bar.layoutParams.apply { height = px(26) }
         fun oval(color: Int, size: Int) = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL

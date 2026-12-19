@@ -217,7 +217,7 @@
                             android:includeFontPadding="false"
                             android:paddingHorizontal="11dp"
                             android:paddingVertical="5dp"
-                            android:textColor="@color/home_ink"
+                            android:textColor="@color/home_on_dark"
                             android:textSize="11sp"
                             tools:text="1 – 26 نوفمبر" />
                     </LinearLayout>
@@ -238,7 +238,7 @@
                             android:gravity="start"
                             android:includeFontPadding="true"
                             android:maxLines="1"
-                            android:textColor="@color/home_ink"
+                            android:textColor="@color/home_on_dark"
                             android:textSize="54sp"
                             tools:text="4,820" />
 
@@ -297,7 +297,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
-                        android:background="#33FFFFFF"
+                        android:background="@color/lm_f_33ffffff"
                         android:importantForAccessibility="no" />
 
                     <LinearLayout
@@ -344,7 +344,7 @@
                                 android:importantForAccessibility="no"
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
-                                android:textColor="@color/home_ink"
+                                android:textColor="@color/home_on_dark"
                                 tools:text="₪ 185" />
 
                             <TextView
@@ -365,7 +365,7 @@
                             android:layout_width="1dp"
                             android:layout_height="36dp"
                             android:layout_marginHorizontal="14dp"
-                            android:background="#33FFFFFF"
+                            android:background="@color/lm_f_33ffffff"
                             android:importantForAccessibility="no" />
 
                         <LinearLayout
@@ -404,7 +404,7 @@
                                 android:importantForAccessibility="no"
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
-                                android:textColor="@color/home_ink"
+                                android:textColor="@color/home_on_dark"
                                 tools:text="₪ 620" />
 
                             <TextView

@@ -186,7 +186,7 @@ class CalendarArtView @JvmOverloads constructor(
     private val outlineStroke = paint(Paint.Style.STROKE, dashColor, 1.6f).apply {
         strokeCap = Paint.Cap.BUTT
     }
-    private val marks = paint(Paint.Style.STROKE, Color.parseColor("#C9B5FF"), 2.4f)
+    private val marks = paint(Paint.Style.STROKE, Color.parseColor(if (resources.getBoolean(com.gympro.manager.R.bool.is_light_theme)) "#8B6FE0" else "#C9B5FF"), 2.4f)
     private val badge = paint(Paint.Style.FILL).apply {
         shader = LinearGradient(27f, 36f, 51f, 60f, crim, vio, Shader.TileMode.CLAMP)
     }

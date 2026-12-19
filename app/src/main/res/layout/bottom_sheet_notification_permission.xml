@@ -83,7 +83,7 @@
                 android:layout_marginTop="30dp"
                 android:layout_marginEnd="10dp"
                 android:background="@drawable/bg_notif_dot"
-                android:backgroundTint="@color/home_lav" />
+                android:backgroundTint="@color/home_lav_fill" />
 
             <View
                 android:layout_width="9dp"
@@ -92,7 +92,7 @@
                 android:layout_marginStart="26dp"
                 android:layout_marginBottom="14dp"
                 android:background="@drawable/bg_notif_dot"
-                android:backgroundTint="@color/home_blue" />
+                android:backgroundTint="@color/home_blue_fill" />
         </FrameLayout>
 
         <TextView
@@ -161,14 +161,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/app_name"
-                        android:textColor="@color/home_mute" />
+                        android:textColor="@color/home_on_dark_mute" />
 
                     <TextView
                         style="@style/Text.Caption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/notif_sheet_preview_time"
-                        android:textColor="@color/home_mute" />
+                        android:textColor="@color/home_on_dark_mute" />
                 </LinearLayout>
 
                 <TextView
@@ -177,7 +177,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/notif_sheet_preview_title"
-                    android:textColor="@color/home_ink"
+                    android:textColor="@color/home_on_dark"
                     android:textStyle="bold" />
 
                 <TextView
