@@ -200,4 +200,23 @@
     <color name="lm_t_ffff7a8a">#FFFF7A8A</color>
     <color name="lm_t_ffff8a98">#FFFF8A98</color>
     <color name="lm_t_ffffd27a">#FFFFD27A</color>
+    <color name="st5_grp_fill">#0EFFFFFF</color>
+    <color name="st5_grp_stroke">#1CFFFFFF</color>
+    <color name="st5_card_start">#426860DC</color>
+    <color name="st5_card_mid">#0DFFFFFF</color>
+    <color name="st5_card_end">#0AFFFFFF</color>
+    <color name="st5_card_stroke">#21FFFFFF</color>
+    <color name="st5_warn_fill">#1AF2B84B</color>
+    <color name="st5_warn_stroke">#59F2B84B</color>
+    <color name="st5_warnbtn_fill">#24F2B84B</color>
+    <color name="st5_warnbtn_stroke">#99F2B84B</color>
+    <color name="pd_cta_coral_start">#FFC9C9</color>
+    <color name="pd_cta_coral_end">#FF9D9D</color>
+    <color name="pd_cta_coral_text">#0A0B1E</color>
+    <color name="st5_glow_a">#24E0426B</color>
+    <color name="st5_glow_b">#296D3FE0</color>
+    <color name="st5_glow_c">#14E0426B</color>
+    <color name="rev_seg_fill">#660E0A2E</color>
+    <color name="rev_seg_stroke">#29FFFFFF</color>
+    <color name="rev_seg_text">#F0DFF6</color>
 </resources>

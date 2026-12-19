@@ -105,7 +105,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_home_seg"
+                    android:background="@drawable/bg_rev_seg"
                     android:contentDescription="@string/rev_period_desc"
                     android:padding="3dp">
 
@@ -133,7 +133,7 @@
                             android:minHeight="48dp"
                             android:paddingVertical="8dp"
                             android:text="@string/rev_period_day"
-                            android:textColor="@color/home_seg_text"
+                            android:textColor="@color/rev_seg_text"
                             android:textSize="13sp" />
 
                         <TextView
@@ -143,7 +143,7 @@
                             android:minHeight="48dp"
                             android:paddingVertical="8dp"
                             android:text="@string/rev_period_week"
-                            android:textColor="@color/home_seg_text"
+                            android:textColor="@color/rev_seg_text"
                             android:textSize="13sp" />
 
                         <TextView
@@ -153,7 +153,7 @@
                             android:minHeight="48dp"
                             android:paddingVertical="8dp"
                             android:text="@string/rev_period_month"
-                            android:textColor="@color/home_seg_text"
+                            android:textColor="@color/rev_seg_text"
                             android:textSize="13sp" />
 
                         <TextView
@@ -163,7 +163,7 @@
                             android:minHeight="48dp"
                             android:paddingVertical="8dp"
                             android:text="@string/rev_period_year"
-                            android:textColor="@color/home_seg_text"
+                            android:textColor="@color/rev_seg_text"
                             android:textSize="13sp" />
 
                     </LinearLayout>
@@ -297,7 +297,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
-                        android:background="@color/lm_f_33ffffff"
+                        android:background="#33FFFFFF"
                         android:importantForAccessibility="no" />
 
                     <LinearLayout
@@ -365,7 +365,7 @@
                             android:layout_width="1dp"
                             android:layout_height="36dp"
                             android:layout_marginHorizontal="14dp"
-                            android:background="@color/lm_f_33ffffff"
+                            android:background="#33FFFFFF"
                             android:importantForAccessibility="no" />
 
                         <LinearLayout
@@ -720,7 +720,7 @@
                                 android:includeFontPadding="false"
                                 android:paddingHorizontal="10dp"
                                 android:paddingVertical="5dp"
-                                android:textColor="@color/home_mint"
+                                android:textColor="@color/home_mint_fill"
                                 android:textSize="11.5sp"
                                 tools:text="▲ 12% عن الأسبوع السابق" />
 

@@ -119,14 +119,14 @@
             android:clickable="true"
             android:drawableStart="@drawable/ic_restore"
             android:drawablePadding="8dp"
-            android:drawableTint="@color/home_mint"
+            android:drawableTint="@color/home_mint_fill"
             android:focusable="true"
             android:fontFamily="@font/cairo_bold"
             android:gravity="center"
             android:includeFontPadding="false"
             android:paddingHorizontal="14dp"
             android:text="@string/action_restore"
-            android:textColor="@color/home_mint"
+            android:textColor="@color/home_mint_fill"
             android:textSize="13.5sp" />
 
         <TextView
@@ -138,14 +138,14 @@
             android:clickable="true"
             android:drawableStart="@drawable/ic_delete"
             android:drawablePadding="8dp"
-            android:drawableTint="@color/home_coral"
+            android:drawableTint="@color/home_coral_fill"
             android:focusable="true"
             android:fontFamily="@font/cairo_bold"
             android:gravity="center"
             android:includeFontPadding="false"
             android:paddingHorizontal="14dp"
             android:text="@string/archive_delete_forever"
-            android:textColor="@color/home_coral"
+            android:textColor="@color/home_coral_fill"
             android:textSize="13.5sp"
             android:layout_marginStart="10dp" />
 

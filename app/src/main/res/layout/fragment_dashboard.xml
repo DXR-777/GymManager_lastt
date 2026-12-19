@@ -305,14 +305,14 @@
                             <ImageView
                                 style="@style/HomePanelTile"
                                 android:src="@drawable/ic_ds_users"
-                                app:tint="@color/home_blue" />
+                                app:tint="@color/home_blue_fill" />
 
                             <LinearLayout style="@style/HomePanelText">
 
                                 <TextView
                                     android:id="@+id/tvActiveMembersCount"
                                     style="@style/HomePanelNumber"
-                                    android:textColor="@color/home_blue"
+                                    android:textColor="@color/home_blue_fill"
                                     tools:text="86" />
 
                                 <TextView
@@ -334,14 +334,14 @@
                             <ImageView
                                 style="@style/HomePanelTile"
                                 android:src="@drawable/ic_ds_receipt"
-                                app:tint="@color/home_coral" />
+                                app:tint="@color/home_coral_fill" />
 
                             <LinearLayout style="@style/HomePanelText">
 
                                 <TextView
                                     android:id="@+id/tvUnpaidCount"
                                     style="@style/HomePanelNumber"
-                                    android:textColor="@color/home_coral"
+                                    android:textColor="@color/home_coral_fill"
                                     tools:text="7" />
 
                                 <TextView
@@ -363,14 +363,14 @@
                             <ImageView
                                 style="@style/HomePanelTile"
                                 android:src="@drawable/ic_ds_clock"
-                                app:tint="@color/home_lav" />
+                                app:tint="@color/home_lav_fill" />
 
                             <LinearLayout style="@style/HomePanelText">
 
                                 <TextView
                                     android:id="@+id/tvExpiringSoonCount"
                                     style="@style/HomePanelNumber"
-                                    android:textColor="@color/home_lav"
+                                    android:textColor="@color/home_lav_fill"
                                     tools:text="5" />
 
                                 <TextView

@@ -428,7 +428,7 @@ class MemberDetailActivity : AppCompatActivity() {
         binding.tvDaysUnit.setTextSize(
             android.util.TypedValue.COMPLEX_UNIT_SP, if (number != null) 14f else 22f
         )
-        binding.tvDaysUnit.setTextColor(getColor(R.color.home_ink))
+        binding.tvDaysUnit.setTextColor(getColor(R.color.home_on_dark))
         val lp = binding.tvDaysUnit.layoutParams as android.widget.LinearLayout.LayoutParams
         lp.bottomMargin = if (number != null) (8 * resources.displayMetrics.density).toInt() else 0
         binding.tvDaysUnit.layoutParams = lp
@@ -548,6 +548,7 @@ class MemberDetailActivity : AppCompatActivity() {
                 }
                 // تجديد بتدرّج عند الإلحاح، وبزر زجاجي هادئ عندما يكون كل شيء سليماً.
                 btn.setBackgroundResource(if (urgent) R.drawable.bg_home_cta else R.drawable.bg_detail_btn_glass)
+                btn.setTextColor(getColor(if (urgent) R.color.home_on_dark else R.color.home_ink))
                 btn.setText(R.string.detail_action_renew_short)
                 btn.setOnSingleClickListener { openRenew() }
             }

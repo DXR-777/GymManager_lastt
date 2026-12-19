@@ -86,7 +86,7 @@
                 android:importantForAccessibility="no"
                 android:padding="9dp"
                 android:src="@drawable/ic_ds_clock"
-                app:tint="@color/home_lav" />
+                app:tint="@color/home_lav_fill" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -129,7 +129,7 @@
                 android:importantForAccessibility="no"
                 android:padding="9dp"
                 android:src="@drawable/ic_ds_receipt"
-                app:tint="@color/home_coral" />
+                app:tint="@color/home_coral_fill" />
 
             <LinearLayout
                 android:layout_width="0dp"

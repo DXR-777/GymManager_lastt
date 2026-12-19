@@ -153,11 +153,11 @@ class RevenueFragment : Fragment() {
             when {
                 pct > 0 -> {
                     delta.text = getString(R.string.rev_delta_up, pct, vs)
-                    delta.setTextColor(ContextCompat.getColor(ctx, R.color.home_mint))
+                    delta.setTextColor(ContextCompat.getColor(ctx, R.color.home_mint_fill))
                 }
                 pct < 0 -> {
                     delta.text = getString(R.string.rev_delta_down, -pct, vs)
-                    delta.setTextColor(ContextCompat.getColor(ctx, R.color.home_coral))
+                    delta.setTextColor(ContextCompat.getColor(ctx, R.color.home_coral_fill))
                 }
                 else -> {
                     delta.text = getString(R.string.rev_delta_flat, vs)
@@ -448,7 +448,7 @@ class RevenueFragment : Fragment() {
         )
         val ctx = requireContext()
         val selColor = ContextCompat.getColor(ctx, R.color.white)
-        val idleColor = ContextCompat.getColor(ctx, R.color.home_seg_text)
+        val idleColor = ContextCompat.getColor(ctx, R.color.rev_seg_text)
         val indicator = binding.revSegIndicator
         val row = binding.revSegRow
 
@@ -594,11 +594,11 @@ class RevenueFragment : Fragment() {
             when {
                 pct > 0 -> {
                     binding.revTvDelta.text = getString(R.string.rev_delta_up, pct, vs)
-                    binding.revTvDelta.setTextColor(ContextCompat.getColor(ctx, R.color.home_mint))
+                    binding.revTvDelta.setTextColor(ContextCompat.getColor(ctx, R.color.home_mint_fill))
                 }
                 pct < 0 -> {
                     binding.revTvDelta.text = getString(R.string.rev_delta_down, -pct, vs)
-                    binding.revTvDelta.setTextColor(ContextCompat.getColor(ctx, R.color.home_coral))
+                    binding.revTvDelta.setTextColor(ContextCompat.getColor(ctx, R.color.home_coral_fill))
                 }
                 else -> {
                     binding.revTvDelta.text = getString(R.string.rev_delta_flat, vs)

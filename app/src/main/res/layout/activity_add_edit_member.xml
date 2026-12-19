@@ -523,7 +523,7 @@
                         android:background="@drawable/bg_home_tile"
                         android:padding="10dp"
                         android:src="@drawable/ic_wallet_minimal"
-                        app:tint="@color/home_lav" />
+                        app:tint="@color/home_lav_fill" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilPrice"
