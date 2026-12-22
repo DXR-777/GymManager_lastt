@@ -523,7 +523,7 @@
                         android:background="@drawable/bg_home_tile"
                         android:padding="10dp"
                         android:src="@drawable/ic_wallet_minimal"
-                        app:tint="@color/home_lav_fill" />
+                        app:tint="@color/home_lav" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilPrice"
@@ -553,8 +553,8 @@
                             android:paddingEnd="0dp"
                             android:paddingBottom="0dp"
                             android:textAlignment="center"
-                            android:textColor="@color/home_on_dark"
-                            android:textColorHint="@color/home_on_dark_mute"
+                            android:textColor="@color/home_ink"
+                            android:textColorHint="@color/home_mute"
                             android:textSize="28sp" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -659,7 +659,7 @@
                                     android:layout_marginEnd="4dp"
                                     android:importantForAccessibility="no"
                                     android:src="@drawable/ic_calendar_plus2"
-                                    app:tint="@color/home_on_dark_mute" />
+                                    app:tint="@color/home_mute" />
 
                                 <TextView
                                     style="@style/Text.Form.Caption"
@@ -695,7 +695,7 @@
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_forward"
-                                app:tint="@color/home_on_dark_mute" />
+                                app:tint="@color/home_mute" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -719,7 +719,7 @@
                                     android:layout_marginEnd="4dp"
                                     android:importantForAccessibility="no"
                                     android:src="@drawable/ic_calendar_check2"
-                                    app:tint="@color/home_on_dark_mute" />
+                                    app:tint="@color/home_mute" />
 
                                 <TextView
                                     style="@style/Text.Form.Caption"

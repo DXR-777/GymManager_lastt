@@ -48,6 +48,10 @@
     <color name="home_ghost_stroke">#47FFFFFF</color>
     <color name="home_ghost_bar">#1AFFFFFF</color>
     <color name="home_empty_fade">#E60A0B1E</color>
+    <color name="home_empty_chip_vio">#477C4DE8</color>
+    <color name="home_empty_chip_crim">#40D63A56</color>
+    <color name="home_empty_chip_crim_text">#FFD0DA</color>
+    <color name="home_empty_chip_stroke">#24FFFFFF</color>
     <color name="home_empty_day_fill">#0DFFFFFF</color>
     <color name="home_empty_day_stroke">#14FFFFFF</color>
     <color name="home_empty_dot_off">#26FFFFFF</color>
@@ -72,6 +76,8 @@
     <color name="rev_tile_fill">#0FFFFFFF</color>
     <color name="rev_tile_stroke">#1AFFFFFF</color>
     <color name="rev_picker_surface">#FF15163A</color>
+    <color name="home_bg_deep">#0A0B1E</color>
+    <color name="card_shadow">#00000000</color>
     <color name="st5_tone_neutral">#C9CDEB</color>
     <color name="st5_tone_warning">#F2B84B</color>
     <color name="st5_tone_danger">#FF7A8A</color>
@@ -219,4 +225,16 @@
     <color name="rev_seg_fill">#660E0A2E</color>
     <color name="rev_seg_stroke">#29FFFFFF</color>
     <color name="rev_seg_text">#F0DFF6</color>
+    <color name="ring_track">#1FFFFFFF</color>
+    <color name="ring_fill">#12FFFFFF</color>
+    <color name="ring_check">#FFFFFF</color>
+    <color name="lock_hi">#F4F5FF</color>
+    <color name="lock_mid">#9AA0C8</color>
+    <color name="lock_lo">#EDEEFA</color>
+    <color name="empty_day_stroke">#4DFFFFFF</color>
+    <color name="st5_value">#B4B9DB</color>
+    <color name="st5_value_cur">#B9BEDE</color>
+    <color name="st5_thumb_off">#FFFFFF</color>
+    <color name="glow_accent_softer">#1AF2545B</color>
+    <color name="glow_purple_softer">#1A8B5CF6</color>
 </resources>

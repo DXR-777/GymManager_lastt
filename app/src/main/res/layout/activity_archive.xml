@@ -83,14 +83,14 @@
                 android:clickable="true"
                 android:drawableStart="@drawable/ic_restore"
                 android:drawablePadding="6dp"
-                android:drawableTint="@color/home_mint_fill"
+                android:drawableTint="@color/home_mint"
                 android:focusable="true"
                 android:fontFamily="@font/cairo_bold"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="14dp"
                 android:text="@string/archive_restore_all"
-                android:textColor="@color/home_mint_fill"
+                android:textColor="@color/home_mint"
                 android:textSize="12.5sp"
                 android:visibility="gone" />
         </LinearLayout>

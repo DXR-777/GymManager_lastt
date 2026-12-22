@@ -13,11 +13,11 @@
     <color name="rev_bar_today_top">#FF9DB8</color>
     <color name="rev_bar_today_bottom">#9E7CFF</color>
 
-    <color name="rev_grid_dot">#2A1A2050</color>
+    <color name="rev_grid_dot">#2A4A3A7A</color>
     <color name="rev_avg_line">#B30B7A55</color>
     <color name="rev_tip_fill">#FF211E4D</color>
     <color name="rev_tip_stroke">#FFFFFFFF</color>
 
-    <color name="rev_row_sel_fill">#141A2050</color>
-    <color name="rev_row_sel_stroke">#33414A80</color>
+    <color name="rev_row_sel_fill">#144A3A7A</color>
+    <color name="rev_row_sel_stroke">#334A3A7A</color>
 </resources>

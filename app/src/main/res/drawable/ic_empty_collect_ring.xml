@@ -9,7 +9,7 @@
     <path
         android:pathData="M39,39m-32,0a32,32 0,1 0,64 0a32,32 0,1 0,-64 0"
         android:fillColor="#00000000"
-        android:strokeColor="#1FFFFFFF"
+        android:strokeColor="@color/ring_track"
         android:strokeWidth="5"/>
     <path
         android:pathData="M39,39m-32,0a32,32 0,1 0,64 0a32,32 0,1 0,-64 0"
@@ -26,11 +26,11 @@
     </path>
     <path
         android:pathData="M39,39m-21,0a21,21 0,1 0,42 0a21,21 0,1 0,-42 0"
-        android:fillColor="#12FFFFFF"/>
+        android:fillColor="@color/ring_fill"/>
     <path
         android:pathData="M29,40 L36,47 L50,32"
         android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="@color/ring_check"
         android:strokeWidth="3.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"/>
