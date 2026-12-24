@@ -21,6 +21,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.gympro.manager.BuildConfig
 import com.gympro.manager.GymApplication
+import com.gympro.manager.data.local.entities.GymSettingsEntity
 import com.gympro.manager.data.repository.GymRepository
 import com.gympro.manager.R
 import com.gympro.manager.databinding.DialogCurrencyPickerBinding
@@ -32,6 +33,7 @@ import com.gympro.manager.ui.archive.ArchiveActivity
 import com.gympro.manager.utils.BackupManager
 import com.gympro.manager.utils.AutoBackupRunner
 import com.gympro.manager.utils.BackupPrefs
+import com.gympro.manager.utils.PhoneFiles
 import android.text.format.DateUtils as AndroidDateUtils
 import com.gympro.manager.utils.limitDecimalPlaces
 import com.gympro.manager.utils.setOnSingleClickListener
@@ -99,23 +101,6 @@ class SettingsFragment : Fragment() {
         if (uri != null) previewRestore(uri, null)
     }
 
-    private var pendingTreeUri: android.net.Uri? = null
-
-    private val folderLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri == null) {
-            if (_binding != null) refreshAutoBackupUi()
-            return@registerForActivityResult
-        }
-        requireContext().contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        )
-        pendingTreeUri = uri
-        showBackupPasswordDialog(allowSkip = false, onCancel = { refreshAutoBackupUi() }) { password ->
-            enableAutoBackup(uri, password)
-        }
-    }
-
     /** الإجراء الأمني الجاري تنفيذه عبر LockActivity — يحدد ما يحدث عند نجاحها. */
     private enum class LockAction { ENABLE, DISABLE, CHANGE, NEW_RECOVERY }
     private var pendingLockAction: LockAction? = null
@@ -181,14 +166,12 @@ class SettingsFragment : Fragment() {
             launchConsent = { cloudConsentLauncher.launch(it) }
         ).also { it.bind() }
         requireActivity().setupClearFocusOnOutsideTouch(view)
-        loadSettings()
 
         // بطاقة النادي: «تعديل» والصورة والاسم والأسعار كلها تفتح ورقة «بيانات النادي» الموحّدة.
         pagesController?.onPhotoChanged = { clubSheet?.refreshPhoto() }
         binding.btnEditClub.setOnSingleClickListener { openClubSheet(null) }
         binding.ivGymPhoto.setOnSingleClickListener { openClubSheet(null) }
-        binding.btnBannerBackup.setOnSingleClickListener { backupNow() }
-        binding.btnBackupOffPhone.setOnSingleClickListener { backupNow() }
+        binding.btnBackupNow.setOnSingleClickListener { backupNow() }
         binding.bannerSyncError.setOnClickListener { binding.btnCloudSyncNow.performClick() }
         binding.tvTrashDays.text = getString(R.string.st3_days_value, GymRepository.ARCHIVE_RETENTION_DAYS)
         binding.tvAboutVersion.text = BuildConfig.VERSION_NAME
@@ -207,14 +190,12 @@ class SettingsFragment : Fragment() {
         binding.etWeeklyPrice.limitDecimalPlaces(2)
         binding.etMonthlyPrice.limitDecimalPlaces(2)
 
-        binding.btnBackupNow.setOnSingleClickListener { backupNow() }
-        binding.btnAutoBackupFolder.setOnSingleClickListener { folderLauncher.launch(BackupPrefs.treeUri(requireContext())) }
         refreshAutoBackupUi()
         // "*/*": الملف المشفّر .gymbak نوعه octet-stream فلا يظهر في منتقي JSON فقط؛ المحتوى يُتحقق منه عند القراءة.
         binding.btnRestoreBackup.setOnSingleClickListener { restoreLauncher.launch(arrayOf("*/*")) }
         binding.rowUndoRestore.setOnSingleClickListener { confirmUndoRestore() }
         refreshUndoRestoreRow()
-        binding.btnExportCsv.setOnSingleClickListener { exportCsv() }
+        binding.btnExportCsv.setOnSingleClickListener { exportMembers() }
         binding.btnOpenArchive.setOnSingleClickListener { startActivity(Intent(requireContext(), ArchiveActivity::class.java)) }
         binding.btnAbout.setOnSingleClickListener { showAbout() }
         binding.btnOpenNotificationSettings.setOnSingleClickListener {
@@ -343,6 +324,21 @@ class SettingsFragment : Fragment() {
         ).show()
     }
 
+    // هنا (بعد استعادة حالة العرض وقبل أول رسم) حتى لا تطغى الحالة المستعادة على القيم المحفوظة.
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        val cached = repository.cachedSettings
+        if (cached != null) bindSettings(cached) else loadSettings()
+    }
+
+    /** يضع المفاتيح في موضعها النهائي مباشرة دون حركة انزلاق. */
+    private fun snapSwitches() = with(binding) {
+        listOf(
+            switchNotifyExpiry, switchNotifyUnpaid, switchHideAmounts, switchAppLock,
+            switchBiometric, switchSecureScreen, switchAutoBackup
+        ).forEach { it.jumpDrawablesToCurrentState() }
+    }
+
     override fun onResume() {
         super.onResume()
         // يُعاد الفحص في كل onResume لا onViewCreated فقط — راجع البند 20: المستخدم قد
@@ -352,6 +348,7 @@ class SettingsFragment : Fragment() {
         updateNotificationsDisabledWarning()
         refreshSecurityUi()
         refreshBackupGuard()
+        snapSwitches()
     }
 
     /**
@@ -661,40 +658,45 @@ class SettingsFragment : Fragment() {
 
     private fun loadSettings() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val settings = repository.getSettingsOnce()
-            binding.etGymName.setText(settings.gymName)
-            // يُطابَق رمز العملة المحفوظ مع إحدى الخيارات الثلاثة كي يظهر مختاراً في
-            // المنتقي؛ لو كان رمزاً حراً قديماً (من قبل هذا الإصلاح) لا يطابق أياً
-            // منها، يبقى selectedCurrency فارغاً لكن يظل معروضاً كما هو دون فرض
-            // قيمة مختلفة على المستخدم قبل أن يفتح المنتقي بنفسه.
-            selectedCurrency = currencyOptions.firstOrNull { it.symbol == settings.currencySymbol }
-            binding.etCurrency.setText(settings.currencySymbol)
-            binding.etDailyPrice.setText(settings.dailyPrice.toCleanString())
-            binding.etWeeklyPrice.setText(settings.weeklyPrice.toCleanString())
-            binding.etMonthlyPrice.setText(settings.monthlyPrice.toCleanString())
-            updatePriceSuffixes()
-
-            when (settings.whatsappPrefix) {
-                "+970" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix970)
-                "+972" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix972)
-                else -> binding.rgWhatsappPrefix.check(R.id.rbPrefixAuto)
-            }
-
-            binding.switchNotifyExpiry.isChecked = settings.notifyExpiry
-            expiryDays = settings.expiryDays.takeIf { it == 1 || it == 3 || it == 7 } ?: 3
-            refreshRows()
-            updateExpiryDaysVisibility()
-            binding.switchNotifyUnpaid.isChecked = settings.notifyUnpaid
-            binding.switchHideAmounts.isChecked = settings.hideAmounts && AppLockManager.isEnabled()
-            // تُربط المستمعات بعد ضبط القيم الأولية حتى لا يُحفظ التحميل نفسه كتعديل.
-            binding.switchNotifyExpiry.setOnCheckedChangeListener { _, _ ->
-                updateExpiryDaysVisibility()
-                scheduleAutoSave()
-            }
-            binding.switchNotifyUnpaid.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
-            binding.switchHideAmounts.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
-            settingsLoaded = true
+            bindSettings(repository.getSettingsOnce())
         }
+    }
+
+    private fun bindSettings(settings: GymSettingsEntity) {
+        settingsLoaded = false // تعبئة القيم ليست تعديلاً من المستخدم
+        binding.etGymName.setText(settings.gymName)
+        // يُطابَق رمز العملة المحفوظ مع إحدى الخيارات الثلاثة كي يظهر مختاراً في
+        // المنتقي؛ لو كان رمزاً حراً قديماً (من قبل هذا الإصلاح) لا يطابق أياً
+        // منها، يبقى selectedCurrency فارغاً لكن يظل معروضاً كما هو دون فرض
+        // قيمة مختلفة على المستخدم قبل أن يفتح المنتقي بنفسه.
+        selectedCurrency = currencyOptions.firstOrNull { it.symbol == settings.currencySymbol }
+        binding.etCurrency.setText(settings.currencySymbol)
+        binding.etDailyPrice.setText(settings.dailyPrice.toCleanString())
+        binding.etWeeklyPrice.setText(settings.weeklyPrice.toCleanString())
+        binding.etMonthlyPrice.setText(settings.monthlyPrice.toCleanString())
+        updatePriceSuffixes()
+
+        when (settings.whatsappPrefix) {
+            "+970" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix970)
+            "+972" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix972)
+            else -> binding.rgWhatsappPrefix.check(R.id.rbPrefixAuto)
+        }
+
+        binding.switchNotifyExpiry.isChecked = settings.notifyExpiry
+        expiryDays = settings.expiryDays.takeIf { it == 1 || it == 3 || it == 7 } ?: 3
+        refreshRows()
+        updateExpiryDaysVisibility()
+        binding.switchNotifyUnpaid.isChecked = settings.notifyUnpaid
+        binding.switchHideAmounts.isChecked = settings.hideAmounts && AppLockManager.isEnabled()
+        // تُربط المستمعات بعد ضبط القيم الأولية حتى لا يُحفظ التحميل نفسه كتعديل.
+        binding.switchNotifyExpiry.setOnCheckedChangeListener { _, _ ->
+            updateExpiryDaysVisibility()
+            scheduleAutoSave()
+        }
+        binding.switchNotifyUnpaid.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
+        binding.switchHideAmounts.setOnCheckedChangeListener { _, _ -> scheduleAutoSave() }
+        snapSwitches()
+        settingsLoaded = true
     }
 
     /** يؤجّل الحفظ 600ms ليُجمَّع أكثر من تغيير متتالٍ في حفظة واحدة. */
@@ -859,9 +861,8 @@ class SettingsFragment : Fragment() {
         d.show()
     }
 
-    private fun enableAutoBackup(uri: android.net.Uri, password: CharArray?) {
+    private fun enableAutoBackup(password: CharArray?) {
         val ctx = requireContext().applicationContext
-        BackupPrefs.setTree(ctx, uri)
         BackupPrefs.setPassword(ctx, password)
         password?.fill('\u0000')
         BackupPrefs.setAutoEnabled(ctx, true)
@@ -883,15 +884,12 @@ class SettingsFragment : Fragment() {
         binding.switchAutoBackup.isChecked = enabled
         binding.switchAutoBackup.setOnCheckedChangeListener { _, checked ->
             if (checked) {
-                folderLauncher.launch(BackupPrefs.treeUri(ctx))
+                showBackupPasswordDialog(allowSkip = false, onCancel = { refreshAutoBackupUi() }) { enableAutoBackup(it) }
             } else {
                 BackupPrefs.disableAuto(ctx)
                 refreshAutoBackupUi()
             }
         }
-        binding.btnAutoBackupFolder.setText(
-            if (BackupPrefs.treeUri(ctx) != null) R.string.auto_backup_change_folder else R.string.auto_backup_choose_folder
-        )
         val last = BackupPrefs.lastBackupAt(ctx)
         binding.tvAutoBackupStatus.text = when {
             BackupPrefs.lastError(ctx) == "no_password" -> getString(R.string.auto_backup_status_no_password)
@@ -908,29 +906,18 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    /**
-     * "لا توجد نسخة خارج الهاتف": النسخ التلقائية تُحفظ في مجلد على الهاتف نفسه، فإن ضاع الهاتف أو
-     * حُذف التطبيق ضاعت معه. لذلك يظهر تنبيه علوي وبطاقة داخل قسم النسخ حتى يشارك المستخدم نسخة
-     * (واتساب/بريد/Drive…) خلال آخر 30 يوماً. يحسب التطبيق «المشاركة» لا «اكتمال الإرسال» لأن النظام لا يخبره بذلك.
-     */
+    /** سطر الحالة تحت عنوان القسم: كهرماني حتى تُرسل نسخة خارج الهاتف، ثم أخضر مع تاريخها. */
     private fun refreshBackupGuard() {
         if (_binding == null) return
         val ctx = requireContext()
         val last = BackupPrefs.lastSharedAt(ctx)
         val stale = last == 0L || System.currentTimeMillis() - last > BackupPrefs.EXTERNAL_COPY_MAX_AGE_MS
-        binding.bannerNoBackup.visibleIf(stale)
-        if (stale) {
-            binding.tvBackupNeedText.setText(R.string.st3_bk_need_text)
-            binding.containerBackupNeed.setBackgroundResource(R.drawable.bg_warning_banner)
-            binding.tvDataStatus.setText(R.string.st3_bk_phone_only)
-            binding.tvDataStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.home_mute))
-        } else {
-            val date = formatBackupTime(last)
-            binding.tvBackupNeedText.text = getString(R.string.st3_bk_ok_text, date)
-            binding.containerBackupNeed.setBackgroundResource(R.drawable.st_bg_icon_sq)
-            binding.tvDataStatus.text = getString(R.string.st3_bk_external_last, date)
-            binding.tvDataStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.home_mint))
-        }
+        binding.tvDataStatus.text =
+            if (stale) getString(R.string.st3_bk_phone_only)
+            else getString(R.string.st3_bk_external_last, formatBackupTime(last))
+        binding.tvDataStatus.setTextColor(
+            androidx.core.content.ContextCompat.getColor(ctx, if (stale) R.color.backup_warn else R.color.home_mint)
+        )
     }
 
     private fun runBackup(password: CharArray?) {
@@ -946,7 +933,6 @@ class SettingsFragment : Fragment() {
                     SnackType.SUCCESS
                 )
                 BackupManager.shareBackupFile(requireContext(), file)
-                BackupPrefs.markShared(requireContext())
                 if (_binding != null) { refreshAutoBackupUi(); refreshBackupGuard() }
             } catch (e: Exception) {
                 view?.showSnack(getString(R.string.settings_backup_error), SnackType.ERROR)
@@ -1001,7 +987,7 @@ class SettingsFragment : Fragment() {
                 view?.showSnack(getString(R.string.backup_wrong_password), SnackType.ERROR)
                 askPassword = true
             } catch (e: Exception) {
-                view?.showSnack(e.message ?: getString(R.string.settings_restore_error), SnackType.ERROR)
+                showInvalidFileDialog()
             } finally {
                 setBusy(false)
                 hideBackupProgress()
@@ -1009,6 +995,17 @@ class SettingsFragment : Fragment() {
             if (askPassword) promptRestorePassword(uri)
             else if (preview != null && _binding != null) confirmRestore(preview, currentMembers, currentSubs)
         }
+    }
+
+    private fun showInvalidFileDialog() {
+        if (_binding == null) return
+        com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_info, com.gympro.manager.ui.St5Dialog.Tone.WARNING)
+            .title(R.string.restore_invalid_title)
+            .message(R.string.restore_invalid_message)
+            .primary(R.string.restore_pick_another) { restoreLauncher.launch(arrayOf("*/*")); true }
+            .secondary(R.string.action_cancel)
+            .show()
     }
 
     /** الخطوة 2: يرى المستخدم ما سيُستبدل بما (التاريخ والأعداد) قبل أن يوافق. */
@@ -1117,42 +1114,37 @@ class SettingsFragment : Fragment() {
             .show()
     }
 
-    /**
-     * البند 25: كان الضغط يُصدّر النشطين فقط بلا أي خيار — الآن نسأل صراحة إن كان
-     * يريد تضمين المؤرشفين/المحذوفين أيضاً (مثلاً لأرشفة محاسبية كاملة قبل تغيير
-     * الهاتف) قبل بناء الملف.
-     */
-    private fun exportCsv() {
-        com.gympro.manager.ui.St5Dialog(requireContext())
+    /** سؤال واحد واضح: أين يذهب ملف Excel؟ */
+    private fun exportMembers() {
+        val dialog = com.gympro.manager.ui.St5Dialog(requireContext())
             .icon(R.drawable.ic_st5_export)
-            .title(R.string.settings_export_include_archived)
-            .primary(R.string.settings_export_include_archived_action) { exportCsv(includeArchived = true); true }
-            .secondary(R.string.settings_export_active_only) { exportCsv(includeArchived = false) }
-            .show()
+            .title(R.string.settings_export_excel)
+            .message(R.string.export_message)
+        if (PhoneFiles.canUseDownloads) {
+            dialog.primary(R.string.export_save_phone) { exportMembers(toPhone = true); true }
+                .secondary(R.string.export_send) { exportMembers(toPhone = false) }
+        } else {
+            dialog.primary(R.string.export_send) { exportMembers(toPhone = false); true }
+                .secondary(R.string.action_cancel)
+        }
+        dialog.show()
     }
 
-    /**
-     * البند 32: كانت هذه الدالة بلا أي try/catch إطلاقاً — على عكس restoreFromUri
-     * أعلاه المُغلَّفة بمعالجة أخطاء صريحة (راجع catch block في showRestorePicker)،
-     * فأي فشل هنا (تخزين ممتلئ، صلاحيات كتابة، خطأ قراءة من قاعدة البيانات...) كان
-     * يتسبب بانهيار صامت للتطبيق (Crash) بدل رسالة واضحة للمستخدم. الآن تُعالَج
-     * الأخطاء بنفس النمط تماماً: toast برسالة الخطأ عند الفشل، و finally يضمن أن
-     * setBusy(false) يُنفَّذ دائماً حتى لا تبقى الأزرار معطّلة إلى الأبد بعد استثناء.
-     */
-    private fun exportCsv(includeArchived: Boolean) {
+    private fun exportMembers(toPhone: Boolean) {
         setBusy(true)
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val members = repository.observeActiveMembers("").first()
-                val archivedMembers = if (includeArchived) {
-                    repository.observeDeletedMembers("").first()
+                val file = BackupManager.exportMembersXlsx(requireContext(), members)
+                val mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                if (toPhone && PhoneFiles.canUseDownloads) {
+                    PhoneFiles.saveToDownloads(requireContext(), file, mime)
+                    view?.showSnack(getString(R.string.export_saved), SnackType.SUCCESS)
                 } else {
-                    emptyList()
+                    BackupManager.shareFile(requireContext(), file, mime)
                 }
-                val file = BackupManager.exportMembersCsv(requireContext(), members, archivedMembers)
-                BackupManager.shareFile(requireContext(), file, "text/csv")
             } catch (e: Exception) {
-                view?.showSnack(e.message ?: getString(R.string.settings_export_csv_error), SnackType.ERROR)
+                view?.showSnack(getString(R.string.settings_export_csv_error), SnackType.ERROR)
             } finally {
                 setBusy(false)
             }

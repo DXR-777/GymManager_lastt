@@ -174,6 +174,12 @@ class MainActivity : AppCompatActivity() {
         if (inset != navInsetPx) {
             navInsetPx = inset
             applyNavInset(binding.fragmentContainer)
+            // post: تغيير القياس أثناء تمرير التخطيط قد يُتجاهل
+            binding.dockScrim.post {
+                binding.dockScrim.layoutParams = binding.dockScrim.layoutParams.apply {
+                    height = inset + (24 * resources.displayMetrics.density).toInt()
+                }
+            }
         }
     }
 
@@ -304,6 +310,7 @@ class MainActivity : AppCompatActivity() {
         if (hidden == dockHiddenForKeyboard) return
         dockHiddenForKeyboard = hidden
         refreshFab()
+        binding.dockScrim.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
         val dock = binding.dock
         dock.animate().cancel()
         val d = resources.displayMetrics.density
@@ -372,6 +379,14 @@ class MainActivity : AppCompatActivity() {
         // في أندرويد 15+ شريط الحالة شفاف، فيأخذ لونه من خلفية الجذر.
         binding.root.setBackgroundColor(barColor)
         window.navigationBarColor = barColor
+        binding.dockScrim.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 0),
+                androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 230),
+                barColor
+            )
+        )
         val lightBars = resources.getBoolean(R.bool.is_light_theme)
         WindowCompat.getInsetsController(window, binding.root).apply {
             isAppearanceLightStatusBars = lightBars

@@ -28,8 +28,6 @@
         android:fillViewport="true"
         android:overScrollMode="always"
         android:scrollbars="none"
-        android:requiresFadingEdge="vertical"
-        android:fadingEdgeLength="24dp"
         android:tag="nav_inset_target">
 
         <com.gympro.manager.ui.widgets.MaxWidthFrameLayout
@@ -105,8 +103,8 @@
 
                         <FrameLayout
                             android:id="@+id/btnBell"
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_home_bell"
                             android:clickable="true"
                             android:contentDescription="@string/home_notifications"
@@ -188,16 +186,25 @@
                             android:text="@string/home_revenue_day"
                             android:textColor="@color/home_hero_title"
                             android:textSize="14sp" />
-        <LinearLayout android:id="@+id/segPeriod" android:layout_width="180dp" android:layout_height="wrap_content" android:background="@drawable/bg_home_seg" android:padding="3dp">
+        <LinearLayout android:id="@+id/segPeriod" android:layout_width="180dp" android:layout_height="wrap_content" android:background="@drawable/bg_home_seg_touch" android:paddingHorizontal="3dp" android:paddingVertical="0dp">
             <TextView
                                 android:id="@+id/segDay"
                                 style="@style/HomeSegItem"
+                                android:layout_height="48dp"
+                                android:paddingVertical="0dp"
+                                android:background="@drawable/bg_home_seg_item_touch"
                                 android:text="@string/home_period_day" /><TextView
                                 android:id="@+id/segWeek"
                                 style="@style/HomeSegItem"
+                                android:layout_height="48dp"
+                                android:paddingVertical="0dp"
+                                android:background="@drawable/bg_home_seg_item_touch"
                                 android:text="@string/home_period_week" /><TextView
                                 android:id="@+id/segMonth"
                                 style="@style/HomeSegItem"
+                                android:layout_height="48dp"
+                                android:paddingVertical="0dp"
+                                android:background="@drawable/bg_home_seg_item_touch"
                                 android:text="@string/home_period_month" />
         </LinearLayout>
     </LinearLayout>
@@ -376,8 +383,8 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="28dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="2dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -402,6 +409,9 @@
                     <TextView
                         android:id="@+id/btnViewAllExpiring"
                         style="@style/HomeViewAll"
+                        android:minHeight="48dp"
+                        android:minWidth="48dp"
+                        android:gravity="center"
                         android:text="@string/dashboard_view_all" />
                 </LinearLayout>
 
@@ -810,8 +820,8 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="28dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="2dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -836,6 +846,9 @@
                     <TextView
                         android:id="@+id/btnViewAllUnpaid"
                         style="@style/HomeViewAll"
+                        android:minHeight="48dp"
+                        android:minWidth="48dp"
+                        android:gravity="center"
                         android:text="@string/dashboard_view_all" />
                 </LinearLayout>
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- مساحة لمس 48dp مع إبقاء الشكل المرئي أصغر -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/bg_home_seg"
+    android:insetTop="4dp"
+    android:insetBottom="4dp" />

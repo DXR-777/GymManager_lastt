@@ -33,4 +33,5 @@
     <color name="brand_accent_text">#F05A74</color>
     <color name="icon_default">#FFFFFF</color>
     <color name="ripple_neutral">#33FFFFFF</color>
+    <color name="backup_warn">#F2B84B</color>
 </resources>

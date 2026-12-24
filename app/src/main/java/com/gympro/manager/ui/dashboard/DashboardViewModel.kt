@@ -27,6 +27,8 @@ data class DashboardUiState(
     val isLoaded: Boolean = false,
     /** أيام متبقية لأقرب انتهاء اشتراك بين الأعضاء النشطين؛ null إن لم يوجد نشط. */
     val nextExpiryDays: Int? = null,
+    /** مدة التذكير المختارة في الإعدادات (1 أو 3 أو 7). */
+    val expiryDays: Int = 3,
     val todayRevenue: Double = 0.0,
     val period: RevenuePeriod = RevenuePeriod.DAY,
     /** إيراد الفترة المختارة (اليوم/الأسبوع حتى الآن/الشهر حتى الآن). */
@@ -119,8 +121,9 @@ class DashboardViewModel(private val repository: GymRepository) : ViewModel() {
                     // "نشط" = لديه اشتراك بدأ فعلاً ولم ينتهِ بعد (startDate <= اليوم <= endDate).
                     // members.size يعدّ الجميع حتى المنتهين منذ أشهر أو الذين لم يبدأ اشتراكهم بعد — خاطئ.
                     val activeMembers = members.filter { it.isActive(now) }
+                    val expiryDays = (settings?.expiryDays ?: 3).coerceIn(1, 7)
                     val expiring = activeMembers
-                        .filter { DateUtils.isExpiringSoon(it.endDate!!, 3, now) }
+                        .filter { DateUtils.isExpiringSoon(it.endDate!!, expiryDays, now) }
                         .sortedBy { it.endDate }
                     val unpaid = members.filter { it.isUnpaid() }
                     val todayRevenue = repository.revenueToday()
@@ -133,6 +136,7 @@ class DashboardViewModel(private val repository: GymRepository) : ViewModel() {
                         activeCount = activeMembers.size,
                         totalCount = members.size,
                         isLoaded = true,
+                        expiryDays = expiryDays,
                         nextExpiryDays = activeMembers.mapNotNull { it.endDate }.minOrNull()
                             ?.let { DateUtils.daysRemaining(it, now) },
                         todayRevenue = todayRevenue,

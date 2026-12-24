@@ -35,13 +35,20 @@ class GymRepository(private val db: AppDatabase) {
 
     // ---------------------------------------------------------------- إعدادات
 
+    /** آخر نسخة معروفة من الإعدادات في الذاكرة، لترسمها الواجهة من أول إطار دون انتظار القاعدة. */
+    @Volatile
+    var cachedSettings: GymSettingsEntity? = null
+
     fun observeSettings(): Flow<GymSettingsEntity?> = settingsDao.observe()
 
     suspend fun getSettingsOnce(): GymSettingsEntity =
         settingsDao.getOnce() ?: GymSettingsEntity()
 
     /** يكتب الكيان كاملاً كما هو. لتعديل بعض الحقول استعمل [updateSettings] لا هذه (تفادياً لدهس تعديل متزامن). */
-    suspend fun saveSettings(settings: GymSettingsEntity) = settingsDao.save(settings)
+    suspend fun saveSettings(settings: GymSettingsEntity) {
+        settingsDao.save(settings)
+        cachedSettings = settings
+    }
 
     /**
      * قراءة الصف الحالي وتعديله وكتابته في معاملة واحدة. بدونها كانت حفظتان متقاطعتان
@@ -49,8 +56,8 @@ class GymRepository(private val db: AppDatabase) {
      * فوق الأولى فيضيع تعديلها بصمت. Room تُسلسل المعاملات فلا يتداخل تعديلان.
      */
     suspend fun updateSettings(transform: (GymSettingsEntity) -> GymSettingsEntity) {
-        db.withTransaction {
-            settingsDao.save(transform(settingsDao.getOnce() ?: GymSettingsEntity()))
+        cachedSettings = db.withTransaction {
+            transform(settingsDao.getOnce() ?: GymSettingsEntity()).also { settingsDao.save(it) }
         }
     }
 

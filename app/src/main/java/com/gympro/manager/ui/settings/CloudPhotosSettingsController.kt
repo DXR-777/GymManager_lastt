@@ -57,6 +57,12 @@ class CloudPhotosSettingsController(
             if (rendering) return@setOnCheckedChangeListener
             if (checked) startEnable() else disable()
         }
+        // حالة المفتاح تأتي من التفضيلات المحفوظة، لا من حالة العرض المستعادة.
+        binding.switchCloudPhotos.isSaveEnabled = false
+        repository.cachedSettings?.let {
+            email = it.googleAccountEmail
+            render()
+        }
         val owner = fragment.viewLifecycleOwner
         owner.lifecycleScope.launch {
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -175,7 +181,11 @@ class CloudPhotosSettingsController(
         binding.tvCloudAvatar.text = email?.take(1)?.uppercase().orEmpty()
         binding.ivCloudAvatar.visibleIf(!signedIn)
         binding.containerCloudPhotos.visibleIf(signedIn)
-        binding.switchCloudPhotos.isChecked = enabled && signedIn
+        // القفز فقط عند تغيّر القيمة برمجياً، كي تبقى حركة ضغطة المستخدم.
+        if (binding.switchCloudPhotos.isChecked != (enabled && signedIn)) {
+            binding.switchCloudPhotos.isChecked = enabled && signedIn
+            binding.switchCloudPhotos.jumpDrawablesToCurrentState()
+        }
         binding.btnCloudSyncNow.visibleIf(enabled && signedIn)
         binding.tvCloudPhotosStatus.visibleIf(enabled && signedIn)
         binding.bannerSyncError.visibleIf(enabled && signedIn && CloudPhotoPrefs.status(context) == CloudPhotoPrefs.STATUS_FAILED)

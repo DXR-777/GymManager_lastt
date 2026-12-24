@@ -256,4 +256,5 @@
 
     <!-- شاشة الإعدادات: لون موحّد لأيقونات الصفوف (بدل خمسة ألوان) -->
     <color name="st_icon">#4F33B5</color>
+    <color name="backup_warn">#A86400</color>
 </resources>

@@ -64,6 +64,13 @@ class ExpiryCheckWorker(
             NotificationHelper.showExpirySummary(applicationContext, notifiedCount)
         }
 
+        if (!settings.notifyExpiry) {
+            // أُوقف التنبيه: لا نترك إشعارات قديمة معلّقة
+            members.forEach { NotificationHelper.cancelExpiryReminder(applicationContext, it.id) }
+            NotificationHelper.showExpirySummary(applicationContext, 0)
+        }
+        if (!settings.notifyUnpaid) NotificationHelper.showUnpaidSummary(applicationContext, 0)
+
         if (settings.notifyUnpaid) {
             val unpaidCount = members.count { it.isUnpaid() }
             NotificationHelper.showUnpaidSummary(applicationContext, unpaidCount)

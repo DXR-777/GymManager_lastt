@@ -152,11 +152,18 @@ object BackupManager {
         }?.forEach { if (it.lastModified() <= cutoff) it.delete() }
     }
 
-    fun shareBackupFile(context: Context, file: File) = shareFile(
-        context,
-        file,
-        if (file.extension.equals("gymbak", ignoreCase = true)) "application/octet-stream" else "application/json"
-    )
+    fun shareBackupFile(context: Context, file: File) {
+        val chosen = android.app.PendingIntent.getBroadcast(
+            context, 0, Intent(context, BackupSharedReceiver::class.java),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        shareFile(
+            context,
+            file,
+            if (file.extension.equals("gymbak", ignoreCase = true)) "application/octet-stream" else "application/json",
+            chosen.intentSender
+        )
+    }
 
     /** تنسيق حجم ملف مقروء للبشر (بايت/كيلوبايت/ميغابايت) — راجع البند 26: كان
      *  حجم الملف الناتج غير معروض إطلاقاً أثناء أو بعد النسخ الاحتياطي/الاستعادة.
@@ -169,14 +176,14 @@ object BackupManager {
         else -> "%.2f ميغابايت".format(Locale.US, bytes / (1024.0 * 1024.0))
     }
 
-    fun shareFile(context: Context, file: File, mimeType: String) {
+    fun shareFile(context: Context, file: File, mimeType: String, onChosen: android.content.IntentSender? = null) {
         val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, null))
+        context.startActivity(Intent.createChooser(intent, null, onChosen))
     }
 
     /** ملخّص نسخة احتياطية قبل تطبيقها — يُعرض للمستخدم ليتأكد أنها النسخة المقصودة. لا يمسّ أي بيانات. */
@@ -354,41 +361,40 @@ object BackupManager {
         return "\"$escaped\""
     }
 
-    suspend fun exportMembersCsv(
+    /** قائمة الأعضاء الحاليين كملف Excel حقيقي. */
+    suspend fun exportMembersXlsx(
         context: Context,
-        members: List<com.gympro.manager.model.MemberListItem>,
-        archivedMembers: List<com.gympro.manager.model.MemberListItem> = emptyList()
-    ): File =
-        withContext(Dispatchers.IO) {
-            val sb = StringBuilder()
-            sb.append("الاسم,رقم الجوال,نوع الاشتراك,تاريخ البدء,تاريخ الانتهاء,السعر,حالة الدفع,طريقة الدفع,اسم المُرسِل,رقم جوال المُرسِل,الحالة\n")
-            fun appendRow(m: com.gympro.manager.model.MemberListItem, statusLabel: String) {
-                val type = m.type?.name ?: "-"
-                val start = m.startDate?.let { DateUtils.formatDateShort(it) } ?: "-"
-                val end = m.endDate?.let { DateUtils.formatDateShort(it) } ?: "-"
-                val price = m.price?.toString() ?: "-"
-                val paid = when (m.lastSubscriptionStatus()) {
-                    com.gympro.manager.model.PaymentStatus.PAID -> "مدفوع"
-                    com.gympro.manager.model.PaymentStatus.PARTIAL -> "جزئي"
-                    com.gympro.manager.model.PaymentStatus.UNPAID -> "غير مدفوع"
-                    null -> "-"
-                }
-                val paymentMethod = m.paymentMethod?.label(context) ?: "-"
-                val senderName = m.senderName ?: "-"
-                val senderPhone = m.senderPhone ?: "-"
-                val fields = listOf(
-                    m.name, m.phone, type, start, end, price, paid,
-                    paymentMethod, senderName, senderPhone, statusLabel
-                )
-                sb.append(fields.joinToString(",") { csvField(it) }).append("\n")
+        members: List<com.gympro.manager.model.MemberListItem>
+    ): File {
+        val header = listOf("الاسم", "رقم الجوال", "نوع الاشتراك", "تاريخ البدء", "تاريخ الانتهاء", "السعر", "حالة الدفع", "طريقة الدفع")
+            .map { XlsxWriter.Cell(it, bold = true) }
+        val rows = members.map { m ->
+            val paid = when (m.lastSubscriptionStatus()) {
+                com.gympro.manager.model.PaymentStatus.PAID -> "مدفوع"
+                com.gympro.manager.model.PaymentStatus.PARTIAL -> "جزئي"
+                com.gympro.manager.model.PaymentStatus.UNPAID -> "غير مدفوع"
+                null -> "-"
             }
-            members.forEach { appendRow(it, "نشط") }
-            archivedMembers.forEach { appendRow(it, "مؤرشف/محذوف") }
-            val timestamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(System.currentTimeMillis())
-            val file = File(backupDir(context), "members_export_$timestamp.csv")
-            file.writeText("\uFEFF" + sb.toString()) // BOM: كي يقرأ Excel العربية
-            file
+            val type = when (m.type?.name) {
+                "DAILY" -> "يومي"
+                "WEEKLY" -> "أسبوعي"
+                "MONTHLY" -> "شهري"
+                "CUSTOM" -> "مخصص"
+                else -> "-"
+            }
+            listOf(
+                XlsxWriter.Cell(m.name),
+                XlsxWriter.Cell(m.phone),
+                XlsxWriter.Cell(type),
+                XlsxWriter.Cell(m.startDate?.let { DateUtils.formatDateShort(it) } ?: "-"),
+                XlsxWriter.Cell(m.endDate?.let { DateUtils.formatDateShort(it) } ?: "-"),
+                XlsxWriter.Cell(m.price?.toString() ?: "-", numericValue = m.price?.toString()?.toDoubleOrNull()),
+                XlsxWriter.Cell(paid),
+                XlsxWriter.Cell(m.paymentMethod?.label(context) ?: "-")
+            )
         }
+        return exportXlsx(context, "members", "الأعضاء", listOf(header) + rows, listOf(24, 16, 14, 14, 14, 10, 12, 14))
+    }
 
     /**
      * تصدير أي تقرير مُجهَّز مسبقاً (صفوف/خلايا) إلى ملف .xlsx حقيقي — راجع البند 24:

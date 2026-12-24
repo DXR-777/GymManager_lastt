@@ -108,7 +108,12 @@ class DashboardFragment : Fragment() {
     private fun showGymPhoto() {
         val file = java.io.File(requireContext().filesDir, "gym_photo.jpg")
         val bitmap = if (file.exists()) android.graphics.BitmapFactory.decodeFile(file.path) else null
-        if (bitmap == null) return
+        if (bitmap == null) {
+            // حُذفت الصورة من الإعدادات: نعيد الخلفية الافتراضية والحرف الأول
+            binding.tvAvatar.setBackgroundResource(R.drawable.bg_home_avatar)
+            binding.tvAvatar.text = viewModel.uiState.value.gymName.trim().firstOrNull()?.uppercase() ?: "؟"
+            return
+        }
         val side = minOf(bitmap.width, bitmap.height)
         val square = android.graphics.Bitmap.createBitmap(
             bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side)
@@ -125,7 +130,6 @@ class DashboardFragment : Fragment() {
             val p = (y / range).coerceIn(0f, 1f)
             b.homeOrbs.translationY = -y * 0.25f
             b.homeHeader.alpha = 1f - p * 0.7f
-            b.homeHeader.translationY = y.coerceAtLeast(0) * 0.3f
         }
     }
 
@@ -216,7 +220,11 @@ class DashboardFragment : Fragment() {
                 state.expiringSoonCount > 0 -> MemberFilter.EXPIRING_SOON
                 else -> null
             }
-            if (filter != null) (activity as? MainActivity)?.openMembersFiltered(filter)
+            if (filter != null) {
+                (activity as? MainActivity)?.openMembersFiltered(filter)
+            } else {
+                android.widget.Toast.makeText(requireContext(), R.string.home_no_alerts, android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -552,6 +560,8 @@ class DashboardFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
+                    // القيمة الابتدائية ليست بيانات حقيقية: يبقى هيكل التحميل حتى أول قراءة من القاعدة
+                    if (!state.isLoaded) return@collect
                     if (isFirstLoad) {
                         isFirstLoad = false
                         entrancePending = true
@@ -598,6 +608,11 @@ class DashboardFragment : Fragment() {
                         )
                     }
                     binding.chipCollected.visibleIf(state.activeCount > 0)
+                    // علامات الأيام الآمنة لا تتجاوز فترة التذكير المفحوصة فعلاً
+                    listOf(binding.dayChip0, binding.dayChip1, binding.dayChip2, binding.dayChip3, binding.dayChip4)
+                        .forEachIndexed { day, chip ->
+                            chip.visibility = if (day <= state.expiryDays) View.VISIBLE else View.INVISIBLE
+                        }
                     emptyMotion?.refresh()
 
                     refreshNotificationNudges()
@@ -715,7 +730,10 @@ class DashboardFragment : Fragment() {
     }
 
     override fun onResume() {
-        if (view != null) showGymPhoto()
+        if (view != null) {
+            showGymPhoto()
+            setupGreeting()
+        }
         super.onResume()
         // عودة من حوار الإذن أو إعدادات النظام: حدّث الجرس والبطاقة فوراً
         if (_binding != null && !isHidden) refreshNotificationNudges()
@@ -728,7 +746,10 @@ class DashboardFragment : Fragment() {
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
-        if (!hidden && view != null) showGymPhoto()
+        if (!hidden && view != null) {
+            showGymPhoto()
+            setupGreeting()
+        }
         super.onHiddenChanged(hidden)
         if (_binding != null) {
             if (hidden) hideBellTip() else refreshNotificationNudges()

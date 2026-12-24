@@ -48,7 +48,10 @@ class GymApplication : Application() {
     /** يُبقي AmountsGate متزامناً مع مفتاح "إخفاء الإيرادات" المحفوظ في الإعدادات. */
     private fun observeAmountsSetting() {
         appScope.launch {
-            repository.observeSettings().collect { AmountsGate.onSettingChanged(it?.hideAmounts == true) }
+            repository.observeSettings().collect {
+                repository.cachedSettings = it
+                AmountsGate.onSettingChanged(it?.hideAmounts == true)
+            }
         }
     }
 

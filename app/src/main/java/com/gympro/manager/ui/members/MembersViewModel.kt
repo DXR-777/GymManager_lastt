@@ -43,6 +43,10 @@ class MembersViewModel(private val repository: GymRepository) : ViewModel() {
         .map { it ?: GymSettingsEntity() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GymSettingsEntity())
 
+    private val expiryDays = repository.observeSettings()
+        .map { (it?.expiryDays ?: 3).coerceIn(1, 7) }
+        .distinctUntilChanged()
+
     /**
      * راجع البند 24: قائمة الأعضاء مُقسَّمة على صفحات (Paging 3) بدل تحميل النتيجة
      * كاملة في StateFlow<List<...>> دفعة واحدة كما كانت سابقاً — مع نادٍ كبير (600+ عضو)
@@ -71,12 +75,14 @@ class MembersViewModel(private val repository: GymRepository) : ViewModel() {
         combine(
             query.debounce(300).distinctUntilChanged(),
             filter,
-            sort
-        ) { q, currentFilter, currentSort -> Triple(q, currentFilter, currentSort) }
-            .flatMapLatest { (q, currentFilter, currentSort) ->
+            sort,
+            expiryDays
+        ) { q, currentFilter, currentSort, days -> Triple(q, currentFilter to days, currentSort) }
+            .flatMapLatest { (q, filterAndDays, currentSort) ->
+                val (currentFilter, days) = filterAndDays
                 repository.observeActiveMembers(q)
                     .map { list ->
-                        val filtered = list.filter { matchesFilter(it, currentFilter) }
+                        val filtered = list.filter { matchesFilter(it, currentFilter, days) }
                         when (currentSort) {
                             MemberSort.NAME -> filtered
                             MemberSort.NEWEST -> filtered.sortedByDescending { it.id }
@@ -96,13 +102,14 @@ class MembersViewModel(private val repository: GymRepository) : ViewModel() {
 
     /** null حتى أول حساب؛ بعدها تُحدَّث مع كل تغيّر في قاعدة البيانات. */
     val counts: StateFlow<MemberCounts?> = repository.observeActiveMembers("")
-        .map { list ->
+        .combine(expiryDays) { list, days -> list to days }
+        .map { (list, days) ->
             MemberCounts(
                 all = list.size,
-                active = list.count { matchesFilter(it, MemberFilter.ACTIVE) },
-                expiring = list.count { matchesFilter(it, MemberFilter.EXPIRING_SOON) },
-                expired = list.count { matchesFilter(it, MemberFilter.EXPIRED) },
-                unpaid = list.count { matchesFilter(it, MemberFilter.UNPAID) }
+                active = list.count { matchesFilter(it, MemberFilter.ACTIVE, days) },
+                expiring = list.count { matchesFilter(it, MemberFilter.EXPIRING_SOON, days) },
+                expired = list.count { matchesFilter(it, MemberFilter.EXPIRED, days) },
+                unpaid = list.count { matchesFilter(it, MemberFilter.UNPAID, days) }
             )
         }
         .catch { error ->
@@ -134,7 +141,7 @@ class MembersViewModel(private val repository: GymRepository) : ViewModel() {
         sort.value = newSort
     }
 
-    private fun matchesFilter(member: MemberListItem, filterValue: MemberFilter): Boolean {
+    private fun matchesFilter(member: MemberListItem, filterValue: MemberFilter, days: Int): Boolean {
         val now = DateUtils.now()
         return when (filterValue) {
             MemberFilter.ALL -> true
@@ -142,7 +149,7 @@ class MembersViewModel(private val repository: GymRepository) : ViewModel() {
             MemberFilter.EXPIRED -> member.isExpired(now)
             MemberFilter.UNPAID -> member.isUnpaid()
             MemberFilter.EXPIRING_SOON ->
-                member.isActive(now) && DateUtils.isExpiringSoon(member.endDate!!, 3, now)
+                member.isActive(now) && DateUtils.isExpiringSoon(member.endDate!!, days, now)
         }
     }
 

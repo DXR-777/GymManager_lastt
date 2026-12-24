@@ -183,7 +183,7 @@
     <string name="dashboard_section_count_format">(%1$s)</string>
     <string name="dashboard_view_all">عرض الكل</string>
     <string name="dashboard_empty_expiring_title">اشتراكاتكم في أمان</string>
-    <string name="dashboard_empty_expiring_subtitle">لا يوجد اشتراك ينتهي خلال الأيام الثلاثة القادمة</string>
+    <string name="dashboard_empty_expiring_subtitle">لا يوجد اشتراك ينتهي خلال فترة التذكير</string>
     <string name="dashboard_empty_unpaid_title">التحصيل مكتمل</string>
     <string name="dashboard_empty_unpaid_subtitle">كل الأعضاء سدّدوا — لا مستحقات متأخرة</string>
     <string name="dashboard_new_expiring_title">لا اشتراكات بعد</string>
@@ -449,8 +449,8 @@
     <string name="settings_open_notification_settings">فتح إعدادات الإشعارات</string>
     <string name="settings_data">البيانات والنسخ الاحتياطي</string>
     <string name="settings_backup_now">إنشاء نسخة احتياطية الآن</string>
-    <string name="settings_restore_backup">استعادة من نسخة احتياطية</string>
-    <string name="settings_export_excel">تصدير قائمة الأعضاء (CSV)</string>
+    <string name="settings_restore_backup">استرجاع البيانات من نسخة</string>
+    <string name="settings_export_excel">قائمة الأعضاء (Excel)</string>
     <string name="settings_export_include_archived">تضمين الأعضاء المؤرشفين/المحذوفين في الملف؟</string>
     <string name="settings_export_active_only">النشطون فقط</string>
     <string name="settings_export_include_archived_action">تضمين الجميع</string>
@@ -464,15 +464,15 @@
     <string name="settings_restore_error">تعذّرت عملية الاستعادة. تأكد من أن الملف المختار نسخة احتياطية صالحة.</string>
     <!-- البند 32: exportCsv() لم يكن يملك أي try/catch — أي فشل (تخزين ممتلئ، صلاحيات...)
          كان يتسبب بانهيار صامت بدل رسالة واضحة، بخلاف الاستعادة التي تُعالَج بوضوح أعلاه. -->
-    <string name="settings_export_csv_error">تعذّر تصدير الملف. تأكد من توفر مساحة تخزين كافية وأعد المحاولة.</string>
+    <string name="settings_export_csv_error">تعذّر إنشاء الملف. حاول مرة أخرى.</string>
     <string name="settings_restore_confirm_title">استعادة النسخة الاحتياطية؟</string>
     <string name="settings_backup_error">تعذّر إنشاء النسخة الاحتياطية. تحقق من مساحة التخزين وحاول مرة أخرى.</string>
-    <string name="backup_password_title">حماية النسخة الاحتياطية</string>
-    <string name="backup_password_message">النسخة تحتوي أسماء وأرقام عملائك. اختر كلمة مرور لتشفيرها. لا يمكن استرجاعها إن نسيتها، ولن تستطيع فتح النسخة بدونها.</string>
+    <string name="backup_password_title">كلمة مرور النسخة</string>
+    <string name="backup_password_message">تحمي أسماء وأرقام عملائك. إذا نسيتها لن تفتح النسخة.</string>
     <string name="backup_password_hint">كلمة المرور</string>
     <string name="backup_password_confirm_hint">تأكيد كلمة المرور</string>
-    <string name="backup_password_encrypt">تشفير ونسخ</string>
-    <string name="backup_password_skip">بدون تشفير</string>
+    <string name="backup_password_encrypt">متابعة بكلمة المرور</string>
+    <string name="backup_password_skip">متابعة بدونها</string>
     <string name="backup_password_too_short">6 أحرف على الأقل</string>
     <string name="backup_password_mismatch">كلمتا المرور غير متطابقتين</string>
     <string name="restore_password_title">نسخة مشفّرة</string>
@@ -602,16 +602,16 @@
     <string name="notif_backup_title">النسخ الاحتياطي</string>
     <string name="notif_backup_reminder_body">مرّ أسبوع على آخر نسخة احتياطية. افتح الإعدادات وأنشئ نسخة جديدة.</string>
     <string name="notif_backup_failed_body">تعذّر النسخ الاحتياطي التلقائي. تحقق من المجلد المختار في الإعدادات.</string>
-    <string name="auto_backup_title">النسخ الاحتياطي التلقائي</string>
+    <string name="auto_backup_title">نسخ تلقائي كل أسبوع</string>
     <string name="auto_backup_choose_folder">اختيار مجلد النسخ</string>
     <string name="auto_backup_change_folder">تغيير المجلد</string>
-    <string name="auto_backup_password_message">ستُشفَّر النسخ التلقائية بهذه الكلمة وتُحفظ على الجهاز بشكل مشفّر. لا يمكن استرجاعها إن ضاعت.</string>
+    <string name="auto_backup_password_message">اختر كلمة مرور لحماية النسخ (مرة واحدة). اكتبها في مكان آمن، فلا يمكن استرجاعها.</string>
     <string name="auto_backup_status_never">لم تتم أي نسخة بعد</string>
     <string name="auto_backup_status_last">آخر نسخة: %1$s</string>
-    <string name="auto_backup_status_error">فشلت آخر محاولة. اختر المجلد مرة أخرى.</string>
-    <string name="auto_backup_status_off">غير مفعّل</string>
+    <string name="auto_backup_status_error">لم تُحفظ آخر نسخة. أطفئ النسخ ثم شغّله.</string>
+    <string name="auto_backup_status_off">يحفظ نسخة على هاتفك دون أن تفعل شيئاً</string>
     <string name="auto_backup_enabled_toast">تم تفعيل النسخ التلقائي</string>
-    <string name="auto_backup_failed_toast">تعذّر إنشاء النسخة في المجلد المختار</string>
+    <string name="auto_backup_failed_toast">تعذّر حفظ النسخة. تأكد من وجود مساحة في الهاتف.</string>
     <string name="settings_theme">المظهر</string>
     <string name="theme_system">حسب النظام</string>
     <string name="theme_light">فاتح</string>
@@ -629,6 +629,7 @@
     <string name="home_delta_week">%1$s %2$s%% عن الأسبوع الماضي</string>
     <string name="home_delta_month">%1$s %2$s%% عن الشهر الماضي</string>
     <string name="home_notifications">الإشعارات</string>
+    <string name="home_no_alerts">لا توجد تنبيهات حالياً</string>
     <string name="home_pay_action">تسديد</string>
     <string name="home_plan_custom">اشتراك مخصص</string>
     <string name="home_in_today">ينتهي اليوم</string>
@@ -900,4 +901,16 @@
     <string name="st_page_data">النسخ والبيانات</string>
     <string name="st_back">رجوع للإعدادات</string>
     <string name="st_photo_failed">تعذّر حفظ الصورة، جرّب صورة أخرى</string>
+    <string name="st3_bk_need_text">أرسل نسخة إلى واتساب أو Drive، حتى لا تضيع بياناتك إذا ضاع الهاتف.</string>
+    <string name="st3_bk_need_btn">إرسال نسخة خارج الهاتف</string>
+    <string name="st3_bk_ok_text">آخر نسخة أرسلتها: %1$s</string>
+    <string name="st3_bk_external_last">آخر نسخة أرسلتها: %1$s</string>
+    <string name="st3_bk_phone_only">لم تحفظ نسخة حديثة خارج الهاتف</string>
+    <string name="export_message">جدول بأسماء المشتركين الحاليين وأرقامهم واشتراكاتهم.</string>
+    <string name="export_save_phone">حفظ على الهاتف</string>
+    <string name="export_send">إرسال</string>
+    <string name="export_saved">حُفظ الملف في التنزيلات، داخل مجلد GymManager</string>
+    <string name="restore_invalid_title">تعذّر فتح الملف</string>
+    <string name="restore_invalid_message">اختر ملف نسخة يبدأ اسمه بـ gym_backup</string>
+    <string name="restore_pick_another">اختيار ملف آخر</string>
 </resources>

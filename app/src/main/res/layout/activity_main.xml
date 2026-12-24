@@ -51,6 +51,16 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- تلاشٍ ناعم خلف الشريط السفلي: يختفي المحتوى تدريجياً تحته بلا خط قطع. لا يعترض اللمس. -->
+    <View
+        android:id="@+id/dockScrim"
+        android:layout_width="0dp"
+        android:layout_height="112dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <!--
         الشريط السفلي الثابت (dock): حبّة زجاجية بأربع أيقونات + زر إضافة دائري بجانبها (64dp لكل منهما،
         فجوة 12dp). مكان الزر محجوز دائماً: في الإيرادات والإعدادات يتلاشى الزر (INVISIBLE لا GONE) فتبقى

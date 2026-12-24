@@ -25,7 +25,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp"
-        android:paddingVertical="11dp">
+        android:paddingVertical="9dp">
 
         <TextView
             android:id="@+id/tvInitial"
@@ -87,9 +87,9 @@
         <TextView
             android:id="@+id/btnPay"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="48dp"
             android:layout_marginStart="10dp"
-            android:background="@drawable/bg_home_pay"
+            android:background="@drawable/bg_home_pay_touch"
             android:fontFamily="@font/cairo_bold"
             android:gravity="center"
             android:includeFontPadding="false"
