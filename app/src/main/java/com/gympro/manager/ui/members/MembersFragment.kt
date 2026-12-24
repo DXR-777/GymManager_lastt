@@ -50,7 +50,6 @@ import com.gympro.manager.utils.haptic
 import com.gympro.manager.utils.MemberHighlight
 import com.gympro.manager.utils.hideKeyboard
 import com.gympro.manager.utils.setOnSingleClickListener
-import com.gympro.manager.utils.applySystemBarInsetsPadding
 import com.google.android.material.chip.Chip
 
 class MembersFragment : Fragment() {
@@ -90,7 +89,6 @@ class MembersFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // الرأس جزء من المحتوى (لا AppBar في هذه الشاشة) فنضيف حشوة شريط الحالة هنا.
-        binding.membersContent.applySystemBarInsetsPadding(top = true, bottom = false)
         setupHeaderActions()
         setupRecyclerView()
         setupSearch()

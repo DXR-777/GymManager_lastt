@@ -1,15 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- أيقونة خطّية مطابقة لرموز SVG في تصميم HTML (viewBox 24، stroke 1.75). -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:pathData="M6,17 V11 a6,6 0 0 1 12,0 v6 l1.5,2 h-15 z M10,21 a2,2 0 0 0 4,0"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.75"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <path android:pathData="M12,3.5C8.4,3.5 6,6.2 6,9.8C6,13.4 5.2,15 4.2,16.2C3.7,16.9 4.1,17.8 5,17.8H19C19.9,17.8 20.3,16.9 19.8,16.2C18.8,15 18,13.4 18,9.8C18,6.2 15.6,3.5 12,3.5Z" android:fillColor="#FFFFFF" android:fillAlpha="0.18" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+  <path android:pathData="M9.8,20.3C10.3,21 11.1,21.4 12,21.4C12.9,21.4 13.7,21 14.2,20.3" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+  <path android:pathData="M12,2V3.5" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
 </vector>

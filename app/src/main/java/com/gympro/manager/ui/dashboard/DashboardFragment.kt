@@ -32,7 +32,6 @@ import com.gympro.manager.utils.CurrencyFormatter
 import com.gympro.manager.utils.DateUtils
 import com.gympro.manager.utils.Haptic
 import com.gympro.manager.utils.NotificationNudge
-import com.gympro.manager.utils.applySystemBarInsetsPadding
 import com.gympro.manager.utils.haptic
 import com.gympro.manager.utils.setOnSingleClickListener
 import com.gympro.manager.utils.visibleIf
@@ -69,7 +68,8 @@ class DashboardFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.homeContent.applySystemBarInsetsPadding(top = true, bottom = false)
+        // حشوة شريط الحالة تضيفها MainActivity على fragmentContainer، فلا نكررها هنا
+        setupScrollMotion()
         setupGreeting()
         setupBars()
         setupPeriodSwitch()
@@ -117,11 +117,34 @@ class DashboardFragment : Fragment() {
         binding.tvAvatar.text = ""
     }
 
+    /** حركة مرتبطة بالتمرير: الخلفية تتحرك أبطأ من المحتوى والرأس يتلاشى بهدوء. */
+    private fun setupScrollMotion() {
+        binding.scrollDashboardContent.setOnScrollChangeListener { _, _, y, _, _ ->
+            val b = _binding ?: return@setOnScrollChangeListener
+            val range = 96 * resources.displayMetrics.density
+            val p = (y / range).coerceIn(0f, 1f)
+            b.homeOrbs.translationY = -y * 0.25f
+            b.homeHeader.alpha = 1f - p * 0.7f
+            b.homeHeader.translationY = y.coerceAtLeast(0) * 0.3f
+        }
+    }
+
+    /** لون المؤشر يعبّر عن حالته، والصفر يبقى هادئاً كي لا ينبّه بلا سبب. */
+    private fun styleKpi(number: android.widget.TextView, count: Int, activeColor: Int) {
+        val color = androidx.core.content.ContextCompat.getColor(
+            requireContext(), if (count > 0) activeColor else R.color.home_mute)
+        number.setTextColor(color)
+        // الأيقونة هي العنصر التالي للرقم في نفس السطر
+        val row = number.parent as ViewGroup
+        (row.getChildAt(1) as android.widget.ImageView).imageTintList =
+            android.content.res.ColorStateList.valueOf(color)
+    }
+
     private fun setupGreeting() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         binding.tvGreeting.text = when (hour) {
-            in 5..16 -> getString(R.string.dashboard_greeting_morning)
-            in 17..23 -> getString(R.string.dashboard_greeting_evening)
+            in 5..11 -> getString(R.string.dashboard_greeting_morning)
+            in 12..23 -> getString(R.string.dashboard_greeting_evening)
             else -> getString(R.string.dashboard_greeting_night)
         }
     }
@@ -204,6 +227,17 @@ class DashboardFragment : Fragment() {
         } else {
             String.format(Locale.US, "%,.2f", rounded)
         }
+    }
+
+    /** أخضر للزيادة، أحمر للنقصان، وزجاجي محايد عند عدم التغيّر. */
+    private fun styleDelta(delta: Int) {
+        val (bg, fg) = when {
+            delta > 0 -> R.drawable.bg_home_delta_up to R.color.home_delta_up_text
+            delta < 0 -> R.drawable.bg_home_delta_down to R.color.home_delta_down_text
+            else -> R.drawable.bg_home_chip to R.color.home_on_dark
+        }
+        binding.tvRevenueDelta.setBackgroundResource(bg)
+        binding.tvRevenueDelta.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), fg))
     }
 
     private fun deltaText(period: RevenuePeriod, delta: Int): String {
@@ -430,6 +464,11 @@ class DashboardFragment : Fragment() {
 
     /** نبض هادئ جداً لنقطة الجرس الحمراء (تكبير 1 → 1.35). */
     private fun updateDotPulse(visible: Boolean) {
+        // هزّة واحدة للجرس عند ظهور تنبيه جديد
+        if (visible && dotPulse == null) {
+            ObjectAnimator.ofFloat(binding.bellIcon, View.ROTATION, 0f, 16f, -13f, 9f, -5f, 0f)
+                .apply { duration = 800; startDelay = 600 }.start()
+        }
         if (!visible) {
             dotPulse?.cancel()
             dotPulse = null
@@ -460,7 +499,7 @@ class DashboardFragment : Fragment() {
         binding.tvCurrencySymbol.text = state.currency
         val hidden = AmountsGate.isHidden()
         binding.tvCurrencySymbol.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
-        binding.barsContainer.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        binding.barsContainer.visibility = if (hidden || state.last7Days.all { it <= 0.0 }) View.INVISIBLE else View.VISIBLE
         if (hidden) {
             // إخفاء الإيرادات: لا رقم ولا نسبة تغيّر ولا أعمدة (أيٌّ منها يكشف حجم الدخل).
             // shownAmount = 0 كي يعدّ الرقم تصاعدياً من الصفر عند الإظهار.
@@ -470,6 +509,7 @@ class DashboardFragment : Fragment() {
             applyAmountSize(masked)
             binding.tvTodayRevenue.text = masked
             binding.tvRevenueDelta.text = getString(R.string.amounts_hint_tap)
+            styleDelta(0)
             binding.tvRevenueDelta.visibility = View.VISIBLE
         } else {
             showAmount(state.periodRevenue)
@@ -478,6 +518,7 @@ class DashboardFragment : Fragment() {
                 binding.tvRevenueDelta.visibility = View.INVISIBLE
             } else {
                 binding.tvRevenueDelta.text = deltaText(state.period, delta)
+                styleDelta(delta)
                 binding.tvRevenueDelta.visibility = View.VISIBLE
             }
         }
@@ -524,6 +565,9 @@ class DashboardFragment : Fragment() {
                     binding.tvActiveMembersCount.text = state.activeCount.toString()
                     binding.tvUnpaidCount.text = state.unpaidCount.toString()
                     binding.tvExpiringSoonCount.text = state.expiringSoonCount.toString()
+                    styleKpi(binding.tvActiveMembersCount, state.activeCount, R.color.home_kpi_ok)
+                    styleKpi(binding.tvUnpaidCount, state.unpaidCount, R.color.home_kpi_due)
+                    styleKpi(binding.tvExpiringSoonCount, state.expiringSoonCount, R.color.home_kpi_warn)
                     val hasAlerts = state.unpaidCount + state.expiringSoonCount > 0
                     val notifOff = !NotificationNudge.isEnabled(requireContext())
                     binding.bellDot.visibleIf(hasAlerts || notifOff)

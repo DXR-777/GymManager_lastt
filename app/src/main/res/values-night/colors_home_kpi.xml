@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="home_kpi_ok">#5EE0A0</color>
+  <color name="home_kpi_warn">#FFC15A</color>
+  <color name="home_kpi_due">#FF6B78</color>
+</resources>
