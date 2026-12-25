@@ -901,11 +901,6 @@
     <string name="st_page_data">النسخ والبيانات</string>
     <string name="st_back">رجوع للإعدادات</string>
     <string name="st_photo_failed">تعذّر حفظ الصورة، جرّب صورة أخرى</string>
-    <string name="st3_bk_need_text">أرسل نسخة إلى واتساب أو Drive، حتى لا تضيع بياناتك إذا ضاع الهاتف.</string>
-    <string name="st3_bk_need_btn">إرسال نسخة خارج الهاتف</string>
-    <string name="st3_bk_ok_text">آخر نسخة أرسلتها: %1$s</string>
-    <string name="st3_bk_external_last">آخر نسخة أرسلتها: %1$s</string>
-    <string name="st3_bk_phone_only">لم تحفظ نسخة حديثة خارج الهاتف</string>
     <string name="export_message">جدول بأسماء المشتركين الحاليين وأرقامهم واشتراكاتهم.</string>
     <string name="export_save_phone">حفظ على الهاتف</string>
     <string name="export_send">إرسال</string>

@@ -23,13 +23,10 @@
     <string name="st3_lock_off">القفل غير مفعّل</string>
     <string name="st3_lock_note">فعّل «قفل التطبيق» أولاً لتظهر خيارات الأمان: الدخول بالبصمة، والقفل التلقائي، وحماية الشاشة، وإخفاء الإيرادات.</string>
 
-    <string name="st3_bk_phone_only">بلا نسخة خارجية</string>
-    <string name="st3_bk_external_last">آخر نسخة شاركتها خارج الهاتف: %1$s</string>
+    <string name="st3_bk_phone_only">لم تحفظ نسخة حديثة خارج الهاتف</string>
+    <string name="st3_bk_external_last">آخر نسخة أرسلتها: %1$s</string>
     <string name="st3_bk_banner">لا توجد نسخة من بياناتك خارج هذا الهاتف.</string>
     <string name="st3_bk_banner_btn">احفظ نسخة</string>
-    <string name="st3_bk_need_text">نسخك التلقائية محفوظة على هذا الهاتف فقط. إن ضاع الهاتف أو حُذف التطبيق ضاعت معها.</string>
-    <string name="st3_bk_need_btn">حفظ نسخة خارج الهاتف</string>
-    <string name="st3_bk_ok_text">آخر نسخة شاركتها خارج الهاتف: %1$s. احفظ نسخة جديدة بعد أي تغيير كبير.</string>
     <string name="st3_sh_backup">نسخ احتياطي</string>
     <string name="st3_sh_drive">Google Drive</string>
 
