@@ -18,6 +18,8 @@
         android:importantForAccessibility="no" />
 
     <ScrollView
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="24dp"
         android:id="@+id/rev_scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -358,7 +360,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/rev_scope_month"
                                 android:textColor="@color/home_hero_symbol"
-                                android:textSize="10sp" />
+                                android:textSize="12sp" />
                         </LinearLayout>
 
                         <View
@@ -418,7 +420,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/rev_scope_7d"
                                 android:textColor="@color/home_hero_symbol"
-                                android:textSize="10sp" />
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -618,7 +620,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/rev_empty_chip"
                                 android:textColor="@color/home_lav"
-                                android:textSize="10.5sp" />
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </FrameLayout>

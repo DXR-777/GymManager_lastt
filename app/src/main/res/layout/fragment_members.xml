@@ -277,6 +277,8 @@
             android:layout_weight="1">
 
             <androidx.recyclerview.widget.RecyclerView
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="24dp"
                 android:id="@+id/rvMembers"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -644,6 +646,8 @@
 
         <!-- حالة "لا يوجد أي عضو" -->
         <ScrollView
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="24dp"
             android:id="@+id/firstRunScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"

@@ -126,12 +126,12 @@ class MainActivity : AppCompatActivity() {
             if (!programmaticNavChange) binding.bottomNav.haptic(Haptic.TICK)
             showTab(item.itemId)
             updateFabVisibility(item.itemId)
-            updateHomeChrome(item.itemId)
+            updateHomeChrome()
             popNavItem(item.itemId)
             true
         }
         updateFabVisibility(binding.bottomNav.selectedItemId)
-        updateHomeChrome(binding.bottomNav.selectedItemId)
+        updateHomeChrome()
         setupKeyboardAwareDock()
 
         binding.fabAddMember.setOnClickListener {
@@ -191,6 +191,22 @@ class MainActivity : AppCompatActivity() {
     /** يمنع اهتزاز التنقل عندما يتغير التبويب برمجياً (زر الرجوع/فتح الأعضاء مفلترة). */
     private var programmaticNavChange = false
 
+    private var statusInsetPx = 0
+
+    /** الابن الأول في جذر كل تبويب هو الخلفية فتبقى بملء الشاشة؛ ما بعده محتوى ينزل تحت الساعة. */
+    private fun applyStatusInset(root: View) {
+        val group = root as? ViewGroup ?: return
+        for (i in 1 until group.childCount) {
+            val child = group.getChildAt(i)
+            if (child is com.gympro.manager.ui.widgets.AmountsCoverView) continue
+            val lp = child.layoutParams as ViewGroup.MarginLayoutParams
+            if (lp.topMargin != statusInsetPx) {
+                lp.topMargin = statusInsetPx
+                child.layoutParams = lp
+            }
+        }
+    }
+
     private fun setupSystemBarInsets() {
         val appBar = binding.appBar
         val appBarTop = appBar.paddingTop
@@ -203,7 +219,11 @@ class MainActivity : AppCompatActivity() {
             appBar.setPadding(appBar.paddingLeft, appBarTop + bars.top, appBar.paddingRight, appBar.paddingBottom)
             // الـ AppBar مخفي (GONE) فلا يحجز مكان شريط الحالة: نحشو حاوية الشاشات نفسها كي لا يمر
             // المحتوى تحت الساعة عند التمرير.
-            binding.fragmentContainer.setPadding(0, bars.top, 0, 0)
+            // الحشو على محتوى كل تبويب لا على الحاوية، كي تمتد الخلفية خلف شريط الحالة بلا فاصل.
+            statusInsetPx = bars.top
+            supportFragmentManager.fragments
+                .filter { it.id == R.id.fragmentContainer }
+                .forEach { f -> f.view?.let(::applyStatusInset) }
             val lp = nav.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.bottomMargin != navBaseMargin + bars.bottom) {
                 lp.bottomMargin = navBaseMargin + bars.bottom
@@ -226,6 +246,7 @@ class MainActivity : AppCompatActivity() {
                     fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?
                 ) {
                     applyNavInset(v)
+                    if (f.id == R.id.fragmentContainer) applyStatusInset(v)
                 }
             }, false
         )
@@ -251,7 +272,7 @@ class MainActivity : AppCompatActivity() {
         // بعد إعادة إنشاء النشاط (تدوير/تبديل الثيم) تُستعاد حالة الشريط السفلي بعد onCreate،
         // فنُعيد ضبط الـ AppBar/ألوان الأشرطة وزر الإضافة وفق التبويب المختار فعلياً.
         updateFabVisibility(binding.bottomNav.selectedItemId)
-        updateHomeChrome(binding.bottomNav.selectedItemId)
+        updateHomeChrome()
     }
 
     /**
@@ -364,17 +385,14 @@ class MainActivity : AppCompatActivity() {
      * فقط، ونُطابق لون شريطي الحالة والتنقّل وأيقوناتهما مع خلفيتها الداكنة الثابتة (حتى في
      * الوضع النهاري). عند مغادرة التبويب تعود ألوان الثيم المعتادة.
      */
-    private fun updateHomeChrome(selectedItemId: Int) {
+    private fun updateHomeChrome() {
         // كل الشاشات تملك رأسها الخاص بها (عنوان + وصف) فلا حاجة لشريط "إدارة الجيم" العلوي الذي كان
         // يظهر كمستطيل مختلف اللون فوق الإيرادات والإعدادات ويكرّر العنوان؛ نُخفيه نهائياً.
-        // الرئيسية والأعضاء والإيرادات بخلفية home_bg الداكنة الثابتة (كراتها الضبابية الخاصة)، أما
-        // الإعدادات فتبقى بخلفية الثيم مع التوهج الخلفي.
-        val isDarkScreen = selectedItemId == R.id.nav_dashboard ||
-            selectedItemId == R.id.nav_members || selectedItemId == R.id.nav_revenue
+        // كل التبويبات (ومنها الإعدادات) بخلفية home_bg، فيأخذ شريطا الحالة والتنقل اللون نفسه.
         binding.appBar.visibility = View.GONE
-        binding.screenGlow.visibility = if (isDarkScreen) View.GONE else View.VISIBLE
+        binding.screenGlow.visibility = View.GONE
 
-        val barColor = ContextCompat.getColor(this, if (isDarkScreen) R.color.home_bg else R.color.background)
+        val barColor = ContextCompat.getColor(this, R.color.home_bg)
         window.statusBarColor = barColor
         // في أندرويد 15+ شريط الحالة شفاف، فيأخذ لونه من خلفية الجذر.
         binding.root.setBackgroundColor(barColor)
@@ -512,8 +530,12 @@ class MainActivity : AppCompatActivity() {
         }
         sheet.btnNotifLater.setOnClickListener { dialog.dismiss() }
 
-        // لون شريط التنقّل = نهاية تدرّج الورقة (#0A0B1E) فتلتحم الورقة بحافة الشاشة بلا "صندوق" ظاهر
-        dialog.window?.navigationBarColor = android.graphics.Color.parseColor("#0A0B1E")
+        // شريط التنقّل بلون نهاية تدرّج الورقة في الوضعين، وأيقوناته داكنة في الوضع الفاتح.
+        dialog.window?.let { w ->
+            w.navigationBarColor = ContextCompat.getColor(this, R.color.notif_sheet_end)
+            androidx.core.view.WindowCompat.getInsetsController(w, w.decorView)
+                .isAppearanceLightNavigationBars = resources.getBoolean(R.bool.notif_light_nav)
+        }
 
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         val d = resources.displayMetrics.density

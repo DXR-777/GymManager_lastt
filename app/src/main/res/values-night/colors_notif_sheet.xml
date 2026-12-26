@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notif_sheet_top">#1A1B42</color>
+    <color name="notif_sheet_mid">#10112C</color>
+    <color name="notif_sheet_end">#0A0B1E</color>
+    <color name="notif_mute">#B4B9DB</color>
+    <color name="notif_icon_lav">#E4D9FF</color>
+    <color name="notif_icon_coral">#FFB8B8</color>
+    <bool name="notif_light_nav">false</bool>
+</resources>

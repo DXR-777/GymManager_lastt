@@ -21,6 +21,8 @@
         android:importantForAccessibility="no" />
 
     <ScrollView
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="24dp"
         android:id="@+id/scrollDashboardContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -521,7 +523,7 @@
                                         android:fontFamily="@font/cairo_medium"
                                         android:includeFontPadding="false"
                                         android:textColor="@color/home_lav"
-                                        android:textSize="10.5sp"
+                                        android:textSize="12sp"
                                         tools:text="أقرب انتهاء بعد 9 أيام" />
                                 </LinearLayout>
                             </LinearLayout>
@@ -939,7 +941,7 @@
                                 android:paddingVertical="4dp"
                                 android:text="@string/dashboard_empty_collected_chip"
                                 android:textColor="@color/home_empty_chip_crim_text"
-                                android:textSize="10.5sp" />
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </FrameLayout>
