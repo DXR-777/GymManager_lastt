@@ -196,7 +196,7 @@ class MainActivity : AppCompatActivity() {
         for (i in 1 until group.childCount) {
             val child = group.getChildAt(i)
             if (child is com.gympro.manager.ui.widgets.AmountsCoverView) continue
-            val target = child.findViewById<View>(R.id.membersHeader) ?: child
+            val target = child
             val base = (target.getTag(R.id.tag_base_padding_top) as? Int)
                 ?: target.paddingTop.also { target.setTag(R.id.tag_base_padding_top, it) }
             target.setPadding(target.paddingLeft, base + statusInsetPx, target.paddingRight, target.paddingBottom)
@@ -227,7 +227,15 @@ class MainActivity : AppCompatActivity() {
                 .forEach { f -> f.view?.let(::applyStatusInset) }
             // بلا decorFitsSystemWindows لا يعمل adjustResize، فنرفع المحتوى فوق لوحة المفاتيح هنا.
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            binding.fragmentContainer.setPadding(0, 0, 0, ime.bottom)
+            // الحواف الجانبية: النوتش وأزرار التنقل في الوضع الأفقي.
+            binding.fragmentContainer.setPadding(bars.left, 0, bars.right, ime.bottom)
+            binding.bottomNav.translationX = (bars.left - bars.right) / 2f
+            val buttons = insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom
+            binding.navScrim.visibility =
+                if (buttons > 0 && android.os.Build.VERSION.SDK_INT >= 26) View.VISIBLE else View.GONE
+            if (buttons > 0 && binding.navScrim.layoutParams.height != buttons) {
+                binding.navScrim.layoutParams = binding.navScrim.layoutParams.apply { height = buttons }
+            }
             val lp = nav.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.bottomMargin != navBaseMargin + bars.bottom) {
                 lp.bottomMargin = navBaseMargin + bars.bottom
@@ -243,7 +251,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupStatusScrim() {
         val scrollIds = intArrayOf(
-            R.id.scrollDashboardContent, R.id.rvMembers, R.id.firstRunScroll, R.id.rev_scroll, R.id.settingsScroll
+            R.id.scrollDashboardContent, R.id.rev_scroll, R.id.settingsScroll
         )
         binding.root.viewTreeObserver.addOnPreDrawListener {
             val tab = supportFragmentManager.fragments
@@ -434,6 +442,7 @@ class MainActivity : AppCompatActivity() {
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(solid, solid, androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 0))
         )
+        binding.navScrim.setBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 205))
         val lightBars = resources.getBoolean(R.bool.is_light_theme)
         WindowCompat.getInsetsController(window, binding.root).apply {
             isAppearanceLightStatusBars = lightBars

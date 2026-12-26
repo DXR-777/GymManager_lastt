@@ -246,6 +246,15 @@ fun View.applySystemBarInsetsPadding(top: Boolean = true, bottom: Boolean = true
 }
 
 
+/** يُظهر هذا الخط فقط حين يكون محتوى [scroller] قد مرّ تحت الرأس الثابت. */
+fun View.showWhenScrolled(scroller: View) {
+    scroller.viewTreeObserver.addOnPreDrawListener {
+        val wanted = if (scroller.isShown && scroller.canScrollVertically(-1)) View.VISIBLE else View.INVISIBLE
+        if (visibility != wanted) visibility = wanted
+        true
+    }
+}
+
 enum class Haptic { TICK, CONFIRM, REJECT }
 
 /**

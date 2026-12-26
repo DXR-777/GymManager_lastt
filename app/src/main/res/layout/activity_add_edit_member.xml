@@ -56,7 +56,17 @@
             app:tint="@color/home_lav" />
     </LinearLayout>
 
-    <ScrollView
+    <!-- يظهر عند التمرير فقط: يفصل الرأس الثابت عن المحتوى -->
+<View
+    android:id="@+id/headerDivider"
+    android:layout_width="match_parent"
+    android:layout_height="1dp"
+    android:background="@color/home_glass_stroke"
+    android:visibility="invisible"
+    android:importantForAccessibility="no" />
+
+<ScrollView
+        android:id="@+id/formScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

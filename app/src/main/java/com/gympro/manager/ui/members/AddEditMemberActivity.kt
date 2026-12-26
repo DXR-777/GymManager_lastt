@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.members
 
+import com.gympro.manager.utils.showWhenScrolled
 import android.content.Intent
 import androidx.activity.viewModels
 import android.annotation.SuppressLint
@@ -310,6 +311,7 @@ class AddEditMemberActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAddEditMemberBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.headerDivider.showWhenScrolled(binding.formScroll)
         binding.root.applySystemBarInsetsPadding()
         capContentWidth(binding.root)
         setupClearFocusOnOutsideTouch(binding.root)

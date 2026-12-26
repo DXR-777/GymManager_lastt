@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.members
 
+import com.gympro.manager.utils.showWhenScrolled
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.ActivityNotFoundException
@@ -134,6 +135,7 @@ class MemberDetailActivity : AppCompatActivity() {
     private fun initScreen() {
         binding = ActivityMemberDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.headerDivider.showWhenScrolled(binding.scrollView)
 
         // شاشة داكنة دائماً (نفس الرئيسية والأعضاء): شريطا الحالة والتنقّل بلون الخلفية وأيقونات فاتحة.
         val barColor = ContextCompat.getColor(this, R.color.home_bg)

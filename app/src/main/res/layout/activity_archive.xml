@@ -176,7 +176,16 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <androidx.recyclerview.widget.RecyclerView
+        <!-- يظهر عند التمرير فقط: يفصل الرأس الثابت عن المحتوى -->
+<View
+    android:id="@+id/headerDivider"
+    android:layout_width="match_parent"
+    android:layout_height="1dp"
+    android:background="@color/home_glass_stroke"
+    android:visibility="invisible"
+    android:importantForAccessibility="no" />
+
+<androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvArchived"
             android:layout_width="match_parent"
             android:layout_height="0dp"

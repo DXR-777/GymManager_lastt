@@ -17,22 +17,279 @@
         android:background="@drawable/bg_home_orbs"
         android:importantForAccessibility="no" />
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/membersContent"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/home_pad"
+        android:paddingTop="8dp">
+
+        <!-- الرأس -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvMembersTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/cairo_bold"
+                    android:includeFontPadding="false"
+                    android:text="@string/members_title"
+                    android:textColor="@color/home_ink"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:id="@+id/tvMembersCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/home_mute"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- أيقونة أرشيف ثلاثية الأبعاد ملوّنة بلا إطار/خلفية: لا tint ولا bg_home_tile. -->
+            <ImageButton
+                android:id="@+id/btnArchive"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@null"
+                android:contentDescription="@string/members_archive_cd"
+                android:foreground="@drawable/ripple_home_circle"
+                android:padding="5dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_archive_3d" />
+        </LinearLayout>
+
+        <!-- شريط البحث (يحوي زر الترتيب على الطرف الأيسر) -->
+        <LinearLayout
+            android:id="@+id/searchBar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="6dp"
+            android:addStatesFromChildren="true"
+            android:background="@drawable/bg_members_search"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="18dp"
+            android:paddingEnd="7dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search"
+                app:tint="@color/home_mute" />
+
+            <EditText
+                android:id="@+id/etSearch"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="@string/members_search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLength="60"
+                android:maxLines="1"
+                android:paddingVertical="8dp"
+                android:textColor="@color/home_ink"
+                android:textColorHint="@color/home_mute"
+                android:textColorHighlight="#557C4DE8"
+                android:theme="@style/ThemeOverlay.GymManager.SearchField"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/btnClearSearch"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/ripple_home_circle"
+                android:contentDescription="@string/action_clear_search_text"
+                android:padding="9dp"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/home_mute" />
+
+            <ImageButton
+                android:id="@+id/btnSort"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_home_tile"
+                android:contentDescription="@string/members_sort_cd"
+                android:foreground="@drawable/ripple_home_circle"
+                android:padding="10dp"
+                android:src="@drawable/ic_sort"
+                app:tint="@color/home_ink" />
+        </LinearLayout>
+
+        <!-- رقائق الفلترة بعدّاد -->
+        <!--
+            صف الرقائق بمحاذاة حواف المحتوى تماماً (نفس حواف شريط البحث والبطاقات): بلا هوامش سالبة ولا حشوة،
+            فتبدأ "الكل" من الحافة اليمنى مباشرة، وتتلاشى الرقائق بنعومة عند الحافة اليسرى بدل القصّ الحاد.
+        -->
+        <HorizontalScrollView
+            android:id="@+id/chipsScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fadingEdge="horizontal"
+            android:fadingEdgeLength="28dp"
+            android:overScrollMode="never"
+            android:requiresFadingEdge="horizontal"
+            android:scrollbars="none">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <!-- مؤشّر التحديد المتدرّج: ينزلق خلف الرقائق إلى الرقاقة المختارة (MembersFragment.moveChipIndicator) -->
+                <View
+                    android:id="@+id/chipIndicator"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="top|left"
+                    android:background="@drawable/bg_home_chip_active"
+                    android:importantForAccessibility="no"
+                    android:visibility="invisible" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupFilter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAll"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/members_filter_all"
+                        android:textColor="@color/chip_home_text"
+                        android:fontFamily="@font/cairo_bold"
+                        android:textSize="13sp"
+                        app:checkedIconVisible="false"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipBackgroundColor="@color/chip_home_bg"
+                        app:chipSurfaceColor="@color/transparent"
+                        app:chipCornerRadius="99dp"
+                        app:chipMinHeight="40dp"
+                        app:chipStrokeColor="@color/chip_home_stroke"
+                        app:chipStrokeWidth="1dp"
+                        app:rippleColor="@color/ripple_on_dark" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipActive"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/members_filter_active"
+                        android:textColor="@color/chip_home_text"
+                        android:fontFamily="@font/cairo_bold"
+                        android:textSize="13sp"
+                        app:checkedIconVisible="false"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipBackgroundColor="@color/chip_home_bg"
+                        app:chipSurfaceColor="@color/transparent"
+                        app:chipCornerRadius="99dp"
+                        app:chipMinHeight="40dp"
+                        app:chipStrokeColor="@color/chip_home_stroke"
+                        app:chipStrokeWidth="1dp"
+                        app:rippleColor="@color/ripple_on_dark" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExpiring"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/members_filter_expiring"
+                        android:textColor="@color/chip_home_text"
+                        android:fontFamily="@font/cairo_bold"
+                        android:textSize="13sp"
+                        app:checkedIconVisible="false"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipBackgroundColor="@color/chip_home_bg"
+                        app:chipSurfaceColor="@color/transparent"
+                        app:chipCornerRadius="99dp"
+                        app:chipMinHeight="40dp"
+                        app:chipStrokeColor="@color/chip_home_stroke"
+                        app:chipStrokeWidth="1dp"
+                        app:rippleColor="@color/ripple_on_dark" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipExpired"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/members_filter_expired"
+                        android:textColor="@color/chip_home_text"
+                        android:fontFamily="@font/cairo_bold"
+                        android:textSize="13sp"
+                        app:checkedIconVisible="false"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipBackgroundColor="@color/chip_home_bg"
+                        app:chipSurfaceColor="@color/transparent"
+                        app:chipCornerRadius="99dp"
+                        app:chipMinHeight="40dp"
+                        app:chipStrokeColor="@color/chip_home_stroke"
+                        app:chipStrokeWidth="1dp"
+                        app:rippleColor="@color/ripple_on_dark" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipUnpaid"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/members_filter_unpaid"
+                        android:textColor="@color/chip_home_text"
+                        android:fontFamily="@font/cairo_bold"
+                        android:textSize="13sp"
+                        app:checkedIconVisible="false"
+                        app:ensureMinTouchTargetSize="false"
+                        app:chipBackgroundColor="@color/chip_home_bg"
+                        app:chipSurfaceColor="@color/transparent"
+                        app:chipCornerRadius="99dp"
+                        app:chipMinHeight="40dp"
+                        app:chipStrokeColor="@color/chip_home_stroke"
+                        app:chipStrokeWidth="1dp"
+                        app:rippleColor="@color/ripple_on_dark" />
+
+                </com.google.android.material.chip.ChipGroup>
+            </FrameLayout>
+        </HorizontalScrollView>
+
+        <!-- خط يفصل الرأس الثابت عن القائمة، يظهر عند التمرير فقط -->
+        <View
+            android:id="@+id/headerDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/home_glass_stroke"
+            android:visibility="invisible"
+            android:importantForAccessibility="no" />
 
         <!-- القائمة + الهيكل العظمي + لا نتائج -->
         <FrameLayout
             android:id="@+id/listFrame"
-            android:layout_marginHorizontal="@dimen/home_pad"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvMembers"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:layout_marginTop="8dp"
                 android:clipToPadding="false"
                 android:paddingBottom="80dp"
                 android:tag="nav_inset_target" />
@@ -41,6 +298,7 @@
                 android:id="@+id/skeletonMembers"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:layout_marginTop="8dp"
                 android:importantForAccessibility="no"
                 android:orientation="vertical"
                 android:visibility="gone">
@@ -396,9 +654,9 @@
         <!-- حالة "لا يوجد أي عضو" -->
         <ScrollView
             android:id="@+id/firstRunScroll"
-            android:layout_marginHorizontal="@dimen/home_pad"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:clipToPadding="false"
             android:fillViewport="true"
             android:overScrollMode="never"
@@ -667,260 +925,5 @@
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
-
-        <!-- فوق القائمة ويتحرك معها (MembersFragment.syncHeaderWithScroll) -->
-        <LinearLayout
-            android:id="@+id/membersHeader"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/home_pad"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp">
-
-        <!-- الرأس -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvMembersTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/cairo_bold"
-                    android:includeFontPadding="false"
-                    android:text="@string/members_title"
-                    android:textColor="@color/home_ink"
-                    android:textSize="24sp" />
-
-                <TextView
-                    android:id="@+id/tvMembersCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:includeFontPadding="false"
-                    android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <!-- أيقونة أرشيف ثلاثية الأبعاد ملوّنة بلا إطار/خلفية: لا tint ولا bg_home_tile. -->
-            <ImageButton
-                android:id="@+id/btnArchive"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@null"
-                android:contentDescription="@string/members_archive_cd"
-                android:foreground="@drawable/ripple_home_circle"
-                android:padding="5dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_archive_3d" />
-        </LinearLayout>
-
-        <!-- شريط البحث (يحوي زر الترتيب على الطرف الأيسر) -->
-        <LinearLayout
-            android:id="@+id/searchBar"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="6dp"
-            android:addStatesFromChildren="true"
-            android:background="@drawable/bg_members_search"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="18dp"
-            android:paddingEnd="7dp">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_search"
-                app:tint="@color/home_mute" />
-
-            <EditText
-                android:id="@+id/etSearch"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:hint="@string/members_search_hint"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:maxLength="60"
-                android:maxLines="1"
-                android:paddingVertical="8dp"
-                android:textColor="@color/home_ink"
-                android:textColorHint="@color/home_mute"
-                android:textColorHighlight="#557C4DE8"
-                android:theme="@style/ThemeOverlay.GymManager.SearchField"
-                android:textSize="15sp" />
-
-            <ImageButton
-                android:id="@+id/btnClearSearch"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/ripple_home_circle"
-                android:contentDescription="@string/action_clear_search_text"
-                android:padding="9dp"
-                android:src="@drawable/ic_close"
-                android:visibility="gone"
-                app:tint="@color/home_mute" />
-
-            <ImageButton
-                android:id="@+id/btnSort"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/bg_home_tile"
-                android:contentDescription="@string/members_sort_cd"
-                android:foreground="@drawable/ripple_home_circle"
-                android:padding="10dp"
-                android:src="@drawable/ic_sort"
-                app:tint="@color/home_ink" />
-        </LinearLayout>
-
-        <!-- رقائق الفلترة بعدّاد -->
-        <!--
-            صف الرقائق بمحاذاة حواف المحتوى تماماً (نفس حواف شريط البحث والبطاقات): بلا هوامش سالبة ولا حشوة،
-            فتبدأ "الكل" من الحافة اليمنى مباشرة، وتتلاشى الرقائق بنعومة عند الحافة اليسرى بدل القصّ الحاد.
-        -->
-        <HorizontalScrollView
-            android:id="@+id/chipsScroll"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:fadingEdge="horizontal"
-            android:fadingEdgeLength="28dp"
-            android:overScrollMode="never"
-            android:requiresFadingEdge="horizontal"
-            android:scrollbars="none">
-
-            <FrameLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
-
-                <!-- مؤشّر التحديد المتدرّج: ينزلق خلف الرقائق إلى الرقاقة المختارة (MembersFragment.moveChipIndicator) -->
-                <View
-                    android:id="@+id/chipIndicator"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="top|left"
-                    android:background="@drawable/bg_home_chip_active"
-                    android:importantForAccessibility="no"
-                    android:visibility="invisible" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupFilter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="8dp"
-                    app:selectionRequired="true"
-                    app:singleLine="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipAll"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:text="@string/members_filter_all"
-                        android:textColor="@color/chip_home_text"
-                        android:fontFamily="@font/cairo_bold"
-                        android:textSize="13sp"
-                        app:checkedIconVisible="false"
-                        app:ensureMinTouchTargetSize="false"
-                        app:chipBackgroundColor="@color/chip_home_bg"
-                        app:chipSurfaceColor="@color/transparent"
-                        app:chipCornerRadius="99dp"
-                        app:chipMinHeight="40dp"
-                        app:chipStrokeColor="@color/chip_home_stroke"
-                        app:chipStrokeWidth="1dp"
-                        app:rippleColor="@color/ripple_on_dark" />
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipActive"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/members_filter_active"
-                        android:textColor="@color/chip_home_text"
-                        android:fontFamily="@font/cairo_bold"
-                        android:textSize="13sp"
-                        app:checkedIconVisible="false"
-                        app:ensureMinTouchTargetSize="false"
-                        app:chipBackgroundColor="@color/chip_home_bg"
-                        app:chipSurfaceColor="@color/transparent"
-                        app:chipCornerRadius="99dp"
-                        app:chipMinHeight="40dp"
-                        app:chipStrokeColor="@color/chip_home_stroke"
-                        app:chipStrokeWidth="1dp"
-                        app:rippleColor="@color/ripple_on_dark" />
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipExpiring"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/members_filter_expiring"
-                        android:textColor="@color/chip_home_text"
-                        android:fontFamily="@font/cairo_bold"
-                        android:textSize="13sp"
-                        app:checkedIconVisible="false"
-                        app:ensureMinTouchTargetSize="false"
-                        app:chipBackgroundColor="@color/chip_home_bg"
-                        app:chipSurfaceColor="@color/transparent"
-                        app:chipCornerRadius="99dp"
-                        app:chipMinHeight="40dp"
-                        app:chipStrokeColor="@color/chip_home_stroke"
-                        app:chipStrokeWidth="1dp"
-                        app:rippleColor="@color/ripple_on_dark" />
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipExpired"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/members_filter_expired"
-                        android:textColor="@color/chip_home_text"
-                        android:fontFamily="@font/cairo_bold"
-                        android:textSize="13sp"
-                        app:checkedIconVisible="false"
-                        app:ensureMinTouchTargetSize="false"
-                        app:chipBackgroundColor="@color/chip_home_bg"
-                        app:chipSurfaceColor="@color/transparent"
-                        app:chipCornerRadius="99dp"
-                        app:chipMinHeight="40dp"
-                        app:chipStrokeColor="@color/chip_home_stroke"
-                        app:chipStrokeWidth="1dp"
-                        app:rippleColor="@color/ripple_on_dark" />
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipUnpaid"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/members_filter_unpaid"
-                        android:textColor="@color/chip_home_text"
-                        android:fontFamily="@font/cairo_bold"
-                        android:textSize="13sp"
-                        app:checkedIconVisible="false"
-                        app:ensureMinTouchTargetSize="false"
-                        app:chipBackgroundColor="@color/chip_home_bg"
-                        app:chipSurfaceColor="@color/transparent"
-                        app:chipCornerRadius="99dp"
-                        app:chipMinHeight="40dp"
-                        app:chipStrokeColor="@color/chip_home_stroke"
-                        app:chipStrokeWidth="1dp"
-                        app:rippleColor="@color/ripple_on_dark" />
-
-                </com.google.android.material.chip.ChipGroup>
-            </FrameLayout>
-        </HorizontalScrollView>
-        </LinearLayout>
-    </FrameLayout>
+    </LinearLayout>
 </FrameLayout>

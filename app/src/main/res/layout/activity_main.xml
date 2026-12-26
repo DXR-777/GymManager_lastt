@@ -62,6 +62,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- خلفية مسطحة خلف أزرار التنقل الثلاثة فقط؛ ارتفاعها 0 مع التنقل بالإيماءات. -->
+    <View
+        android:id="@+id/navScrim"
+        android:layout_width="0dp"
+        android:layout_height="1px"
+        android:visibility="gone"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <!--
         الشريط السفلي الثابت (dock): حبّة زجاجية بأربع أيقونات + زر إضافة دائري بجانبها (64dp لكل منهما،
         فجوة 12dp). مكان الزر محجوز دائماً: في الإيرادات والإعدادات يتلاشى الزر (INVISIBLE لا GONE) فتبقى

@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.archive
 
+import com.gympro.manager.utils.showWhenScrolled
 import android.os.Bundle
 import android.view.View
 import android.text.Editable
@@ -42,6 +43,7 @@ class ArchiveActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityArchiveBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.headerDivider.showWhenScrolled(binding.rvArchived)
         // شاشة داكنة دائماً (نفس الرئيسية والأعضاء): شريطا الحالة والتنقّل بلون الخلفية وأيقونات فاتحة.
         val barColor = androidx.core.content.ContextCompat.getColor(this, R.color.home_bg)
         window.statusBarColor = barColor
