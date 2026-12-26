@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.members
 
+import com.gympro.manager.utils.arabicResources
 import com.gympro.manager.utils.showWhenScrolled
 import android.animation.Animator
 import android.animation.ObjectAnimator
@@ -122,7 +123,7 @@ class MembersFragment : Fragment() {
     private fun renderCounts(c: MemberCounts) {
         binding.tvMembersCount.text =
             if (c.all == 0) getString(R.string.members_count_none)
-            else getString(R.string.members_count_active, c.active)
+            else requireContext().arabicResources.getQuantityString(R.plurals.members_active, c.active, c.active)
         setChipLabel(binding.chipAll, R.string.members_filter_all, c.all)
         setChipLabel(binding.chipActive, R.string.members_filter_active, c.active)
         setChipLabel(binding.chipExpiring, R.string.members_filter_expiring, c.expiring)
@@ -457,7 +458,7 @@ class MembersFragment : Fragment() {
         // البند 18: تحقّق أخير من صيغة الرقم قبل محاولة الإرسال — يمنع بناء رابط واتساب
         // من رقم غير صالح (بيانات قديمة سابقة لتحقق AddEditMemberActivity) وإرساله لجهة
         // خاطئة أو لا أحد بصمت.
-        if (!WhatsAppHelper.isSendableNumber(member.phone)) {
+        if (!WhatsAppHelper.isSendableNumber(member.phone, WhatsAppHelper.candidatePrefixes(settings.whatsappPrefix).first())) {
             binding.root.showSnack(getString(R.string.whatsapp_invalid_phone), SnackType.ERROR)
             return
         }
@@ -486,7 +487,7 @@ class MembersFragment : Fragment() {
         }
         val daysLabel = member.endDate?.let {
             val days = DateUtils.daysRemaining(it)
-            if (days < 0) getString(R.string.days_remaining_expired, -days) else days.toString()
+            if (days < 0) requireContext().arabicResources.getQuantityString(R.plurals.days_expired, -days, -days) else days.toString()
         } ?: "—"
 
         // سطر الدَّين: يظهر فقط إذا كان على العضو ديون قديمة غير مسدَّدة
@@ -513,14 +514,14 @@ class MembersFragment : Fragment() {
                 binding.root.showSnack(
                     getString(R.string.whatsapp_sending_to, number),
                     SnackType.SUCCESS,
-                    getString(R.string.whatsapp_try_other_prefix)
+                    getString(R.string.whatsapp_try_other_prefix).takeIf { WhatsAppHelper.isRegional(prefix) }
                 ) { sendWhatsapp(member, forcedPrefix = WhatsAppHelper.otherPrefix(prefix)) }
             }
             WhatsAppHelper.SendResult.BrowserFallback -> {
                 binding.root.showSnack(
                     getString(R.string.whatsapp_sending_browser_fallback, number),
                     SnackType.INFO,
-                    getString(R.string.whatsapp_try_other_prefix)
+                    getString(R.string.whatsapp_try_other_prefix).takeIf { WhatsAppHelper.isRegional(prefix) }
                 ) { sendWhatsapp(member, forcedPrefix = WhatsAppHelper.otherPrefix(prefix)) }
             }
             WhatsAppHelper.SendResult.Failed -> Unit

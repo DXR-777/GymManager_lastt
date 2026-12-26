@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.archive
 
+import com.gympro.manager.utils.arabicResources
 import com.gympro.manager.utils.showWhenScrolled
 import android.os.Bundle
 import android.view.View
@@ -138,13 +139,13 @@ class ArchiveActivity : AppCompatActivity() {
         if (items.isEmpty()) return
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.archive_restore_all_title)
-            .setMessage(getString(R.string.archive_restore_all_message, items.size))
+            .setMessage(arabicResources.getQuantityString(R.plurals.restore_all_message, items.size, items.size))
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.archive_restore_all_confirm) { _, _ ->
                 lifecycleScope.launch {
                     items.forEach { repository.restoreMember(it.id) }
                     binding.root.haptic(Haptic.CONFIRM)
-                    toast(getString(R.string.archive_restore_all_success, items.size))
+                    toast(arabicResources.getQuantityString(R.plurals.restore_all_success, items.size, items.size))
                 }
             }
             .show()
@@ -191,7 +192,7 @@ class ArchiveActivity : AppCompatActivity() {
                         if (list.isEmpty()) startEmptyMotion() else stopEmptyMotion()
                         binding.btnRestoreAll.visibleIf(list.isNotEmpty() && !searching)
                         binding.tvArchiveCount.visibleIf(list.isNotEmpty())
-                        binding.tvArchiveCount.text = getString(R.string.archive_count_format, list.size)
+                        binding.tvArchiveCount.text = arabicResources.getQuantityString(R.plurals.archive_count, list.size, list.size)
                     }
             }
         }

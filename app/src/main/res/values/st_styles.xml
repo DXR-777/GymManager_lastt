@@ -51,7 +51,7 @@
     <!-- عنوان قسم صغير فوق مجموعة الصفوف (نمط القوائم المجمّعة) -->
     <style name="Text.St.SectionLabel" parent="">
         <item name="android:textColor">@color/home_mute</item>
-        <item name="android:textSize">12.5sp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/cairo_medium</item>
         <item name="android:includeFontPadding">false</item>

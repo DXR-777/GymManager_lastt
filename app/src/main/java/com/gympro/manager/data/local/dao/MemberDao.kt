@@ -11,6 +11,10 @@ import com.gympro.manager.model.ArchivePurgeCandidate
 import com.gympro.manager.model.MemberListItem
 import kotlinx.coroutines.flow.Flow
 
+/** الاسم بعد توحيد الحروف العربية؛ يقابله String.toSearchKey() لنص البحث. */
+private const val NORMALIZED_NAME =
+    "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(m.name,'أ','ا'),'إ','ا'),'آ','ا'),'ٱ','ا'),'ة','ه'),'ى','ي'),'ـ',''),'ً',''),'ٌ',''),'ٍ',''),'َ',''),'ُ',''),'ِ',''),'ّ',''),'ْ','')"
+
 @Dao
 interface MemberDao {
 
@@ -62,7 +66,7 @@ interface MemberDao {
             SELECT id FROM subscriptions WHERE memberId = m.id ORDER BY endDate DESC LIMIT 1
         )
         WHERE m.isDeleted = 0
-        AND (m.name LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
+        AND (${NORMALIZED_NAME} LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
         ORDER BY m.name COLLATE NOCASE ASC
         """
     )
@@ -98,7 +102,7 @@ interface MemberDao {
             SELECT id FROM subscriptions WHERE memberId = m.id ORDER BY endDate DESC LIMIT 1
         )
         WHERE m.isDeleted = 0
-        AND (m.name LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
+        AND (${NORMALIZED_NAME} LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
         ORDER BY m.name COLLATE NOCASE ASC
         """
     )
@@ -120,7 +124,7 @@ interface MemberDao {
             SELECT id FROM subscriptions WHERE memberId = m.id ORDER BY endDate DESC LIMIT 1
         )
         WHERE m.isDeleted = 0
-        AND (m.name LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
+        AND (${NORMALIZED_NAME} LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
         ORDER BY (s.endDate IS NULL) ASC, s.endDate ASC
         """
     )
@@ -142,7 +146,7 @@ interface MemberDao {
             SELECT id FROM subscriptions WHERE memberId = m.id ORDER BY endDate DESC LIMIT 1
         )
         WHERE m.isDeleted = 0
-        AND (m.name LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
+        AND (${NORMALIZED_NAME} LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
         ORDER BY m.id DESC
         """
     )
@@ -169,7 +173,7 @@ interface MemberDao {
             SELECT id FROM subscriptions WHERE memberId = m.id ORDER BY endDate DESC LIMIT 1
         )
         WHERE m.isDeleted = 1
-        AND (m.name LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
+        AND (${NORMALIZED_NAME} LIKE '%' || :query || '%' OR m.phone LIKE '%' || :query || '%')
         ORDER BY m.deletedAt DESC
         """
     )

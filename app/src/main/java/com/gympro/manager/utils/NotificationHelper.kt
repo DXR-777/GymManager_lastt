@@ -1,5 +1,6 @@
 package com.gympro.manager.utils
 
+import com.gympro.manager.utils.arabicResources
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -137,7 +138,7 @@ object NotificationHelper {
     fun showExpiring(context: Context, memberId: Long, memberName: String, daysLeft: Int) {
         if (!hasPermission(context)) return
         val title = context.getString(R.string.notif_expiry_title)
-        val body = context.getString(R.string.notif_expiry_body, memberName, daysLeft)
+        val body = context.arabicResources.getQuantityString(R.plurals.notif_expiry, daysLeft, daysLeft, memberName)
         notify(context, expiryTag(memberId), EXPIRY_NOTIF_ID, expiryRequestCode(memberId), title, body, memberId, group = EXPIRY_GROUP_KEY)
     }
 
@@ -162,7 +163,7 @@ object NotificationHelper {
             return
         }
         if (!hasPermission(context)) return
-        val title = context.resources.getQuantityString(
+        val title = context.arabicResources.getQuantityString(
             R.plurals.notif_expiry_summary_title, notifiedCount, notifiedCount
         )
         val body = context.getString(R.string.notif_expiry_summary_body)
@@ -209,7 +210,7 @@ object NotificationHelper {
         }
         if (!hasPermission(context)) return
         val title = context.getString(R.string.notif_unpaid_title)
-        val body = context.getString(R.string.notif_unpaid_body, count)
+        val body = context.arabicResources.getQuantityString(R.plurals.notif_unpaid, count, count)
         notify(context, tag = null, UNPAID_NOTIF_ID, UNPAID_NOTIF_ID, title, body, memberId = null)
     }
 
@@ -224,7 +225,7 @@ object NotificationHelper {
     fun showArchivePurgeWarning(context: Context, memberId: Long, memberName: String, daysLeft: Int) {
         if (!hasPermission(context)) return
         val title = context.getString(R.string.notif_archive_purge_title)
-        val body = context.getString(R.string.notif_archive_purge_body, memberName, daysLeft)
+        val body = context.arabicResources.getQuantityString(R.plurals.notif_purge, daysLeft, daysLeft, memberName)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)

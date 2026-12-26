@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.settings
 
+import com.gympro.manager.utils.toSafePhoneDigits
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -155,7 +156,8 @@ class SettingsFragment : Fragment() {
         cloudPhotos = CloudPhotosSettingsController(
             this, binding, repository,
             launchSignIn = { cloudSignInLauncher.launch(it) },
-            launchConsent = { cloudConsentLauncher.launch(it) }
+            launchConsent = { cloudConsentLauncher.launch(it) },
+            onBackupDownloaded = { previewRestore(it, null) }
         ).also { it.bind() }
         requireActivity().setupClearFocusOnOutsideTouch(view)
 
@@ -524,7 +526,8 @@ class SettingsFragment : Fragment() {
             R.id.rbPrefix972 -> b.rbPrefix972
             else -> b.rbPrefixAuto
         }
-        b.tvWhatsappPrefixValue.text = prefixButton.text.toString().substringBefore(" (")
+        b.tvWhatsappPrefixValue.text = customPrefix?.takeIf { b.rgWhatsappPrefix.checkedRadioButtonId == -1 }
+            ?: prefixButton.text.toString().substringBefore(" (")
         b.tvExpiryDaysValue.text = getString(expiryDaysLabelRes(expiryDays)).substringBefore(" قبل")
         showRowError(b.tvGymNameHint, b.tilGymName.error)
         showRowError(b.tvDailyPriceHint, b.tilDailyPrice.error)
@@ -584,18 +587,63 @@ class SettingsFragment : Fragment() {
         view?.showSnack(getString(R.string.st3_club_saved), SnackType.SUCCESS)
     }
 
+    /** رمز دولة غير 970/972 (مثل ‎+962). يُستعمل عندما لا يكون أي زر في المجموعة محدداً. */
+    private var customPrefix: String? = null
+
+    private fun showCountryCodeDialog() {
+        val input = EditText(requireContext()).apply {
+            hint = getString(R.string.whatsapp_code_hint)
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            filters = arrayOf(InputFilter.LengthFilter(5))
+            setText(customPrefix)
+            setBackgroundResource(R.drawable.bg_input_glass)
+            setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.text_primary))
+            setHintTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.text_secondary))
+            val pad = resources.getDimensionPixelSize(R.dimen.spacing_lg)
+            setPadding(pad, pad / 2, pad, pad / 2)
+            textDirection = android.view.View.TEXT_DIRECTION_LTR
+        }
+        com.gympro.manager.ui.St5Dialog(requireContext())
+            .icon(R.drawable.ic_st5_phone)
+            .title(R.string.whatsapp_code_title)
+            .content(input)
+            .primary(R.string.action_confirm) {
+                val digits = input.text.toString().toSafePhoneDigits().removePrefix("00")
+                if (digits.length !in 1..4 || digits.startsWith("0")) {
+                    input.error = getString(R.string.whatsapp_code_error)
+                    false
+                } else {
+                    when (digits) {
+                        "970" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix970)
+                        "972" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix972)
+                        else -> {
+                            customPrefix = "+$digits"
+                            binding.rgWhatsappPrefix.clearCheck()
+                            refreshRows()
+                            scheduleAutoSave()
+                        }
+                    }
+                    true
+                }
+            }
+            .secondary(R.string.action_cancel)
+            .show()
+    }
+
     /** اختيار مقدمة أرقام واتساب: ورقة سفلية بثلاثة خيارات تكتب في RadioGroup الأصلي المخفي. */
     private fun showPrefixPicker() {
         val ids = listOf(R.id.rbPrefixAuto, R.id.rbPrefix970, R.id.rbPrefix972)
-        val labels = listOf(binding.rbPrefixAuto.text, binding.rbPrefix970.text, binding.rbPrefix972.text).map { it.toString() }
-        val current = ids.indexOf(binding.rgWhatsappPrefix.checkedRadioButtonId).coerceAtLeast(0)
+        val labels = listOf(binding.rbPrefixAuto.text, binding.rbPrefix970.text, binding.rbPrefix972.text).map { it.toString() } +
+            (getString(R.string.whatsapp_code_other) + (customPrefix?.takeIf { binding.rgWhatsappPrefix.checkedRadioButtonId == -1 }?.let { " ($it)" } ?: ""))
+        val checked = binding.rgWhatsappPrefix.checkedRadioButtonId
+        val current = if (checked == -1) ids.size else ids.indexOf(checked).coerceAtLeast(0)
         ChoiceSheet(
             context = requireContext(),
             title = getString(R.string.st3_whatsapp_sheet_title),
             options = labels,
             selected = current,
             note = getString(R.string.st3_whatsapp_sheet_note),
-            onPick = { which -> binding.rgWhatsappPrefix.check(ids[which]) }
+            onPick = { which -> if (which < ids.size) binding.rgWhatsappPrefix.check(ids[which]) else showCountryCodeDialog() }
         ).show()
     }
 
@@ -671,7 +719,12 @@ class SettingsFragment : Fragment() {
         when (settings.whatsappPrefix) {
             "+970" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix970)
             "+972" -> binding.rgWhatsappPrefix.check(R.id.rbPrefix972)
-            else -> binding.rgWhatsappPrefix.check(R.id.rbPrefixAuto)
+            null -> binding.rgWhatsappPrefix.check(R.id.rbPrefixAuto)
+            else -> {
+                customPrefix = settings.whatsappPrefix
+                binding.rgWhatsappPrefix.clearCheck()
+                refreshRows()
+            }
         }
 
         binding.switchNotifyExpiry.isChecked = settings.notifyExpiry
@@ -772,6 +825,7 @@ class SettingsFragment : Fragment() {
         val prefix = when (binding.rgWhatsappPrefix.checkedRadioButtonId) {
             R.id.rbPrefix970 -> "+970"
             R.id.rbPrefix972 -> "+972"
+            -1 -> customPrefix
             else -> null
         }
 
@@ -871,6 +925,7 @@ class SettingsFragment : Fragment() {
 
     private fun refreshAutoBackupUi() {
         val ctx = requireContext()
+        cloudPhotos?.onAutoBackupChanged()
         val enabled = BackupPrefs.isAutoEnabled(ctx)
         binding.switchAutoBackup.setOnCheckedChangeListener(null)
         binding.switchAutoBackup.isChecked = enabled
@@ -1036,6 +1091,7 @@ class SettingsFragment : Fragment() {
                     return@launch
                 }
                 BackupManager.applyBackup(requireContext(), repository, preview)
+                com.gympro.manager.utils.CloudPhotoSync.scheduleIfEnabled(requireContext())
                 view?.showSnack(getString(R.string.restore_success_with_undo), SnackType.SUCCESS)
                 loadSettings()
             } catch (e: Exception) {

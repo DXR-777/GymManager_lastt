@@ -26,6 +26,10 @@ interface PaymentDao {
     @Query("SELECT * FROM payments WHERE subscriptionId = :subscriptionId ORDER BY paidAt DESC, id DESC")
     suspend fun forSubscription(subscriptionId: Long): List<PaymentEntity>
 
+    @Query("SELECT p.* FROM payments p INNER JOIN subscriptions s ON s.id = p.subscriptionId " +
+        "WHERE s.memberId = :memberId ORDER BY p.paidAt DESC, p.id DESC LIMIT 1")
+    suspend fun latestForMember(memberId: Long): PaymentEntity?
+
     @Query("SELECT * FROM payments")
     suspend fun getAllRaw(): List<PaymentEntity>
 

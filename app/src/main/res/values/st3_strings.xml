@@ -33,7 +33,7 @@
     <string name="st3_sync_error">تعذّرت مزامنة الصور</string>
     <string name="st3_retry">إعادة المحاولة</string>
 
-    <string name="st3_trash_desc">يُحتفظ بالأعضاء المحذوفين لفترة قبل الحذف النهائي</string>
+    <string name="st3_trash_desc">يبقى الأعضاء في الأرشيف لفترة قبل الحذف النهائي</string>
     <string name="st3_days_value">%1$d يوماً</string>
 
     <string name="st3_club_title">بيانات النادي</string>

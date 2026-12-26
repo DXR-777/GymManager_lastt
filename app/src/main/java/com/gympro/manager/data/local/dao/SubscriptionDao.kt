@@ -17,6 +17,9 @@ interface SubscriptionDao {
     @Update
     suspend fun update(subscription: SubscriptionEntity)
 
+    @Query("SELECT * FROM subscriptions WHERE id = :id")
+    suspend fun findById(id: Long): SubscriptionEntity?
+
     @Delete
     suspend fun delete(subscription: SubscriptionEntity)
 

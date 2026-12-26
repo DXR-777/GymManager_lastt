@@ -287,7 +287,7 @@ class RevenueRangeCalendarView @JvmOverloads constructor(
 
         // أسماء الأيام
         textPaint.typeface = fontMedium
-        textPaint.textSize = dp(11f)
+        textPaint.textSize = dp(12f)
         textPaint.color = mute
         for (c in 0..6) {
             canvas.drawText(weekLabels[c], cellCenterX(c), baseline(labelH / 2f, textPaint), textPaint)

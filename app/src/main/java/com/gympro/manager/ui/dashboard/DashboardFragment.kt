@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.dashboard
 
+import com.gympro.manager.utils.arabicResources
 import com.gympro.manager.utils.bindMemberAvatar
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -292,7 +293,7 @@ class DashboardFragment : Fragment() {
             d < 30 -> getString(R.string.home_due_weeks, d / 7)
             d < 60 -> getString(R.string.home_due_one_month)
             d < 90 -> getString(R.string.home_due_two_months)
-            d < 365 -> getString(R.string.home_due_months, minOf(d / 30, 11))
+            d < 365 -> requireContext().arabicResources.getQuantityString(R.plurals.due_months, minOf(d / 30, 11), minOf(d / 30, 11))
             else -> getString(R.string.home_due_over_year)
         }
     }
@@ -603,7 +604,7 @@ class DashboardFragment : Fragment() {
                     val nextDays = state.nextExpiryDays
                     binding.chipNextExpiry.visibleIf(nextDays != null && nextDays > 0)
                     if (nextDays != null && nextDays > 0) {
-                        binding.tvNextExpiry.text = resources.getQuantityString(
+                        binding.tvNextExpiry.text = requireContext().arabicResources.getQuantityString(
                             R.plurals.dashboard_empty_next_expiry, nextDays, nextDays
                         )
                     }
@@ -657,9 +658,10 @@ class DashboardFragment : Fragment() {
         val alerts = if (state.expiringSoonCount > 0) state.expiringSoonCount else state.unpaidCount
         val show = NotificationNudge.shouldShowBanner(ctx, state.unpaidCount + state.expiringSoonCount)
         if (show) {
-            val phrase = countPhrase(alerts)
-            val resId = if (state.expiringSoonCount > 0) R.string.notif_banner_expiring else R.string.notif_banner_unpaid
-            val full = getString(resId, phrase)
+            val resId = if (state.expiringSoonCount > 0) R.plurals.banner_expiring else R.plurals.banner_unpaid
+            val full = ctx.arabicResources.getQuantityString(resId, alerts, alerts)
+            // تلوين عبارة العدد (أول كلمتين: "عضو واحد"، "5 أعضاء") أو "عضوان".
+            val phrase = full.split(' ').take(if (alerts == 2) 1 else 2).joinToString(" ")
             val spannable = android.text.SpannableString(full)
             val start = full.indexOf(phrase)
             if (start >= 0) {
@@ -696,14 +698,6 @@ class DashboardFragment : Fragment() {
             .setStartDelay(0).setDuration(220).withEndAction {
                 _binding?.cardNotifBanner?.visibility = View.GONE
             }.start()
-    }
-
-    /** "عضو واحد / عضوان / 3 أعضاء / 12 عضواً" بصياغة عربية سليمة. */
-    private fun countPhrase(n: Int): String = when {
-        n == 1 -> getString(R.string.notif_count_one)
-        n == 2 -> getString(R.string.notif_count_two)
-        n in 3..10 -> getString(R.string.notif_count_few, n)
-        else -> getString(R.string.notif_count_many, n)
     }
 
     private fun showBellTip() {

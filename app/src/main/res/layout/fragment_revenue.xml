@@ -75,7 +75,7 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:textColor="@color/home_mute"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             tools:text="نادي القوة" />
                     </LinearLayout>
 
@@ -218,7 +218,7 @@
                             android:paddingHorizontal="11dp"
                             android:paddingVertical="5dp"
                             android:textColor="@color/home_on_dark"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             tools:text="1 – 26 نوفمبر" />
                     </LinearLayout>
 
@@ -274,7 +274,7 @@
                             android:paddingHorizontal="12dp"
                             android:paddingVertical="6dp"
                             android:textColor="@color/home_hero_title"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             tools:text="▲ 18% عن الشهر الماضي" />
 
                         <TextView
@@ -288,7 +288,7 @@
                             android:gravity="start"
                             android:includeFontPadding="false"
                             android:textColor="@color/home_hero_symbol"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             tools:text="مقابل ₪ 4085" />
                     </LinearLayout>
                     <!-- المؤشرات داخل البطاقة (بدل ثلاث بطاقات منفصلة): المتوسط اليومي | أفضل يوم.
@@ -328,7 +328,7 @@
                                 android:maxLines="1"
                                 android:text="@string/rev_ind_avg_label"
                                 android:textColor="@color/home_hero_title"
-                                android:textSize="11.5sp" />
+                                android:textSize="12sp" />
 
                             <TextView
                                 android:id="@+id/rev_tv_avg_value"
@@ -358,7 +358,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/rev_scope_month"
                                 android:textColor="@color/home_hero_symbol"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <View
@@ -387,7 +387,7 @@
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
                                 android:textColor="@color/home_hero_title"
-                                android:textSize="11.5sp"
+                                android:textSize="12sp"
                                 tools:text="أفضل يوم · أحد" />
 
                             <TextView
@@ -418,7 +418,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/rev_scope_7d"
                                 android:textColor="@color/home_hero_symbol"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -473,7 +473,7 @@
                             android:fontFamily="@font/cairo_regular"
                             android:includeFontPadding="false"
                             android:textColor="@color/home_mute"
-                            android:textSize="11.5sp"
+                            android:textSize="12sp"
                             tools:text="الأعضاء المتأخرون: 3 · عرض القائمة" />
                     </LinearLayout>
 
@@ -591,7 +591,7 @@
                             android:lineSpacingMultiplier="1.2"
                             android:text="@string/rev_empty_sub"
                             android:textColor="@color/home_mute"
-                            android:textSize="12.5sp" />
+                            android:textSize="13sp" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -618,7 +618,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/rev_empty_chip"
                                 android:textColor="@color/home_lav"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </FrameLayout>
@@ -686,7 +686,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/rev_trend_total_label"
                                 android:textColor="@color/home_mute"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
 
                             <TextView
                                 android:id="@+id/rev_tv_trend_total"
@@ -721,7 +721,7 @@
                                 android:paddingHorizontal="10dp"
                                 android:paddingVertical="5dp"
                                 android:textColor="@color/home_mint_fill"
-                                android:textSize="11.5sp"
+                                android:textSize="12sp"
                                 tools:text="▲ 12% عن الأسبوع السابق" />
 
                             <TextView
@@ -734,7 +734,7 @@
                                 android:importantForAccessibility="no"
                                 android:includeFontPadding="false"
                                 android:textColor="@color/home_mute"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
                                 tools:text="المتوسط ₪ 59 / يوم" />
                         </LinearLayout>
                     </LinearLayout>
@@ -835,7 +835,7 @@
                                     android:maxLines="1"
                                     android:text="@string/subscription_daily"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="12sp" />
+                                    android:textSize="13sp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -872,7 +872,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="11sp"
+                                    android:textSize="12sp"
                                     tools:text="72%" />
                             </LinearLayout>
                         </LinearLayout>
@@ -917,7 +917,7 @@
                                     android:maxLines="1"
                                     android:text="@string/subscription_weekly"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="12sp" />
+                                    android:textSize="13sp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -954,7 +954,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="11sp"
+                                    android:textSize="12sp"
                                     tools:text="72%" />
                             </LinearLayout>
                         </LinearLayout>
@@ -1005,7 +1005,7 @@
                                     android:maxLines="1"
                                     android:text="@string/subscription_monthly"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="12sp" />
+                                    android:textSize="13sp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -1042,7 +1042,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="11sp"
+                                    android:textSize="12sp"
                                     tools:text="72%" />
                             </LinearLayout>
                         </LinearLayout>
@@ -1087,7 +1087,7 @@
                                     android:maxLines="1"
                                     android:text="@string/subscription_custom"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="12sp" />
+                                    android:textSize="13sp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -1124,7 +1124,7 @@
                                     android:includeFontPadding="false"
                                     android:maxLines="1"
                                     android:textColor="@color/home_mute"
-                                    android:textSize="11sp"
+                                    android:textSize="12sp"
                                     tools:text="72%" />
                             </LinearLayout>
                         </LinearLayout>
@@ -1205,7 +1205,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/rev_custom_hint"
                             android:textColor="@color/home_mute"
-                            android:textSize="11.5sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <ImageView
@@ -1239,7 +1239,7 @@
                         <TextView
                             android:id="@+id/tvCustomRangeLabel"
                             style="@style/rev_SectionChip"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             tools:text="1 – 15 أغسطس 2026" />
 
                         <TextView
@@ -1250,7 +1250,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/rev_custom_result_title"
                             android:textColor="@color/home_mute"
-                            android:textSize="12sp" />
+                            android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/tvCustomRangeTotal"

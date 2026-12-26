@@ -97,7 +97,7 @@
                 android:includeFontPadding="false"
                 tools:text="1 – 31 أكتوبر"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView
@@ -158,7 +158,7 @@
                 android:includeFontPadding="false"
                 tools:text="1 – 31 أكتوبر"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView
@@ -219,7 +219,7 @@
                 android:includeFontPadding="false"
                 tools:text="1 – 31 أكتوبر"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView
@@ -280,7 +280,7 @@
                 android:includeFontPadding="false"
                 tools:text="1 – 31 أكتوبر"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView
@@ -348,7 +348,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/rev_range_pick_sub"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView

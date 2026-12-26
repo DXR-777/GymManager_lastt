@@ -112,7 +112,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/notif_primer_b1_desc"
                     android:textColor="@color/notif_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
         <LinearLayout
@@ -155,7 +155,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/notif_primer_b2_desc"
                     android:textColor="@color/notif_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
         </LinearLayout>

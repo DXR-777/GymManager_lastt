@@ -55,7 +55,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/home_mute"
-        android:textSize="12sp"
+        android:textSize="13sp"
         tools:text="اشتراك شهري" />
 
     <TextView
@@ -69,7 +69,7 @@
         android:paddingHorizontal="12dp"
         android:paddingVertical="5dp"
         android:textColor="@color/home_amber"
-        android:textSize="12sp"
+        android:textSize="13sp"
         tools:text="بعد يومين" />
 
 </LinearLayout>

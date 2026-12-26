@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.members
 
+import com.gympro.manager.utils.arabicResources
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -55,7 +56,7 @@ class DeleteConfirmBottomSheet : BottomSheetDialogFragment() {
         binding.tvBalanceWarning.visibleIf(outstandingBalance > 0)
 
         if (daysRemaining > 0) {
-            binding.tvDaysWarning.text = getString(R.string.delete_dialog_days_warning, daysRemaining)
+            binding.tvDaysWarning.text = requireContext().arabicResources.getQuantityString(R.plurals.delete_days_warning, daysRemaining, daysRemaining)
         }
         binding.tvDaysWarning.visibleIf(daysRemaining > 0)
 

@@ -66,7 +66,7 @@ class RevenueDonutView @JvmOverloads constructor(
     private var primaryText = ""
     private var secondaryText = ""
     private var primarySize = sp(22f)
-    private var secondarySize = sp(11.5f)
+    private var secondarySize = sp(12f)
 
     private val oval = RectF()
     private val strokeBase = dp(15f)
@@ -240,7 +240,7 @@ class RevenueDonutView @JvmOverloads constructor(
             primaryPaint.textSize = size
         }
         primarySize = size
-        var s2 = sp(11.5f)
+        var s2 = sp(12f)
         secondaryPaint.textSize = s2
         while (s2 > sp(9f) && secondaryPaint.measureText(secondaryText) > inner) {
             s2 -= sp(0.5f)

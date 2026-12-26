@@ -8,6 +8,7 @@ import com.gympro.manager.utils.CloudPhotoPrefs
 import com.gympro.manager.utils.CloudPhotoSync
 import com.gympro.manager.utils.CrashReporter
 import com.gympro.manager.utils.DriveAuth
+import com.gympro.manager.utils.DriveBackup
 import com.gympro.manager.utils.GoogleDriveAuth
 import java.io.IOException
 
@@ -23,6 +24,7 @@ class CloudPhotoSyncWorker(context: Context, params: WorkerParameters) : Corouti
             when (val auth = GoogleDriveAuth.authorize(app, email)) {
                 is DriveAuth.Token -> {
                     CloudPhotoSync.sync(app, repository, auth.value)
+                    DriveBackup.uploadIfDue(app, repository, auth.value)
                     CloudPhotoPrefs.markResult(app, CloudPhotoPrefs.STATUS_OK)
                     Result.success()
                 }

@@ -48,7 +48,7 @@
     <dimen name="elevation_card_resting">2dp</dimen>
     <dimen name="elevation_card_selected">6dp</dimen>
 
-    <dimen name="text_caption">12sp</dimen>
+    <dimen name="text_caption">13sp</dimen>
     <dimen name="text_body">15sp</dimen>
     <dimen name="text_subtitle">17sp</dimen>
     <dimen name="text_title">22sp</dimen>

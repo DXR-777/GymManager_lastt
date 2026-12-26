@@ -208,7 +208,7 @@
                                 android:fontFamily="@font/cairo_regular"
                                 android:includeFontPadding="false"
                                 android:textColor="#B3F5F6FF"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
                                 tools:text="عضو منذ 15 نوفمبر 2026" />
                         </LinearLayout>
                     </LinearLayout>
@@ -233,7 +233,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/detail_pass_expires"
                                 android:textColor="#CCF5F6FF"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
 
                             <TextView
                                 android:id="@+id/tvCurrentDates"
@@ -339,7 +339,7 @@
                             android:maxLines="1"
                             android:textAlignment="viewStart"
                             android:textColor="@color/home_mute"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             tools:text="ينتهي الاشتراك قريباً" />
 
                         <TextView

@@ -18,6 +18,7 @@ import com.gympro.manager.databinding.FragmentSettingsBinding
 import com.gympro.manager.utils.CloudPhotoPrefs
 import com.gympro.manager.utils.CloudPhotoSync
 import com.gympro.manager.utils.DriveAuth
+import com.gympro.manager.utils.DriveBackup
 import com.gympro.manager.utils.GoogleDriveAuth
 import com.gympro.manager.utils.setOnSingleClickListener
 import com.gympro.manager.utils.toast
@@ -36,7 +37,8 @@ class CloudPhotosSettingsController(
     private val binding: FragmentSettingsBinding,
     private val repository: GymRepository,
     private val launchSignIn: (Intent) -> Unit,
-    private val launchConsent: (IntentSenderRequest) -> Unit
+    private val launchConsent: (IntentSenderRequest) -> Unit,
+    private val onBackupDownloaded: (android.net.Uri) -> Unit
 ) {
     private val context get() = fragment.requireContext()
     private var email: String? = null
@@ -53,6 +55,7 @@ class CloudPhotosSettingsController(
         binding.btnCloudSignIn.setOnSingleClickListener { launchSignIn(signInClient.signInIntent) }
         binding.btnCloudSyncNow.setOnSingleClickListener { retrySync() }
         binding.btnCloudSignOut.setOnSingleClickListener { confirmSignOut() }
+        binding.btnCloudRestore.setOnSingleClickListener { restoreFromDrive() }
         binding.switchCloudPhotos.setOnCheckedChangeListener { _, checked ->
             if (rendering) return@setOnCheckedChangeListener
             if (checked) startEnable() else disable()
@@ -96,6 +99,29 @@ class CloudPhotosSettingsController(
         } catch (e: ApiException) {
             denied()
         }
+    }
+
+    private fun restoreFromDrive() {
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            when (val auth = GoogleDriveAuth.authorize(context, email)) {
+                is DriveAuth.Token -> try {
+                    context.toast(context.getString(R.string.cloud_restore_downloading))
+                    val file = DriveBackup.downloadLatest(context, auth.value)
+                    if (file == null) context.toast(context.getString(R.string.cloud_restore_none))
+                    else onBackupDownloaded(android.net.Uri.fromFile(file))
+                } catch (e: java.io.IOException) {
+                    context.toast(context.getString(R.string.cloud_auth_failed))
+                }
+                is DriveAuth.NeedsConsent -> launchConsent(IntentSenderRequest.Builder(auth.pendingIntent.intentSender).build())
+                is DriveAuth.Failed -> context.toast(context.getString(R.string.cloud_auth_failed))
+            }
+        }
+    }
+
+    /** يُستدعى بعد تغيير النسخ التلقائي: يحدّث الحالة ويرفع النسخة إن أمكن. */
+    fun onAutoBackupChanged() {
+        CloudPhotoSync.scheduleIfEnabled(context)
+        render()
     }
 
     private fun confirmSignOut() {
@@ -150,6 +176,7 @@ class CloudPhotosSettingsController(
 
     private fun disable() {
         CloudPhotoPrefs.setEnabled(context, false)
+        CloudPhotoPrefs.markBackupUploaded(context, 0L)
         CloudPhotoSync.cancelAll(context)
         render()
     }
@@ -159,6 +186,7 @@ class CloudPhotosSettingsController(
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             when (val auth = GoogleDriveAuth.authorize(context, email)) {
                 is DriveAuth.Token -> {
+                    CloudPhotoPrefs.markBackupUploaded(context, 0L)
                     CloudPhotoPrefs.markResult(context, CloudPhotoPrefs.STATUS_IDLE)
                     CloudPhotoSync.schedule(context)
                     render()
@@ -198,6 +226,16 @@ class CloudPhotosSettingsController(
             CloudPhotoPrefs.STATUS_FAILED -> context.getString(R.string.cloud_status_failed)
             else -> context.getString(R.string.cloud_status_idle)
         }
+        val uploadedAt = CloudPhotoPrefs.lastBackupUploadAt(context)
+        val backupLine = when {
+            !com.gympro.manager.utils.BackupPrefs.isAutoEnabled(context) -> context.getString(R.string.cloud_backup_needs_auto)
+            uploadedAt == 0L -> context.getString(R.string.cloud_backup_pending)
+            else -> context.getString(
+                R.string.cloud_backup_last,
+                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(uploadedAt))
+            )
+        }
+        binding.tvCloudPhotosStatus.text = "${binding.tvCloudPhotosStatus.text}\n$backupLine"
         rendering = false
     }
 }

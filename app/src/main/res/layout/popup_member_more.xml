@@ -57,6 +57,39 @@
             android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@+id/menuCancelPayment"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_pd_menu_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_pd_action_lav"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/ic_st5_restore"
+                app:tint="@color/home_lav" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/cairo_bold"
+                android:gravity="start"
+                android:includeFontPadding="false"
+                android:text="@string/cancel_payment_menu"
+                android:textColor="@color/home_ink"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/menuDelete"
             android:layout_width="match_parent"
             android:layout_height="52dp"

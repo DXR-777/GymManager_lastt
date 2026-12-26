@@ -52,7 +52,7 @@
 
     <!-- شاشات الإعداد الأولي (Onboarding) — حفظ البيانات على السحابة + تسجيل الدخول -->
     <string name="onboarding_cloud_title">بياناتك، محمية دائماً</string>
-    <string name="onboarding_cloud_subtitle">نسخ احتياطي آمن على السحابة يحافظ على بيانات ناديك سليمة ومتاحة دائماً.</string>
+    <string name="onboarding_cloud_subtitle">احفظ نسخة مشفّرة من بيانات ناديك في حسابك. فعّلها بعد الإعداد من الإعدادات: «النسخ التلقائي» و«حساب Google».</string>
     <string name="onboarding_cloud_illustration_description">توضيح الحفظ على السحابة</string>
     <string name="onboarding_sign_in_google">تسجيل الدخول عبر Google</string>
     <string name="onboarding_continue_as_guest">المتابعة كضيف</string>
@@ -66,8 +66,8 @@
     <string name="onboarding_gym_name_hint">أدخل اسم النادي</string>
     <string name="onboarding_gym_illustration_description">توضيح لمبنى النادي</string>
     <string name="onboarding_step4_title">تم بنجاح!</string>
-    <string name="onboarding_step4_subtitle_line1">تم تجهيز عضويتك بنجاح،</string>
-    <string name="onboarding_step4_subtitle_line2">لتحقّق معاً المزيد من الإنجازات!</string>
+    <string name="onboarding_step4_subtitle_line1">ناديك جاهز الآن.</string>
+    <string name="onboarding_step4_subtitle_line2">أضف أول عضو وابدأ المتابعة!</string>
     <string name="onboarding_success_badge_description">تم إكمال الإعداد بنجاح</string>
     <!--
         البند 4: تدقيق استكمالاً لتوثيق البنود المرقّمة — لم يوجد أثر لأرقام 8 إلى 11 في
@@ -220,9 +220,7 @@
     <string name="members_sort_name">الاسم (أ-ي)</string>
     <string name="members_sort_expiry_soonest">الأقرب لانتهاء الاشتراك</string>
     <string name="members_sort_newest">الأحدث تسجيلاً</string>
-    <string name="days_remaining_format">باقي %1$s يوم</string>
     <string name="days_remaining_today">ينتهي اليوم</string>
-    <string name="days_remaining_expired">منتهي منذ %1$s يوم</string>
     <string name="days_remaining_not_started">لم يبدأ بعد</string>
     <string name="action_settle_debt">تسديد</string>
     <string name="settle_debt_success">تم تسجيل الدفع بنجاح ✅</string>
@@ -285,7 +283,6 @@
     <string name="member_discard_changes_message">لديك بيانات لم تُحفَظ بعد. إذا رجعت الآن ستُفقد جميع البيانات المُدخَلة.</string>
     <string name="member_discard_changes_discard">تجاهل والخروج</string>
     <string name="member_discard_changes_keep_editing">متابعة التعديل</string>
-    <string name="renewal_hint_remaining_days">للعضو %1$s يوم متبقٍ من اشتراكه الحالي. سيبدأ هذا التجديد تلقائياً بعده مباشرة (بتاريخ %2$s) — يمكنك تغيير التاريخ يدوياً إن رغبت.</string>
 
     <!-- إعادة تصميم شاشة إضافة/تعديل عضو (2026): عناوين الأقسام -->
     <string name="member_info_section_title">معلومات العضو</string>
@@ -365,7 +362,6 @@
     <string name="delete_dialog_title">حذف العضو؟</string>
     <string name="delete_dialog_message">سينتقل إلى الأرشيف ويمكنك استعادته خلال 30 يوماً</string>
     <string name="delete_dialog_balance_warning">تنبيه: على هذا العضو مبلغ غير مدفوع وقدره %1$s</string>
-    <string name="delete_dialog_days_warning">تنبيه: لا يزال للعضو %1$s يوم متبقي من اشتراكه الحالي</string>
     <string name="delete_dialog_confirm">نعم، حذف</string>
     <string name="delete_success">تم حذف العضو ونقله إلى الأرشيف</string>
     <!-- البند 27: زر التراجع في Snackbar الحذف — راجع MemberDetailActivity.showDeleteUndoSnackbar -->
@@ -373,13 +369,12 @@
 
     <!-- الأرشيف -->
     <string name="detail_screen_title">تفاصيل العضو</string>
-    <string name="archive_title">الأعضاء المحذوفون</string>
+    <string name="archive_title">الأرشيف</string>
     <string name="archive_empty">الأرشيف فارغ</string>
-    <string name="archive_no_search_results">لا يوجد أعضاء محذوفون مطابقون للبحث</string>
+    <string name="archive_no_search_results">لا يوجد في الأرشيف أعضاء مطابقون للبحث</string>
     <string name="archive_clear_search">مسح نص البحث</string>
     <string name="archive_deleted_on">حُذف في %1$s</string>
     <!-- تُعرض بجانب archive_deleted_on طالما بقيت للعضو أيام قبل الحذف النهائي التلقائي (راجع ArchivePurgeWorker) -->
-    <string name="archive_purge_countdown">يُحذف نهائياً خلال %1$s يوم</string>
     <string name="archive_purge_countdown_today">يُحذف نهائياً اليوم</string>
     <string name="archive_restore_success">تمت استعادة العضو بنجاح</string>
     <string name="archive_permanent_delete_title">حذف نهائي؟</string>
@@ -451,10 +446,10 @@
     <string name="settings_backup_now">إنشاء نسخة احتياطية الآن</string>
     <string name="settings_restore_backup">استرجاع البيانات من نسخة</string>
     <string name="settings_export_excel">قائمة الأعضاء (Excel)</string>
-    <string name="settings_export_include_archived">تضمين الأعضاء المؤرشفين/المحذوفين في الملف؟</string>
+    <string name="settings_export_include_archived">تضمين أعضاء الأرشيف في الملف؟</string>
     <string name="settings_export_active_only">النشطون فقط</string>
     <string name="settings_export_include_archived_action">تضمين الجميع</string>
-    <string name="settings_archive">سلة المحذوفين</string>
+    <string name="settings_archive">الأرشيف</string>
     <string name="settings_about">عن التطبيق</string>
     <string name="settings_save_success">تم حفظ الإعدادات بنجاح</string>
     <string name="settings_backup_success">تم إنشاء نسخة احتياطية بنجاح</string>
@@ -486,7 +481,6 @@
     <string name="notif_channel_name">تنبيهات الاشتراكات</string>
     <string name="notif_channel_desc">تنبيهات انتهاء الاشتراك والمدفوعات المتأخرة</string>
     <string name="notif_expiry_title">⚠️ اشتراك على وشك الانتهاء</string>
-    <string name="notif_expiry_body">اشتراك %1$s ينتهي بعد %2$s يوم</string>
     <string name="notif_expired_title">🔴 انتهى الاشتراك</string>
     <string name="notif_expired_body">انتهى اشتراك %1$s اليوم</string>
     <!--
@@ -507,9 +501,7 @@
     </plurals>
     <string name="notif_expiry_summary_body">اضغط لعرض التفاصيل: تجديد أو انتهاء اشتراك</string>
     <string name="notif_unpaid_title">💰 تذكير بالدفع</string>
-    <string name="notif_unpaid_body">يوجد %1$s عضو لم يسددوا اشتراكهم بعد</string>
     <string name="notif_archive_purge_title">🗑️ حذف نهائي قريب</string>
-    <string name="notif_archive_purge_body">سيُحذف %1$s نهائياً خلال %2$s يوم ولن تتمكن من استعادته — اضغط هنا لاستعادته الآن</string>
 
     <!-- حوار شرح إذن الإشعارات (Rationale) — راجع البند 19 -->
     <string name="notification_rationale_title">تفعيل التنبيهات؟</string>
@@ -646,12 +638,10 @@
     <string name="home_due_weeks">مستحق منذ %1$s أسابيع</string>
     <string name="home_due_one_month">مستحق منذ شهر</string>
     <string name="home_due_two_months">مستحق منذ شهرين</string>
-    <string name="home_due_months">مستحق منذ %1$s أشهر</string>
     <string name="home_due_over_year">مستحق منذ أكثر من سنة</string>
     <string name="home_due_balance">رصيد متأخر</string>
 
     <!-- شاشة الأعضاء (إعادة تصميم 2026) -->
-    <string name="members_count_active">%1$s عضواً نشطاً</string>
     <string name="members_count_none">لا يوجد أعضاء بعد</string>
     <string name="members_first_add">إضافة أول عضو</string>
     <string name="members_tip_1">سجّل اسم العضو ورقم واتساب</string>
@@ -667,7 +657,6 @@
 
     <string name="archive_note">يمكنك استعادة أي عضو قبل انتهاء مهلة الحذف النهائي، وبعدها يُحذف مع كل سجلاته.</string>
     <string name="archive_empty_hint">الأعضاء الذين تحذفهم يظهرون هنا، ويمكنك استعادتهم في أي وقت خلال المهلة.</string>
-    <string name="archive_count_format">%1$s عضواً في السلة</string>
     <!-- صورة العضو -->
     <string name="member_photo_contact">من جهات الاتصال</string>
     <string name="member_photo_gallery">من الصور</string>
@@ -680,15 +669,13 @@
     <string name="archive_delete_forever">حذف نهائي</string>
     <string name="archive_restore_all">استعادة الكل</string>
     <string name="archive_restore_all_title">استعادة كل الأعضاء؟</string>
-    <string name="archive_restore_all_message">سيعود %1$s عضواً إلى قائمة الأعضاء بكل بياناتهم واشتراكاتهم.</string>
     <string name="archive_restore_all_confirm">استعادة</string>
-    <string name="archive_restore_all_success">تمت استعادة %1$s عضواً</string>
     <!-- حفظ صور الأعضاء في حساب Google -->
     <string name="cloud_section_title">حساب Google</string>
     <string name="cloud_account_none">لا يوجد حساب Google مرتبط</string>
     <string name="cloud_signin">ربط حساب Google</string>
-    <string name="cloud_photos_switch">حفظ صور الأعضاء في حسابي</string>
-    <string name="cloud_photos_hint">تُرفع الصور إلى مساحة التطبيق الخاصة داخل Google Drive (لا تظهر في ملفاتك)، وتعود تلقائياً عند تسجيل الدخول على هاتف جديد.</string>
+    <string name="cloud_photos_switch">حفظ البيانات والصور في حسابي</string>
+    <string name="cloud_photos_hint">نسخة مشفّرة من البيانات (تتطلب تفعيل النسخ التلقائي) وصور الأعضاء، في مساحة التطبيق داخل Google Drive.</string>
     <string name="cloud_sync_now">مزامنة الآن</string>
     <string name="cloud_status_idle">بانتظار المزامنة الأولى عند توفر الإنترنت…</string>
     <string name="cloud_status_ok">آخر مزامنة: %1$s</string>
@@ -722,15 +709,9 @@
 
     <string name="notif_bell_off_cd">التنبيهات متوقفة، اضغط لتفعيلها</string>
     <string name="notif_tip_text">التنبيهات متوقفة. اضغط لتفعيلها</string>
-    <string name="notif_banner_expiring">%1$s ينتهي اشتراكهم قريباً</string>
-    <string name="notif_banner_unpaid">%1$s لم يسدّدوا بعد</string>
     <string name="notif_banner_sub">فعّل التنبيهات لتصلك قبلهم</string>
     <string name="notif_banner_enable">تفعيل</string>
     <string name="notif_banner_close">إغلاق</string>
-    <string name="notif_count_one">عضو واحد</string>
-    <string name="notif_count_two">عضوان</string>
-    <string name="notif_count_few">%1$s أعضاء</string>
-    <string name="notif_count_many">%1$s عضواً</string>
     <string name="settings_enable_notifications_now">تفعيل الآن</string>
 
     <!-- نصوص احتياطية لتخطيط bottom_sheet_notification_permission.xml إن وُجد في المشروع (تفادي خطأ الربط) -->
@@ -908,4 +889,144 @@
     <string name="restore_invalid_title">تعذّر فتح الملف</string>
     <string name="restore_invalid_message">اختر ملف نسخة يبدأ اسمه بـ gym_backup</string>
     <string name="restore_pick_another">اختيار ملف آخر</string>
+    <string name="whatsapp_code_other">دولة أخرى</string>
+    <string name="whatsapp_code_title">رمز الدولة</string>
+    <string name="whatsapp_code_hint">مثال: 962</string>
+    <string name="whatsapp_code_error">أدخل رمزاً من 1 إلى 4 أرقام</string>
+    <string name="cancel_payment_menu">إلغاء آخر دفعة</string>
+    <string name="cancel_payment_title">إلغاء آخر دفعة؟</string>
+    <string name="cancel_payment_message">سيُلغى مبلغ %1$s المسجَّل بتاريخ %2$s، ويُخصم من الإيرادات ويعود دَيناً على العضو.</string>
+    <string name="cancel_payment_confirm">إلغاء الدفعة</string>
+    <string name="cancel_payment_done">تم إلغاء الدفعة</string>
+    <string name="cancel_payment_none">لا توجد دفعات مسجّلة لهذا العضو</string>
+    <string name="cloud_restore">استعادة آخر نسخة من حسابي</string>
+    <string name="cloud_restore_downloading">جارٍ تنزيل النسخة…</string>
+    <string name="cloud_restore_none">لا توجد نسخة بيانات في هذا الحساب</string>
+    <string name="cloud_backup_needs_auto">البيانات لا تُرفع: فعّل «النسخ التلقائي» أعلاه</string>
+    <string name="cloud_backup_pending">بانتظار رفع أول نسخة بيانات</string>
+    <string name="cloud_backup_last">آخر نسخة بيانات في الحساب: %1$s</string>
+    <string name="pay_sheet_value_label">المبلغ المدفوع الآن</string>
+    <string name="pay_sheet_value_left">سيبقى دَيناً: %1$s</string>
+    <string name="pay_sheet_value_full">تسديد كامل المتبقي</string>
+    <string name="pay_sheet_value_error">أدخل مبلغاً أكبر من صفر ولا يتجاوز %1$s</string>
+    <plurals name="days_left">
+        <item quantity="zero">باقي %1$s يوم</item>
+        <item quantity="one">باقي يوم واحد</item>
+        <item quantity="two">باقي يومان</item>
+        <item quantity="few">باقي %1$s أيام</item>
+        <item quantity="many">باقي %1$s يوماً</item>
+        <item quantity="other">باقي %1$s يوم</item>
+    </plurals>
+    <plurals name="days_expired">
+        <item quantity="zero">منتهي منذ %1$s يوم</item>
+        <item quantity="one">منتهي منذ يوم واحد</item>
+        <item quantity="two">منتهي منذ يومين</item>
+        <item quantity="few">منتهي منذ %1$s أيام</item>
+        <item quantity="many">منتهي منذ %1$s يوماً</item>
+        <item quantity="other">منتهي منذ %1$s يوم</item>
+    </plurals>
+    <plurals name="archive_purge_in">
+        <item quantity="zero">يُحذف نهائياً خلال %1$s يوم</item>
+        <item quantity="one">يُحذف نهائياً خلال يوم واحد</item>
+        <item quantity="two">يُحذف نهائياً خلال يومين</item>
+        <item quantity="few">يُحذف نهائياً خلال %1$s أيام</item>
+        <item quantity="many">يُحذف نهائياً خلال %1$s يوماً</item>
+        <item quantity="other">يُحذف نهائياً خلال %1$s يوم</item>
+    </plurals>
+    <plurals name="renewal_hint">
+        <item quantity="zero">للعضو %1$s يوم متبقٍ من الاشتراك الحالي. سيبدأ التجديد بعده مباشرة (بتاريخ %2$s)، ويمكنك تغيير التاريخ يدوياً.</item>
+        <item quantity="one">للعضو يوم واحد متبقٍ من الاشتراك الحالي. سيبدأ التجديد بعده مباشرة (بتاريخ %2$s)، ويمكنك تغيير التاريخ يدوياً.</item>
+        <item quantity="two">للعضو يومان متبقيان من الاشتراك الحالي. سيبدأ التجديد بعده مباشرة (بتاريخ %2$s)، ويمكنك تغيير التاريخ يدوياً.</item>
+        <item quantity="few">للعضو %1$s أيام متبقية من الاشتراك الحالي. سيبدأ التجديد بعده مباشرة (بتاريخ %2$s)، ويمكنك تغيير التاريخ يدوياً.</item>
+        <item quantity="many">للعضو %1$s يوماً متبقياً من الاشتراك الحالي. سيبدأ التجديد بعده مباشرة (بتاريخ %2$s)، ويمكنك تغيير التاريخ يدوياً.</item>
+        <item quantity="other">للعضو %1$s يوم متبقٍ من الاشتراك الحالي. سيبدأ التجديد بعده مباشرة (بتاريخ %2$s)، ويمكنك تغيير التاريخ يدوياً.</item>
+    </plurals>
+    <plurals name="delete_days_warning">
+        <item quantity="zero">تنبيه: بقي %1$s يوم من اشتراك العضو الحالي</item>
+        <item quantity="one">تنبيه: بقي يوم واحد من اشتراك العضو الحالي</item>
+        <item quantity="two">تنبيه: بقي يومان من اشتراك العضو الحالي</item>
+        <item quantity="few">تنبيه: بقيت %1$s أيام من اشتراك العضو الحالي</item>
+        <item quantity="many">تنبيه: بقي %1$s يوماً من اشتراك العضو الحالي</item>
+        <item quantity="other">تنبيه: بقي %1$s يوم من اشتراك العضو الحالي</item>
+    </plurals>
+    <plurals name="notif_expiry">
+        <item quantity="zero">اشتراك %2$s ينتهي بعد %1$s يوم</item>
+        <item quantity="one">اشتراك %2$s ينتهي بعد يوم واحد</item>
+        <item quantity="two">اشتراك %2$s ينتهي بعد يومين</item>
+        <item quantity="few">اشتراك %2$s ينتهي بعد %1$s أيام</item>
+        <item quantity="many">اشتراك %2$s ينتهي بعد %1$s يوماً</item>
+        <item quantity="other">اشتراك %2$s ينتهي بعد %1$s يوم</item>
+    </plurals>
+    <plurals name="notif_purge">
+        <item quantity="zero">سيُحذف %2$s نهائياً خلال %1$s يوم ولن تتمكن من استعادته. اضغط هنا لاستعادته الآن</item>
+        <item quantity="one">سيُحذف %2$s نهائياً خلال يوم واحد ولن تتمكن من استعادته. اضغط هنا لاستعادته الآن</item>
+        <item quantity="two">سيُحذف %2$s نهائياً خلال يومين ولن تتمكن من استعادته. اضغط هنا لاستعادته الآن</item>
+        <item quantity="few">سيُحذف %2$s نهائياً خلال %1$s أيام ولن تتمكن من استعادته. اضغط هنا لاستعادته الآن</item>
+        <item quantity="many">سيُحذف %2$s نهائياً خلال %1$s يوماً ولن تتمكن من استعادته. اضغط هنا لاستعادته الآن</item>
+        <item quantity="other">سيُحذف %2$s نهائياً خلال %1$s يوم ولن تتمكن من استعادته. اضغط هنا لاستعادته الآن</item>
+    </plurals>
+    <plurals name="notif_unpaid">
+        <item quantity="zero">يوجد %1$s عضو لم يسددوا اشتراكهم بعد</item>
+        <item quantity="one">يوجد عضو واحد لم يسدد اشتراكه بعد</item>
+        <item quantity="two">يوجد عضوان لم يسددا اشتراكهما بعد</item>
+        <item quantity="few">يوجد %1$s أعضاء لم يسددوا اشتراكهم بعد</item>
+        <item quantity="many">يوجد %1$s عضواً لم يسددوا اشتراكهم بعد</item>
+        <item quantity="other">يوجد %1$s عضو لم يسددوا اشتراكهم بعد</item>
+    </plurals>
+    <plurals name="members_active">
+        <item quantity="zero">لا يوجد أعضاء نشطون</item>
+        <item quantity="one">عضو نشط واحد</item>
+        <item quantity="two">عضوان نشطان</item>
+        <item quantity="few">%1$s أعضاء نشطين</item>
+        <item quantity="many">%1$s عضواً نشطاً</item>
+        <item quantity="other">%1$s عضو نشط</item>
+    </plurals>
+    <plurals name="archive_count">
+        <item quantity="zero">%1$s عضو في الأرشيف</item>
+        <item quantity="one">عضو واحد في الأرشيف</item>
+        <item quantity="two">عضوان في الأرشيف</item>
+        <item quantity="few">%1$s أعضاء في الأرشيف</item>
+        <item quantity="many">%1$s عضواً في الأرشيف</item>
+        <item quantity="other">%1$s عضو في الأرشيف</item>
+    </plurals>
+    <plurals name="restore_all_message">
+        <item quantity="zero">سيعود %1$s عضو إلى قائمة الأعضاء بكل بياناتهم واشتراكاتهم.</item>
+        <item quantity="one">سيعود العضو إلى قائمة الأعضاء بكل بياناته واشتراكاته.</item>
+        <item quantity="two">سيعود العضوان إلى قائمة الأعضاء بكل بياناتهما واشتراكاتهما.</item>
+        <item quantity="few">سيعود %1$s أعضاء إلى قائمة الأعضاء بكل بياناتهم واشتراكاتهم.</item>
+        <item quantity="many">سيعود %1$s عضواً إلى قائمة الأعضاء بكل بياناتهم واشتراكاتهم.</item>
+        <item quantity="other">سيعود %1$s عضو إلى قائمة الأعضاء بكل بياناتهم واشتراكاتهم.</item>
+    </plurals>
+    <plurals name="restore_all_success">
+        <item quantity="zero">تمت استعادة %1$s عضو</item>
+        <item quantity="one">تمت استعادة عضو واحد</item>
+        <item quantity="two">تمت استعادة عضوين</item>
+        <item quantity="few">تمت استعادة %1$s أعضاء</item>
+        <item quantity="many">تمت استعادة %1$s عضواً</item>
+        <item quantity="other">تمت استعادة %1$s عضو</item>
+    </plurals>
+    <plurals name="banner_expiring">
+        <item quantity="zero">%1$s عضو ينتهي اشتراكهم قريباً</item>
+        <item quantity="one">عضو واحد ينتهي اشتراكه قريباً</item>
+        <item quantity="two">عضوان ينتهي اشتراكهما قريباً</item>
+        <item quantity="few">%1$s أعضاء ينتهي اشتراكهم قريباً</item>
+        <item quantity="many">%1$s عضواً ينتهي اشتراكهم قريباً</item>
+        <item quantity="other">%1$s عضو ينتهي اشتراكهم قريباً</item>
+    </plurals>
+    <plurals name="banner_unpaid">
+        <item quantity="zero">%1$s عضو لم يسدّدوا بعد</item>
+        <item quantity="one">عضو واحد لم يسدّد بعد</item>
+        <item quantity="two">عضوان لم يسدّدا بعد</item>
+        <item quantity="few">%1$s أعضاء لم يسدّدوا بعد</item>
+        <item quantity="many">%1$s عضواً لم يسدّدوا بعد</item>
+        <item quantity="other">%1$s عضو لم يسدّدوا بعد</item>
+    </plurals>
+    <plurals name="due_months">
+        <item quantity="zero">مستحق منذ %1$s شهر</item>
+        <item quantity="one">مستحق منذ شهر</item>
+        <item quantity="two">مستحق منذ شهرين</item>
+        <item quantity="few">مستحق منذ %1$s أشهر</item>
+        <item quantity="many">مستحق منذ %1$s شهراً</item>
+        <item quantity="other">مستحق منذ %1$s شهر</item>
+    </plurals>
 </resources>

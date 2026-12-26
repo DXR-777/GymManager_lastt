@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.members
 
+import com.gympro.manager.utils.arabicResources
 import com.gympro.manager.utils.bindMemberAvatar
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -166,10 +167,10 @@ class MembersAdapter(
                 } else {
                     val days = DateUtils.daysRemaining(endDate)
                     val (label, color) = when {
-                        days < 0 -> context.getString(R.string.days_remaining_expired, -days) to coral
+                        days < 0 -> context.arabicResources.getQuantityString(R.plurals.days_expired, -days, -days) to coral
                         days == 0 -> context.getString(R.string.days_remaining_today) to amber
-                        days <= 3 -> context.getString(R.string.days_remaining_format, days) to amber
-                        else -> context.getString(R.string.days_remaining_format, days) to mint
+                        days <= 3 -> context.arabicResources.getQuantityString(R.plurals.days_left, days, days) to amber
+                        else -> context.arabicResources.getQuantityString(R.plurals.days_left, days, days) to mint
                     }
                     binding.tvDaysRemaining.text = label
                     binding.tvDaysRemaining.setTextColor(color)

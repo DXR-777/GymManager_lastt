@@ -85,7 +85,7 @@
                                 android:fontFamily="@font/cairo_medium"
                                 android:includeFontPadding="false"
                                 android:textColor="@color/home_mute"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
                                 tools:text="صباح الخير" />
 
                             <TextView
@@ -167,7 +167,7 @@
                             android:paddingVertical="9dp"
                             android:text="@string/notif_tip_text"
                             android:textColor="#2A2433"
-                            android:textSize="12sp" />
+                            android:textSize="13sp" />
                     </FrameLayout>
                 </FrameLayout>
 
@@ -245,7 +245,7 @@
                             android:paddingHorizontal="11dp"
                             android:paddingVertical="5dp"
                             android:textColor="@color/home_on_dark"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             tools:text="↗ 18% عن أمس" />
         </LinearLayout>
         <LinearLayout android:id="@+id/barsContainer" android:layout_width="112dp" android:layout_height="58dp" android:layout_marginStart="12dp"
@@ -348,7 +348,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/notif_banner_sub"
                             android:textColor="@color/home_on_dark_mute"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <TextView
@@ -366,7 +366,7 @@
                         android:paddingHorizontal="14dp"
                         android:text="@string/notif_banner_enable"
                         android:textColor="#4A1566"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
 
                     <ImageButton
                         android:id="@+id/btnNotifBannerClose"
@@ -491,7 +491,7 @@
                                 android:lineSpacingMultiplier="1.15"
                                 android:text="@string/dashboard_empty_expiring_subtitle"
                                 android:textColor="@color/home_mute"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
 
                                 <LinearLayout
                                     android:id="@+id/chipNextExpiry"
@@ -521,7 +521,7 @@
                                         android:fontFamily="@font/cairo_medium"
                                         android:includeFontPadding="false"
                                         android:textColor="@color/home_lav"
-                                        android:textSize="12sp"
+                                        android:textSize="13sp"
                                         tools:text="أقرب انتهاء بعد 9 أيام" />
                                 </LinearLayout>
                             </LinearLayout>
@@ -553,7 +553,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/day_today"
                                 android:textColor="@color/home_ink"
-                                android:textSize="9.5sp" />
+                                android:textSize="12sp" />
 
                             <FrameLayout
                                 android:id="@+id/dayDot0"
@@ -589,7 +589,7 @@
                                 android:includeFontPadding="false"
                                 android:text="@string/day_tomorrow"
                                 android:textColor="@color/home_mute"
-                                android:textSize="9.5sp" />
+                                android:textSize="12sp" />
 
                             <FrameLayout
                                 android:id="@+id/dayDot1"
@@ -625,7 +625,7 @@
                                 android:includeFontPadding="false"
                                 android:text="+2"
                                 android:textColor="@color/home_mute"
-                                android:textSize="9.5sp" />
+                                android:textSize="12sp" />
 
                             <FrameLayout
                                 android:id="@+id/dayDot2"
@@ -661,7 +661,7 @@
                                 android:includeFontPadding="false"
                                 android:text="+3"
                                 android:textColor="@color/home_mute"
-                                android:textSize="9.5sp" />
+                                android:textSize="12sp" />
 
                             <FrameLayout
                                 android:id="@+id/dayDot3"
@@ -697,7 +697,7 @@
                                 android:includeFontPadding="false"
                                 android:text="+4"
                                 android:textColor="@color/home_mute"
-                                android:textSize="9.5sp" />
+                                android:textSize="12sp" />
 
                             <FrameLayout
                                 android:id="@+id/dayDot4"
@@ -775,7 +775,7 @@
                                 android:lineSpacingMultiplier="1.15"
                                 android:text="@string/dashboard_new_expiring_subtitle"
                                 android:textColor="@color/home_mute"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                             </LinearLayout>
                         </LinearLayout>
 
@@ -925,7 +925,7 @@
                                 android:lineSpacingMultiplier="1.15"
                                 android:text="@string/dashboard_empty_unpaid_subtitle"
                                 android:textColor="@color/home_mute"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
 
                             <TextView
                                 android:id="@+id/chipCollected"
@@ -939,7 +939,7 @@
                                 android:paddingVertical="4dp"
                                 android:text="@string/dashboard_empty_collected_chip"
                                 android:textColor="@color/home_empty_chip_crim_text"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </FrameLayout>
@@ -1078,7 +1078,7 @@
                         android:paddingBottom="16dp"
                         android:text="@string/dashboard_new_unpaid_caption"
                         android:textColor="@color/home_mute"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
                 </FrameLayout>
 
             </LinearLayout>

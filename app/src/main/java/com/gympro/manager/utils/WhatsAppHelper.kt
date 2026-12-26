@@ -28,16 +28,19 @@ object WhatsAppHelper {
      * حُفظت بأرقام عربية-هندية قبل إصلاح التحقق في AddEditMemberActivity — بدونها يبني رابط
      * واتساب برقم لا يتعرّف عليه واتساب فعلياً رغم ظهوره "رقماً" في واجهة التطبيق.
      */
-    fun toInternationalNumber(rawPhone: String, prefixCode: String): String {
-        val digits = rawPhone.toSafePhoneDigits()
-        val local = when {
-            digits.startsWith("970") -> digits.removePrefix("970")
-            digits.startsWith("972") -> digits.removePrefix("972")
-            digits.startsWith("0") -> digits.substring(1)
-            else -> digits
-        }
-        return "$prefixCode$local"
+    fun toInternationalNumber(rawPhone: String, prefixCode: String): String =
+        "$prefixCode${localPart(rawPhone, prefixCode)}"
+
+    /** الرقم المحلي بلا مقدمة دولية ولا صفر بادئ. */
+    private fun localPart(rawPhone: String, prefixCode: String): String {
+        val digits = rawPhone.toSafePhoneDigits().removePrefix("00")
+        val codes = if (isRegional(prefixCode)) listOf("970", "972") else listOf(prefixCode)
+        // لا نزيل المقدمة إلا إذا بقي بعدها رقم كامل.
+        val code = codes.firstOrNull { digits.startsWith(it) && digits.length - it.length >= 8 }
+        return (if (code != null) digits.removePrefix(code) else digits).removePrefix("0")
     }
+
+    fun isRegional(prefixCode: String): Boolean = prefixCode == "970" || prefixCode == "972"
 
     /**
      * يُرجع قائمة المقدمات المُرشَّحة بالترتيب المطلوب تجربتها.
@@ -47,7 +50,8 @@ object WhatsAppHelper {
     fun candidatePrefixes(settingsPrefix: String?): List<String> = when (settingsPrefix) {
         "+970" -> listOf("970", "972")
         "+972" -> listOf("972", "970")
-        else -> listOf("970", "972")
+        else -> settingsPrefix?.filter { it.isDigit() }?.takeIf { it.isNotEmpty() }
+            ?.let { listOf(it) } ?: listOf("970", "972")
     }
 
     fun otherPrefix(current: String): String = if (current == "970") "972" else "970"
@@ -69,16 +73,8 @@ object WhatsAppHelper {
      * مباشرة في قاعدة البيانات قد يُبنى منه رابط واتساب ويُرسل لجهة خاطئة (أو لا أحد)
      * بصمت دون أي تنبيه للمستخدم.
      */
-    fun isSendableNumber(rawPhone: String): Boolean {
-        val digits = rawPhone.toSafePhoneDigits()
-        val local = when {
-            digits.startsWith("970") -> digits.removePrefix("970")
-            digits.startsWith("972") -> digits.removePrefix("972")
-            digits.startsWith("0") -> digits.substring(1)
-            else -> digits
-        }
-        return local.length in MIN_LOCAL_DIGITS..MAX_LOCAL_DIGITS
-    }
+    fun isSendableNumber(rawPhone: String, prefixCode: String = "970"): Boolean =
+        localPart(rawPhone, prefixCode).length in MIN_LOCAL_DIGITS..MAX_LOCAL_DIGITS
 
     /**
      * البند 20: نتيجة محاولة الإرسال — ثلاث حالات مختلفة تماماً في درجة اليقين، بعد

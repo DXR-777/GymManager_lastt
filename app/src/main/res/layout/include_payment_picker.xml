@@ -290,7 +290,7 @@
                     android:includeFontPadding="false"
                     android:text=""
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
             <Space android:layout_width="0dp" android:layout_height="8dp" />
@@ -342,7 +342,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/pay_sheet_sender_other_sub"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
         </LinearLayout>
@@ -402,7 +402,7 @@
                 android:gravity="start"
                 android:includeFontPadding="false"
                 android:textColor="@color/home_coral"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
             <LinearLayout
@@ -453,7 +453,7 @@
                 android:gravity="start"
                 android:includeFontPadding="false"
                 android:textColor="@color/home_coral"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>

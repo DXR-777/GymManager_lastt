@@ -75,7 +75,7 @@
             android:includeFontPadding="false"
             android:text="@string/st3_timeline_start"
             android:textColor="@color/home_mute"
-            android:textSize="11.5sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -84,7 +84,7 @@
             android:includeFontPadding="false"
             android:text="@string/st3_timeline_end"
             android:textColor="@color/home_mute"
-            android:textSize="11.5sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView

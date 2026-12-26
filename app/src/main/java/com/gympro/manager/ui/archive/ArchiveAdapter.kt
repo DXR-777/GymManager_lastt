@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.archive
 
+import com.gympro.manager.utils.arabicResources
 import com.gympro.manager.utils.bindMemberAvatar
 import android.view.LayoutInflater
 import android.view.View
@@ -69,7 +70,7 @@ class ArchiveAdapter(
                 )
                 binding.tvPurgeCountdown.visibility = View.VISIBLE
                 binding.tvPurgeCountdown.text = if (daysLeft > 0) {
-                    context.getString(R.string.archive_purge_countdown, daysLeft)
+                    context.arabicResources.getQuantityString(R.plurals.archive_purge_in, daysLeft, daysLeft)
                 } else {
                     context.getString(R.string.archive_purge_countdown_today)
                 }

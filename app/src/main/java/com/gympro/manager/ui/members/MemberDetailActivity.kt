@@ -1,5 +1,7 @@
 package com.gympro.manager.ui.members
 
+import com.gympro.manager.utils.arabicResources
+import com.gympro.manager.utils.toSafeDoubleOrNull
 import com.gympro.manager.utils.showWhenScrolled
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -191,6 +193,7 @@ class MemberDetailActivity : AppCompatActivity() {
     private fun showDeleteUndoSnackbar() {
         var undone = false
         Snackbar.make(binding.root, R.string.delete_success, Snackbar.LENGTH_LONG)
+            .setDuration(10_000)
             .setAction(R.string.action_undo) {
                 undone = true
                 lifecycleScope.launch { repository.restoreMember(memberId) }
@@ -230,6 +233,10 @@ class MemberDetailActivity : AppCompatActivity() {
             popup.dismiss()
             openEdit()
         }
+        content.findViewById<View>(R.id.menuCancelPayment).setOnClickListener {
+            popup.dismiss()
+            confirmCancelPayment()
+        }
         content.findViewById<View>(R.id.menuDelete).setOnClickListener {
             popup.dismiss()
             showDeleteConfirmation()
@@ -248,6 +255,30 @@ class MemberDetailActivity : AppCompatActivity() {
                 card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160)
                     .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
             }
+        }
+    }
+
+    private fun confirmCancelPayment() {
+        lifecycleScope.launch {
+            val payment = repository.latestPayment(memberId)
+            if (payment == null) {
+                Snackbar.make(binding.root, R.string.cancel_payment_none, Snackbar.LENGTH_LONG).show()
+                return@launch
+            }
+            val amount = CurrencyFormatter.format(payment.amount, currentSettings.currencySymbol)
+            com.gympro.manager.ui.St5Dialog(this@MemberDetailActivity)
+                .icon(R.drawable.ic_st5_restore, com.gympro.manager.ui.St5Dialog.Tone.DANGER)
+                .title(R.string.cancel_payment_title)
+                .message(getString(R.string.cancel_payment_message, amount, DateUtils.formatDate(payment.paidAt)))
+                .primary(R.string.cancel_payment_confirm) {
+                    lifecycleScope.launch {
+                        repository.cancelPayment(payment)
+                        Snackbar.make(binding.root, R.string.cancel_payment_done, Snackbar.LENGTH_LONG).show()
+                    }
+                    true
+                }
+                .secondary(R.string.action_cancel)
+                .show()
         }
     }
 
@@ -410,9 +441,9 @@ class MemberDetailActivity : AppCompatActivity() {
         val days = DateUtils.daysRemaining(current.endDate)
         when {
             state == PassState.FUTURE -> setDaysText(null, getString(R.string.detail_pass_not_started))
-            days < 0 -> setDaysText((-days).toString(), resources.getQuantityString(R.plurals.detail_unit_expired, -days))
+            days < 0 -> setDaysText((-days).toString(), arabicResources.getQuantityString(R.plurals.detail_unit_expired, -days))
             days == 0 -> setDaysText(null, getString(R.string.days_remaining_today))
-            else -> setDaysText(days.toString(), resources.getQuantityString(R.plurals.detail_unit_left, days))
+            else -> setDaysText(days.toString(), arabicResources.getQuantityString(R.plurals.detail_unit_left, days))
         }
 
         // الشريط = المنقضي من مدة الاشتراك.
@@ -515,7 +546,7 @@ class MemberDetailActivity : AppCompatActivity() {
                         caption(R.string.detail_strip_expiring)
                         styleStripValue(R.color.home_amber, 16f)
                         binding.tvStripValue.text = if (days == 0) getString(R.string.days_remaining_today)
-                        else resources.getQuantityString(R.plurals.detail_ends_in, days, days)
+                        else arabicResources.getQuantityString(R.plurals.detail_ends_in, days, days)
                     }
                     PassState.EXPIRED -> {
                         val ago = -DateUtils.daysRemaining(current!!.endDate)
@@ -523,7 +554,7 @@ class MemberDetailActivity : AppCompatActivity() {
                         styleStripIcon(R.drawable.ic_pd_alert, R.color.home_coral)
                         caption(R.string.detail_strip_expired)
                         styleStripValue(R.color.home_coral, 16f)
-                        binding.tvStripValue.text = resources.getQuantityString(R.plurals.detail_expired_since, ago, ago)
+                        binding.tvStripValue.text = arabicResources.getQuantityString(R.plurals.detail_expired_since, ago, ago)
                     }
                     PassState.NONE -> {
                         strip.setBackgroundResource(R.drawable.bg_detail_strip_coral)
@@ -914,7 +945,7 @@ class MemberDetailActivity : AppCompatActivity() {
         }
         val daysLabel = sub?.let {
             val d = DateUtils.daysRemaining(it.endDate)
-            if (d < 0) getString(R.string.days_remaining_expired, -d) else d.toString()
+            if (d < 0) arabicResources.getQuantityString(R.plurals.days_expired, -d, -d) else d.toString()
         } ?: "—"
         val debtLine = if (currentStats.totalOutstanding > 0.0)
             getString(R.string.whatsapp_debt_line,
@@ -946,7 +977,7 @@ class MemberDetailActivity : AppCompatActivity() {
     private fun sendWhatsapp(forcedPrefix: String? = null) {
         val member = currentMember ?: return
         // البند 18: تحقّق صيغة الرقم قبل الإرسال.
-        if (!WhatsAppHelper.isSendableNumber(member.phone)) {
+        if (!WhatsAppHelper.isSendableNumber(member.phone, WhatsAppHelper.candidatePrefixes(currentSettings.whatsappPrefix).first())) {
             Snackbar.make(binding.root, getString(R.string.whatsapp_invalid_phone), Snackbar.LENGTH_LONG).show()
             return
         }
@@ -961,15 +992,19 @@ class MemberDetailActivity : AppCompatActivity() {
         when (result) {
             WhatsAppHelper.SendResult.AppOpened -> {
                 Snackbar.make(binding.root, getString(R.string.whatsapp_sending_to, number), Snackbar.LENGTH_LONG)
-                    .setAction(getString(R.string.whatsapp_try_other_prefix)) {
-                        sendWhatsapp(forcedPrefix = WhatsAppHelper.otherPrefix(prefix))
+                    .apply {
+                        if (WhatsAppHelper.isRegional(prefix)) setAction(getString(R.string.whatsapp_try_other_prefix)) {
+                            sendWhatsapp(forcedPrefix = WhatsAppHelper.otherPrefix(prefix))
+                        }
                     }
                     .show()
             }
             WhatsAppHelper.SendResult.BrowserFallback -> {
                 Snackbar.make(binding.root, getString(R.string.whatsapp_sending_browser_fallback, number), Snackbar.LENGTH_LONG)
-                    .setAction(getString(R.string.whatsapp_try_other_prefix)) {
-                        sendWhatsapp(forcedPrefix = WhatsAppHelper.otherPrefix(prefix))
+                    .apply {
+                        if (WhatsAppHelper.isRegional(prefix)) setAction(getString(R.string.whatsapp_try_other_prefix)) {
+                            sendWhatsapp(forcedPrefix = WhatsAppHelper.otherPrefix(prefix))
+                        }
                     }
                     .show()
             }
@@ -1022,6 +1057,15 @@ class MemberDetailActivity : AppCompatActivity() {
         var selected: PaymentMethod? = null
         var senderOther = false
 
+        val remaining = Math.round(subscription.remainingAmount() * 100.0) / 100.0
+        val etValue = view.findViewById<android.widget.EditText>(R.id.etPayValue)
+        val valueHint = view.findViewById<android.widget.TextView>(R.id.tvPayValueHint)
+        etValue.setText(java.math.BigDecimal.valueOf(remaining).stripTrailingZeros().toPlainString())
+        fun entered(): Double? = etValue.text.toString().replace('٫', '.').replace(',', '.')
+            .toSafeDoubleOrNull()
+            ?.let { Math.round(it * 100.0) / 100.0 }
+            ?.takeIf { it > 0.0 && it <= remaining }
+
         // دفعة جزئية سابقة: الطريقة وبيانات المُرسِل معروفة أصلاً، فلا نسأل عنها ثانية — نعبّئها مسبقاً
         // (يبقى التعديل ممكناً). أما غير المدفوع فطريقته الافتراضية لم يخترها أحد، فيبقى بلا اختيار.
         if (subscription.paymentStatus() == PaymentStatus.PARTIAL) {
@@ -1044,6 +1088,7 @@ class MemberDetailActivity : AppCompatActivity() {
         }
         fun valid(): Boolean {
             val m = selected ?: return false
+            if (entered() == null) return false
             if (m == PaymentMethod.CASH || !senderOther) return true
             return nameValid() && phoneValid()
         }
@@ -1075,8 +1120,17 @@ class MemberDetailActivity : AppCompatActivity() {
                 senderFields.visibility = View.GONE
             }
             summary.text = selected?.let {
-                getString(R.string.pay_sheet_summary, amountText, it.label(this))
+                entered()?.let { value ->
+                    getString(R.string.pay_sheet_summary, CurrencyFormatter.format(value, currentSettings.currencySymbol), it.label(this))
+                } ?: ""
             } ?: getString(R.string.pay_sheet_summary_empty)
+            val value = entered()
+            valueHint.text = when {
+                value == null -> getString(R.string.pay_sheet_value_error, amountText)
+                value < remaining -> getString(R.string.pay_sheet_value_left, CurrencyFormatter.format(remaining - value, currentSettings.currencySymbol))
+                else -> getString(R.string.pay_sheet_value_full)
+            }
+            valueHint.setTextColor(getColor(if (value == null) R.color.home_coral else R.color.home_mute))
             val ok = valid()
             confirmBtn.isEnabled = ok
             confirmBtn.alpha = if (ok) 1f else 0.4f
@@ -1100,19 +1154,21 @@ class MemberDetailActivity : AppCompatActivity() {
             }
         }
         etName.addTextChangedListener(watcher)
+        etValue.addTextChangedListener(watcher)
         etPhone.addTextChangedListener(watcher)
         refresh()
 
         confirmBtn.setOnSingleClickListener {
             val method = selected ?: return@setOnSingleClickListener
             if (!valid()) return@setOnSingleClickListener
+            val value = entered() ?: return@setOnSingleClickListener
             val (sName, sPhone) = when {
                 method == PaymentMethod.CASH -> null to null
                 senderOther -> etName.text.toString().trim() to etPhone.text.toString().trim().normalizeDigitsToLatin()
                 else -> member.name to member.phone
             }
             lifecycleScope.launch {
-                repository.settleDebt(subscription, method, sName, sPhone)
+                repository.settleDebt(subscription, method, sName, sPhone, value)
                 toast(getString(R.string.settle_debt_success))
             }
             dialog.dismiss()

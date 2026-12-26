@@ -110,7 +110,7 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:textColor="@color/home_mute"
-            android:textSize="11.5sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             tools:text="شهري" />
 
@@ -124,7 +124,7 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:textColor="@color/home_mint"
-            android:textSize="11.5sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             tools:text="مدفوع" />
 
@@ -137,7 +137,7 @@
             android:gravity="end"
             android:includeFontPadding="false"
             android:textColor="@color/home_mint"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold"
             tools:text="باقي 5 يوم" />
     </LinearLayout>

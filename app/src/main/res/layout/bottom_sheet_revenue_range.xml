@@ -207,7 +207,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/rev_range_from"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/rev_rs_from_value"
@@ -243,7 +243,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/rev_range_to"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/rev_rs_to_value"

@@ -1,5 +1,6 @@
 package com.gympro.manager.data.repository
 
+import com.gympro.manager.utils.toSearchKey
 import com.gympro.manager.data.local.AppDatabase
 import com.gympro.manager.data.local.entities.GymSettingsEntity
 import com.gympro.manager.data.local.entities.MemberEntity
@@ -75,7 +76,7 @@ class GymRepository(private val db: AppDatabase) {
 
     // ---------------------------------------------------------------- أعضاء
 
-    fun observeActiveMembers(query: String = "") = memberDao.getActiveMembers(query)
+    fun observeActiveMembers(query: String = "") = memberDao.getActiveMembers(query.toSearchKey())
 
     suspend fun getAllPhotoPaths(): List<String> = memberDao.getAllPhotoPaths()
 
@@ -91,9 +92,9 @@ class GymRepository(private val db: AppDatabase) {
      */
     fun getActiveMembersPaged(query: String, sort: MemberSort): Flow<PagingData<MemberListItem>> {
         val pagingSourceFactory: () -> PagingSource<Int, MemberListItem> = when (sort) {
-            MemberSort.NAME -> { { memberDao.getActiveMembersPagedByName(query) } }
-            MemberSort.EXPIRY_SOONEST -> { { memberDao.getActiveMembersPagedByExpiry(query) } }
-            MemberSort.NEWEST -> { { memberDao.getActiveMembersPagedByNewest(query) } }
+            MemberSort.NAME -> { { memberDao.getActiveMembersPagedByName(query.toSearchKey()) } }
+            MemberSort.EXPIRY_SOONEST -> { { memberDao.getActiveMembersPagedByExpiry(query.toSearchKey()) } }
+            MemberSort.NEWEST -> { { memberDao.getActiveMembersPagedByNewest(query.toSearchKey()) } }
         }
         return Pager(
             config = PagingConfig(pageSize = 30, enablePlaceholders = false, prefetchDistance = 10),
@@ -101,7 +102,7 @@ class GymRepository(private val db: AppDatabase) {
         ).flow
     }
 
-    fun observeDeletedMembers(query: String = "") = memberDao.getDeletedMembers(query)
+    fun observeDeletedMembers(query: String = "") = memberDao.getDeletedMembers(query.toSearchKey())
 
     fun observeMember(id: Long) = memberDao.getById(id)
 
@@ -360,17 +361,23 @@ class GymRepository(private val db: AppDatabase) {
         subscription: SubscriptionEntity,
         method: PaymentMethod,
         senderName: String? = null,
-        senderPhone: String? = null
+        senderPhone: String? = null,
+        amount: Double? = null
     ) {
+        // null = كامل المتبقي.
+        val total = if (amount == null) subscription.price
+            else round2((subscription.paidAmount ?: 0.0) + amount)
+        val full = total >= round2(subscription.price)
+        val partialTotal = if (full) null else total
         val settled = subscription.copy(
-            isPaid = true,
-            paidAmount = null,
+            isPaid = full,
+            paidAmount = partialTotal,
             paymentMethod = method,
             senderName = if (method == PaymentMethod.CASH) null else (senderName ?: subscription.senderName),
             senderPhone = if (method == PaymentMethod.CASH) null else (senderPhone ?: subscription.senderPhone),
             paidAt = resolvePaidAt(
-                newIsPaid = true,
-                newPaidAmount = null,
+                newIsPaid = full,
+                newPaidAmount = partialTotal,
                 previousIsPaid = subscription.isPaid,
                 previousPaidAmount = subscription.paidAmount,
                 previousPaidAt = subscription.paidAt
@@ -439,6 +446,26 @@ class GymRepository(private val db: AppDatabase) {
      * - النقصان (تراجع عن دفع، أو تقليل مبلغ جزئي) تصحيح دائماً: يُخصم من الأحدث فالأقدم، فتبقى
      *   دفعات الأشهر السابقة سليمة ما أمكن.
      */
+    suspend fun latestPayment(memberId: Long): PaymentEntity? = paymentDao.latestForMember(memberId)
+
+    /** يلغي دفعة واحدة سُجِّلت خطأً، ويعيد حساب حالة اشتراكها من الدفعات الباقية. */
+    suspend fun cancelPayment(payment: PaymentEntity) = db.withTransaction {
+        val subscription = subscriptionDao.findById(payment.subscriptionId) ?: return@withTransaction
+        paymentDao.deleteById(payment.id)
+        val rest = paymentDao.forSubscription(subscription.id)
+        val paid = round2(rest.sumOf { it.amount })
+        val full = rest.isNotEmpty() && paid >= round2(subscription.price)
+        subscriptionDao.update(
+            subscription.copy(
+                isPaid = full,
+                paidAmount = if (full || paid <= 0.0) null else paid,
+                paidAt = rest.firstOrNull()?.paidAt,
+                senderName = if (rest.isEmpty()) null else subscription.senderName,
+                senderPhone = if (rest.isEmpty()) null else subscription.senderPhone
+            )
+        )
+    }
+
     private suspend fun syncPayments(subscription: SubscriptionEntity, newMoney: Boolean) {
         val target = round2(paidTotal(subscription))
         val delta = round2(target - round2(paymentDao.totalForSubscription(subscription.id)))

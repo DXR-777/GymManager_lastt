@@ -1,5 +1,6 @@
 package com.gympro.manager.ui.members
 
+import com.gympro.manager.utils.arabicResources
 import com.gympro.manager.utils.showWhenScrolled
 import android.content.Intent
 import androidx.activity.viewModels
@@ -1242,11 +1243,7 @@ class AddEditMemberActivity : AppCompatActivity() {
                         if (current != null && remainingDays > 0) {
                             // لا نُهدر الأيام المدفوعة المتبقية: التجديد يبدأ بعد انتهاء الاشتراك الحالي مباشرة
                             selectedStartDate = DateUtils.startOfDay(DateUtils.addDays(current.endDate, 1))
-                            binding.tvRenewalHint.text = getString(
-                                R.string.renewal_hint_remaining_days,
-                                remainingDays,
-                                DateUtils.formatDate(selectedStartDate)
-                            )
+                            binding.tvRenewalHint.text = arabicResources.getQuantityString(R.plurals.renewal_hint, remainingDays, remainingDays, DateUtils.formatDate(selectedStartDate))
                             binding.tvRenewalHint.visibility = View.VISIBLE
                         } else {
                             selectedStartDate = DateUtils.startOfDay(DateUtils.now())

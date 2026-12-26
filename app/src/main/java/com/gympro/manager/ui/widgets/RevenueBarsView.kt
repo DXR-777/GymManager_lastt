@@ -81,7 +81,7 @@ class RevenueBarsView @JvmOverloads constructor(
     private var selected = -1
     private var shownSel = -1
     private var selT = 0f
-    private var labelSizePx = sp(11f)
+    private var labelSizePx = sp(12f)
 
     // ------------------------------------------------------------------ الهندسة
     private var plotLeft = 0f
@@ -324,7 +324,7 @@ class RevenueBarsView @JvmOverloads constructor(
     private fun measureTexts() {
         if (n == 0) return
         // تصغير خط التسميات إن ضاقت الخانة (خط نظام كبير مثلاً)
-        var size = sp(11f)
+        var size = sp(12f)
         val minSize = sp(8f)
         val avail = if (slotW > 0f) slotW - dp(2f) else Float.MAX_VALUE
         labelPaint.textSize = size

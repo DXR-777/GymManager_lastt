@@ -68,7 +68,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 tools:text="مستحق منذ أسبوع" />
         </LinearLayout>
 
@@ -97,6 +97,6 @@
             android:paddingHorizontal="14dp"
             android:text="@string/home_pay_action"
             android:textColor="@color/white"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

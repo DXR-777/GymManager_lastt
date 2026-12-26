@@ -133,7 +133,7 @@
                 android:paddingTop="10dp"
                 android:text="@string/crop_rotate"
                 android:textColor="@color/home_ink"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
                 <Space
                     android:layout_width="12dp"
@@ -154,7 +154,7 @@
                 android:paddingTop="10dp"
                 android:text="@string/crop_reset"
                 android:textColor="@color/home_ink"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
             </LinearLayout>
 

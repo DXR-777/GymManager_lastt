@@ -127,7 +127,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/st3_photo_hint"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -170,7 +170,7 @@
             android:gravity="start"
             android:includeFontPadding="false"
             android:textColor="@color/home_crim"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:visibility="gone" />
 
         <!-- العملة -->
@@ -224,7 +224,7 @@
             android:includeFontPadding="false"
             android:text="@string/st3_currency_err"
             android:textColor="@color/home_crim"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:visibility="gone" />
 
         <TextView
@@ -236,7 +236,7 @@
             android:includeFontPadding="false"
             android:text="@string/st3_currency_note"
             android:textColor="@color/home_mute"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
         <!-- الأسعار -->
         <TextView
@@ -270,7 +270,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/st_price_daily_short"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/clubPriceDaily"
@@ -307,7 +307,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/st_price_weekly_short"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/clubPriceWeekly"
@@ -344,7 +344,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/st_price_monthly_short"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/clubPriceMonthly"
@@ -377,7 +377,7 @@
             android:gravity="start"
             android:includeFontPadding="false"
             android:textColor="@color/home_crim"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:visibility="gone" />
 
         <TextView
@@ -405,6 +405,6 @@
             android:includeFontPadding="false"
             android:text="@string/st3_club_note"
             android:textColor="@color/home_mute"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

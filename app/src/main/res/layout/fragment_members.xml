@@ -55,7 +55,7 @@
                     android:layout_marginTop="2dp"
                     android:includeFontPadding="false"
                     android:textColor="@color/home_mute"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!-- أيقونة أرشيف ثلاثية الأبعاد ملوّنة بلا إطار/خلفية: لا tint ولا bg_home_tile. -->
@@ -847,7 +847,7 @@
                         android:includeFontPadding="false"
                         android:text="1"
                         android:textColor="@color/home_lav"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -878,7 +878,7 @@
                         android:includeFontPadding="false"
                         android:text="2"
                         android:textColor="@color/home_lav"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -909,7 +909,7 @@
                         android:includeFontPadding="false"
                         android:text="3"
                         android:textColor="@color/home_lav"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView

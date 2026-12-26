@@ -59,7 +59,7 @@
                 android:fontFamily="@font/cairo_regular"
                 android:includeFontPadding="false"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 tools:text="حُذف في 15 يونيو 2026" />
         </LinearLayout>
 
@@ -74,7 +74,7 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="5dp"
             android:textColor="@color/home_coral"
-            android:textSize="11.5sp"
+            android:textSize="12sp"
             android:visibility="gone"
             tools:text="دَين مستحق: 150 ₪"
             tools:visibility="visible" />
@@ -88,7 +88,7 @@
         android:fontFamily="@font/cairo_bold"
         android:includeFontPadding="false"
         android:textColor="@color/home_mint"
-        android:textSize="12sp"
+        android:textSize="13sp"
         tools:text="يُحذف نهائياً خلال 28 يوم" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator

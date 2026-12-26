@@ -23,6 +23,9 @@ object CloudPhotoPrefs {
     fun status(c: Context): String = prefs(c).getString(KEY_STATUS, STATUS_IDLE) ?: STATUS_IDLE
     fun lastSyncAt(c: Context): Long = prefs(c).getLong(KEY_LAST_SYNC, 0L)
 
+    fun lastBackupUploadAt(c: Context): Long = prefs(c).getLong("last_backup_upload_at", 0L)
+    fun markBackupUploaded(c: Context, at: Long) = prefs(c).edit().putLong("last_backup_upload_at", at).apply()
+
     fun markResult(c: Context, status: String) {
         val e = prefs(c).edit().putString(KEY_STATUS, status)
         if (status == STATUS_OK) e.putLong(KEY_LAST_SYNC, System.currentTimeMillis())

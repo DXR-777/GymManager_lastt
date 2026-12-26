@@ -87,7 +87,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/members_sort_name_desc"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView
@@ -147,7 +147,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/members_sort_expiry_desc"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView
@@ -207,7 +207,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/members_sort_newest_desc"
                 android:textColor="@color/home_mute"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView

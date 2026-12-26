@@ -288,3 +288,10 @@ fun Activity.capContentWidth(root: View, maxWidthDp: Int = 600) {
     lp.gravity = Gravity.CENTER_HORIZONTAL
     root.layoutParams = lp
 }
+
+/** مفتاح بحث: يوحّد الألف والتاء المربوطة والألف المقصورة ويحذف التشكيل، ويحوّل الأرقام العربية. */
+fun String.toSearchKey(): String = normalizeDigitsToLatin()
+    .replace(Regex("[\\u064B-\\u0652\\u0640]"), "")
+    .replace(Regex("[أإآٱ]"), "ا")
+    .replace('ة', 'ه')
+    .replace('ى', 'ي')
