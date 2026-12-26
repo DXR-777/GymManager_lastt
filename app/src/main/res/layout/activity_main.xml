@@ -51,15 +51,16 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- تلاشٍ ناعم خلف الشريط السفلي: يختفي المحتوى تدريجياً تحته بلا خط قطع. لا يعترض اللمس. -->
+    <!-- ظل خفيف خلف شريط الحالة: يظهر فقط حين يمر المحتوى تحت الساعة. لا يعترض اللمس. -->
     <View
-        android:id="@+id/dockScrim"
+        android:id="@+id/statusScrim"
         android:layout_width="0dp"
-        android:layout_height="112dp"
+        android:layout_height="1px"
+        android:alpha="0"
         android:importantForAccessibility="no"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!--
         الشريط السفلي الثابت (dock): حبّة زجاجية بأربع أيقونات + زر إضافة دائري بجانبها (64dp لكل منهما،

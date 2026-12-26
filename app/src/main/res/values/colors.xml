@@ -177,7 +177,7 @@
     <color name="home_count_coral_bg">#52D63A56</color>
     <color name="home_pill_amber_bg">#3DD99A00</color>
     <color name="home_pill_coral_bg">#3DD63A56</color>
-    <color name="home_nav_fill">#D9F0D2E6</color>
+    <color name="home_nav_fill">#F2F0D2E6</color>
     <color name="home_nav_stroke">#99FFFFFF</color>
     <color name="home_delta_chip_fill">#B3120A2C</color>
     <color name="home_delta_chip_stroke">#40FFFFFF</color>

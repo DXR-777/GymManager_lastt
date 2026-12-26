@@ -177,8 +177,6 @@
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
-        android:requiresFadingEdge="vertical"
-        android:fadingEdgeLength="24dp"
             android:id="@+id/rvArchived"
             android:layout_width="match_parent"
             android:layout_height="0dp"

@@ -174,12 +174,6 @@ class MainActivity : AppCompatActivity() {
         if (inset != navInsetPx) {
             navInsetPx = inset
             applyNavInset(binding.fragmentContainer)
-            // post: تغيير القياس أثناء تمرير التخطيط قد يُتجاهل
-            binding.dockScrim.post {
-                binding.dockScrim.layoutParams = binding.dockScrim.layoutParams.apply {
-                    height = inset + (24 * resources.displayMetrics.density).toInt()
-                }
-            }
         }
     }
 
@@ -193,17 +187,20 @@ class MainActivity : AppCompatActivity() {
 
     private var statusInsetPx = 0
 
-    /** الابن الأول في جذر كل تبويب هو الخلفية فتبقى بملء الشاشة؛ ما بعده محتوى ينزل تحت الساعة. */
+    /**
+     * الخلفية (الابن الأول) بملء الشاشة. حشوة شريط الحالة تُضاف داخل منطقة التمرير مع
+     * clipToPadding=false: المحتوى يبدأ تحت الساعة، وعند التمرير يصعد حتى حافة الشاشة.
+     */
     private fun applyStatusInset(root: View) {
         val group = root as? ViewGroup ?: return
         for (i in 1 until group.childCount) {
             val child = group.getChildAt(i)
             if (child is com.gympro.manager.ui.widgets.AmountsCoverView) continue
-            val lp = child.layoutParams as ViewGroup.MarginLayoutParams
-            if (lp.topMargin != statusInsetPx) {
-                lp.topMargin = statusInsetPx
-                child.layoutParams = lp
-            }
+            val target = child.findViewById<View>(R.id.membersHeader) ?: child
+            val base = (target.getTag(R.id.tag_base_padding_top) as? Int)
+                ?: target.paddingTop.also { target.setTag(R.id.tag_base_padding_top, it) }
+            target.setPadding(target.paddingLeft, base + statusInsetPx, target.paddingRight, target.paddingBottom)
+            (target as? android.widget.ScrollView)?.clipToPadding = false
         }
     }
 
@@ -221,9 +218,16 @@ class MainActivity : AppCompatActivity() {
             // المحتوى تحت الساعة عند التمرير.
             // الحشو على محتوى كل تبويب لا على الحاوية، كي تمتد الخلفية خلف شريط الحالة بلا فاصل.
             statusInsetPx = bars.top
+            val scrimHeight = bars.top + (10 * resources.displayMetrics.density).toInt()
+            if (binding.statusScrim.layoutParams.height != scrimHeight) {
+                binding.statusScrim.layoutParams = binding.statusScrim.layoutParams.apply { height = scrimHeight }
+            }
             supportFragmentManager.fragments
                 .filter { it.id == R.id.fragmentContainer }
                 .forEach { f -> f.view?.let(::applyStatusInset) }
+            // بلا decorFitsSystemWindows لا يعمل adjustResize، فنرفع المحتوى فوق لوحة المفاتيح هنا.
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            binding.fragmentContainer.setPadding(0, 0, 0, ime.bottom)
             val lp = nav.layoutParams as ViewGroup.MarginLayoutParams
             if (lp.bottomMargin != navBaseMargin + bars.bottom) {
                 lp.bottomMargin = navBaseMargin + bars.bottom
@@ -232,6 +236,27 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         ViewCompat.requestApplyInsets(binding.root)
+        setupStatusScrim()
+    }
+
+    private var statusScrimShown = false
+
+    private fun setupStatusScrim() {
+        val scrollIds = intArrayOf(
+            R.id.scrollDashboardContent, R.id.rvMembers, R.id.firstRunScroll, R.id.rev_scroll, R.id.settingsScroll
+        )
+        binding.root.viewTreeObserver.addOnPreDrawListener {
+            val tab = supportFragmentManager.fragments
+                .firstOrNull { it.id == R.id.fragmentContainer && !it.isHidden }?.view
+            val scrolled = tab != null && scrollIds.any { id ->
+                tab.findViewById<View>(id)?.let { it.isShown && it.canScrollVertically(-1) } == true
+            }
+            if (scrolled != statusScrimShown) {
+                statusScrimShown = scrolled
+                binding.statusScrim.animate().alpha(if (scrolled) 1f else 0f).setDuration(160).start()
+            }
+            true
+        }
     }
 
     private fun setupBottomNavInset() {
@@ -331,7 +356,6 @@ class MainActivity : AppCompatActivity() {
         if (hidden == dockHiddenForKeyboard) return
         dockHiddenForKeyboard = hidden
         refreshFab()
-        binding.dockScrim.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
         val dock = binding.dock
         dock.animate().cancel()
         val d = resources.displayMetrics.density
@@ -393,17 +417,22 @@ class MainActivity : AppCompatActivity() {
         binding.screenGlow.visibility = View.GONE
 
         val barColor = ContextCompat.getColor(this, R.color.home_bg)
-        window.statusBarColor = barColor
+        // المحتوى يُرسم حتى حافتي الشاشة، والأشرطة شفافة فوقه بلا أي تعتيم.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
         // في أندرويد 15+ شريط الحالة شفاف، فيأخذ لونه من خلفية الجذر.
         binding.root.setBackgroundColor(barColor)
-        window.navigationBarColor = barColor
-        binding.dockScrim.background = android.graphics.drawable.GradientDrawable(
+        // قبل أندرويد 8 لا توجد أيقونات تنقّل داكنة، فيبقى الشريط ملوّناً هناك.
+        window.navigationBarColor =
+            if (android.os.Build.VERSION.SDK_INT >= 26) android.graphics.Color.TRANSPARENT else barColor
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
+        val solid = androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 225)
+        binding.statusScrim.background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(
-                androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 0),
-                androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 230),
-                barColor
-            )
+            intArrayOf(solid, solid, androidx.core.graphics.ColorUtils.setAlphaComponent(barColor, 0))
         )
         val lightBars = resources.getBoolean(R.bool.is_light_theme)
         WindowCompat.getInsetsController(window, binding.root).apply {

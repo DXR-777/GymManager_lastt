@@ -91,6 +91,7 @@ class MembersFragment : Fragment() {
         // الرأس جزء من المحتوى (لا AppBar في هذه الشاشة) فنضيف حشوة شريط الحالة هنا.
         setupHeaderActions()
         setupRecyclerView()
+        setupScrollingHeader()
         setupSearch()
         setupFilterChips()
         applyInitialFilterIfAny()
@@ -274,6 +275,58 @@ class MembersFragment : Fragment() {
         binding.rvMembers.adapter = adapter
         openEntranceWindow(1500L)
         setupEmptyStateActions()
+    }
+
+    private var headerOffset = 0
+
+    /** القائمة بملء الشاشة، والرأس يحجز مكانه بحشوة علوية ثم يصعد مع المحتوى كأنه جزء منه. */
+    private fun setupScrollingHeader() {
+        headerOffset = 0
+        binding.rvMembers.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
+                val height = _binding?.membersHeader?.height ?: return
+                headerOffset = (headerOffset + dy).coerceIn(0, height)
+            }
+        })
+        binding.membersHeader.addOnLayoutChangeListener { header, _, _, _, _, _, _, _, _ ->
+            header.post {
+                val b = _binding ?: return@post
+                val top = header.height
+                listOf(b.rvMembers, b.skeletonMembers, b.emptyMembersContainer, b.firstRunScroll).forEach { v ->
+                    if (v.paddingTop != top) v.setPadding(v.paddingLeft, top, v.paddingRight, v.paddingBottom)
+                }
+            }
+        }
+        binding.membersContent.viewTreeObserver.addOnPreDrawListener {
+            syncHeaderWithScroll()
+            true
+        }
+    }
+
+    private fun syncHeaderWithScroll() {
+        val b = _binding ?: return
+        val height = b.membersHeader.height
+        // natural: موضع الرأس لو كان جزءاً من القائمة.
+        val natural = when {
+            b.firstRunScroll.visibility == View.VISIBLE -> b.firstRunScroll.scrollY
+            b.rvMembers.visibility != View.VISIBLE || b.rvMembers.childCount == 0 -> 0
+            else -> {
+                val manager = b.rvMembers.layoutManager ?: return
+                val first = manager.findViewByPosition(0)
+                if (first == null) height else b.rvMembers.paddingTop - manager.getDecoratedTop(first)
+            }
+        }
+        val limit = natural.coerceIn(0, height)
+        // الرأس يختفي مع النزول ويعود بأول سحبة للأعلى، ولا يتجاوز موضعه الطبيعي.
+        val offset = if (b.firstRunScroll.visibility == View.VISIBLE) limit else minOf(headerOffset, limit)
+        headerOffset = offset
+        b.membersHeader.translationY = -offset.toFloat()
+        // خلفية فقط حين يطفو فوق البطاقات، كي لا يختلط النص.
+        val floating = offset < limit
+        if (floating != (b.membersHeader.background != null)) {
+            if (floating) b.membersHeader.setBackgroundResource(R.color.home_bg)
+            else b.membersHeader.background = null
+        }
     }
 
     private fun setupEmptyStateActions() {
